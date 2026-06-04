@@ -138,6 +138,9 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
       );
       if (!items.length) return;
 
+      // ?nofx → render the final visible state, no entrance (matches heroReveal).
+      if (prefersStatic()) return;
+
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(items, {
