@@ -10,14 +10,17 @@
 
 This is the first build under a **reorientation of the project**. Bridgeway was a
 screenshot-driven design sandbox (1440px fixed canvas, variant gallery, press-S
-spec overlay, `?nofx`). It now becomes a **real, navigable, responsive website** —
-still as a high-fidelity prototype, because **WordPress remains the final
-destination**. So:
+spec overlay, `?nofx`). **It is now a real, navigable, responsive website** — a
+normal multi-page app you click through, not drafts. WordPress is still the
+eventual rebuild target, so techniques stay WP-replicable, but we build and treat
+this as a real site, not a prototype gallery. So:
 
+- This is a **real app**: real routes, real nav links between pages, real pages.
+  No gallery, no draft framing, no spec-overlay / screenshot tooling on real pages.
 - WP-replicable constraint **STAYS** (CSS gradients, canvas starfield, GSAP,
   `<details>` — yes; 3D renders, real backends — no).
 - 1440 fixed canvas is **dropped** → fluid responsive layouts.
-- Variant gallery, `DraftFrame`, press-S spec overlay, `?nofx` are **dropped** for
+- Variant gallery, `DraftFrame`, press-S spec overlay, `?nofx` are **not used** on
   real pages.
 - Real copy from the brand messaging master is used **verbatim**; copy refinement
   is a later pass.
@@ -40,8 +43,8 @@ will reuse: responsive container, light/dark section rhythm, scroll-reveal motio
 and the existing dark hero system.
 
 Success = a page you can open at `/adults/speaking-club`, scroll top to bottom,
-resize from mobile to desktop, and screenshot/record for Figma; built only from
-WP-replicable techniques.
+resize from mobile to desktop, navigate to/from it like any real page; built only
+from WP-replicable techniques.
 
 ---
 
