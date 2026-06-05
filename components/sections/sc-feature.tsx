@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { LuPlay } from "react-icons/lu";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import SplitText from "@/components/ui/split-text";
+import ScrollReveal from "@/components/ui/scroll-reveal";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
@@ -167,19 +167,20 @@ export function ScFeature() {
             <span style={{ color: "#7d8fd6" }}>conversation group</span>
           </h2>
 
-          {/* supporting copy — bottom-right, below the title */}
+          {/* supporting copy — bottom-right, below the title (scrub word reveal) */}
           <div style={{ display: "flex", justifyContent: "flex-end", margin: "clamp(28px, 4vw, 48px) 0 clamp(48px, 7vw, 84px)" }}>
-            <SplitText
-              tag="p"
-              text="A speaking format with clearer level fit, stronger continuity, and a more serious environment than random drop-in conversation spaces."
-              splitType="words"
-              delay={16}
-              duration={0.8}
-              from={{ opacity: 0, y: 22 }}
-              to={{ opacity: 1, y: 0 }}
-              textAlign="right"
-              className="ft-sub"
-            />
+            <div style={{ maxWidth: 460 }}>
+              <ScrollReveal
+                size="16.5px"
+                color="#aab2e0"
+                baseOpacity={0.12}
+                baseRotation={2}
+                blurStrength={4}
+                textClassName="ft-sub-text"
+              >
+                A speaking format with clearer level fit, stronger continuity, and a more serious environment than random drop-in conversation spaces.
+              </ScrollReveal>
+            </div>
           </div>
 
           {/* main: media block (left) + floating card with connector chips (right) */}
@@ -292,8 +293,9 @@ export function ScFeature() {
 
       <style>{`
         .ft-play:hover { transform: scale(1.06); background: rgba(255,255,255,0.28); }
-        .ft-sub {
-          font-size: 16.5px; line-height: 1.6; color: #aab2e0; max-width: 440px;
+        .ft-sub-text {
+          line-height: 1.6 !important; font-weight: 400 !important;
+          text-align: right;
         }
         .ft-main { grid-template-columns: 1fr; }
         @media (min-width: 900px) {
@@ -301,7 +303,7 @@ export function ScFeature() {
         }
         @media (max-width: 899px) {
           /* supporting copy reads left on small screens */
-          .ft-sub { text-align: left !important; max-width: 100% !important; }
+          .ft-sub-text { text-align: left !important; }
           /* stack: media, then card centered, then chips as a simple list */
           .ft-stage { min-height: 360px; }
           .ft-card { position: relative !important; left: auto !important; top: auto !important; transform: rotate(-6deg) !important; margin: 0 auto 28px; width: min(78%, 300px) !important; }
