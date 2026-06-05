@@ -1,8 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import { LuPlay } from "react-icons/lu";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { registerGsap, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
 
@@ -45,10 +46,83 @@ function Chip({ big, small }: { big: string; small: string }) {
 }
 
 export function ScFeature() {
-  const ref = useScrollReveal<HTMLDivElement>();
+  const root = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const scope = root.current!;
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // 1) Scroll-reveal the [data-reveal] blocks (top copy + media + stage).
+        const reveal = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll("[data-reveal]"));
+        gsap.from(reveal, {
+          autoAlpha: 0,
+          y: M.dist,
+          duration: M.dur,
+          stagger: M.stagger,
+          ease: M.ease,
+          scrollTrigger: { trigger: scope, start: "top 78%", once: true },
+        });
+
+        // 2) Wire the connectors in: each chip row's line scales from the card,
+        //    the node pops, the chip fades — staggered down the right, after the
+        //    card settles. Triggered when the stage enters.
+        const rows = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".ft-chip-row"));
+        const lines = rows.map((r) => r.querySelector<HTMLElement>(".ft-line"));
+        const nodes = rows.map((r) => r.querySelector<HTMLElement>(".ft-node"));
+        const chips = rows.map((r) => r.querySelector<HTMLElement>(".ft-chip"));
+
+        const wire = gsap.timeline({
+          scrollTrigger: { trigger: ".ft-stage", start: "top 88%", once: true },
+        });
+        wire
+          .from(lines, { scaleX: 0, transformOrigin: "left center", duration: 0.5, stagger: 0.12, ease: "power3.out" }, 0.2)
+          .from(nodes, { scale: 0, autoAlpha: 0, duration: 0.4, stagger: 0.12, ease: "back.out(2)" }, 0.28)
+          .from(chips, { autoAlpha: 0, x: 14, duration: 0.5, stagger: 0.12, ease: "power3.out" }, 0.34);
+
+        // 3) Node glow pulse — continuous, gentle, de-synced.
+        nodes.forEach((n, i) => {
+          if (!n) return;
+          gsap.to(n, {
+            boxShadow: "0 0 18px 5px rgba(125,143,214,0.85)",
+            scale: 1.18,
+            duration: 1.4,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            delay: i * 0.25,
+          });
+        });
+
+      });
+
+      // 4) Card idle float — desktop only, where the card is absolutely
+      //    positioned. We own the transform via GSAP (yPercent -50 + rotation
+      //    -8 = the CSS tilt) so the float `y` composes without losing the tilt.
+      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+        const card = scope.querySelector<HTMLElement>(".ft-card");
+        if (!card) return;
+        gsap.set(card, { clearProps: "transform" });
+        gsap.set(card, { yPercent: -50, rotation: -8 });
+        const float = gsap.to(card, {
+          y: "+=14",
+          duration: 3.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+        return () => float.kill();
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   return (
     <section
+      ref={root}
       style={{
         position: "relative",
         overflow: "hidden",
@@ -69,7 +143,7 @@ export function ScFeature() {
       />
 
       <div style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 80px)" }}>
-        <div ref={ref}>
+        <div>
           {/* top: eyebrow + headline (left) · supporting copy (right) */}
           <div
             className="ft-top"
@@ -161,6 +235,7 @@ export function ScFeature() {
                   width: "min(58%, 320px)",
                   aspectRatio: "0.66",
                   transform: "translateY(-50%) rotate(-8deg)",
+                  willChange: "transform",
                   borderRadius: 24,
                   background:
                     "linear-gradient(150deg, rgba(120,140,255,0.22) 0%, rgba(37,99,235,0.32) 55%, rgba(10,15,76,0.5) 100%)",
@@ -186,6 +261,7 @@ export function ScFeature() {
                 {CHIPS.map((c, i) => (
                   <div
                     key={i}
+                    className="ft-chip-row"
                     style={{
                       position: "absolute",
                       right: "0%",
@@ -196,10 +272,12 @@ export function ScFeature() {
                       gap: 0,
                     }}
                   >
-                    {/* connector: node dot + dotted line */}
-                    <span aria-hidden style={{ width: "clamp(28px, 6vw, 90px)", height: 1, borderTop: "1px dashed rgba(160,178,255,0.55)", display: "inline-block" }} />
-                    <span aria-hidden style={{ width: 9, height: 9, borderRadius: 999, background: "#7d8fd6", boxShadow: "0 0 12px 2px rgba(125,143,214,0.6)", margin: "0 10px 0 -1px" }} />
-                    <Chip big={c.big} small={c.small} />
+                    {/* connector: dotted line + node dot */}
+                    <span className="ft-line" aria-hidden style={{ width: "clamp(28px, 6vw, 90px)", height: 1, borderTop: "1px dashed rgba(160,178,255,0.55)", display: "inline-block" }} />
+                    <span className="ft-node" aria-hidden style={{ width: 9, height: 9, borderRadius: 999, background: "#7d8fd6", boxShadow: "0 0 12px 2px rgba(125,143,214,0.6)", margin: "0 10px 0 -1px" }} />
+                    <span className="ft-chip">
+                      <Chip big={c.big} small={c.small} />
+                    </span>
                   </div>
                 ))}
               </div>
