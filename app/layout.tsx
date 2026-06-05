@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Inter } from "next/font/google";
-import SmoothScroll from "@/components/smooth-scroll";
 import "./globals.css";
 
 // Headings — real Gotham (files in app/fonts). Weights map: Book 400, Medium 500,
@@ -37,10 +36,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${gotham.variable} ${inter.variable}`}>
-      <body>
-        <SmoothScroll />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
