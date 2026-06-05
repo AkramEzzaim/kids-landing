@@ -75,36 +75,9 @@ const ScrollReveal = ({
         return;
       }
 
-      // Already in view on mount (e.g. the hero, above the fold)? A scroll-scrub
-      // has nothing to scrub through, so play a TIMED entrance once instead.
-      const r = el.getBoundingClientRect();
-      const inViewOnMount =
-        r.top < (window.innerHeight || 0) * 0.9 && r.bottom > 0;
-
-      if (inViewOnMount) {
-        gsap.set(el, { transformOrigin: "0% 50%", rotate: baseRotation });
-        gsap.set(words, {
-          opacity: baseOpacity,
-          filter: enableBlur ? `blur(${blurStrength}px)` : "blur(0px)",
-          willChange: "opacity, filter",
-        });
-        const tl = gsap.timeline({ delay: 0.15 });
-        tl.to(el, { rotate: 0, duration: 1, ease: "power3.out" }, 0);
-        tl.to(
-          words,
-          {
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.9,
-            ease: "power3.out",
-            stagger: 0.04,
-          },
-          0,
-        );
-        return;
-      }
-
-      // Below the fold → scrub as you scroll through (reverses on scroll-up).
+      // Pure scrub — the reveal follows the scroll, and replays every time the
+      // element re-enters the viewport (scroll up → reverses, scroll down →
+      // reveals again). scrub:true is inherently re-entrant.
       gsap.fromTo(
         el,
         { transformOrigin: "0% 50%", rotate: baseRotation },
