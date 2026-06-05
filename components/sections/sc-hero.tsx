@@ -4,41 +4,26 @@ import { useRef } from "react";
 import { HeroDark } from "@/components/hero-dark";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { useGSAP, heroReveal, M } from "@/lib/motion";
-
-const STAT_STAGGER = 0.08;
-const STATS = [
-  { big: "4", small: "sessions / month" },
-  { big: "By level", small: "grouped" },
-  { big: "790 MDL", small: "/ month" },
-];
+import { useGSAP, heroReveal } from "@/lib/motion";
 
 export function ScHero() {
   const scope = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
-      const stats = scope.current!.querySelectorAll("[data-stat]");
-      heroReveal(scope.current!, {
-        extra: (tl) =>
-          tl.from(
-            stats,
-            { autoAlpha: 0, y: 16, duration: 0.7, stagger: STAT_STAGGER, ease: M.ease },
-            "-=0.5",
-          ),
-      });
+      heroReveal(scope.current!);
     },
     { scope },
   );
 
   return (
-    <HeroDark minHeight={760}>
+    <HeroDark minHeight={680}>
       <div
         ref={scope}
         style={{
-          maxWidth: 1100,
+          maxWidth: 1000,
           margin: "0 auto",
-          padding: "clamp(56px, 8vw, 90px) clamp(20px, 5vw, 80px) clamp(72px, 9vw, 100px)",
+          padding: "clamp(64px, 9vw, 110px) clamp(20px, 5vw, 80px) clamp(80px, 10vw, 120px)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -72,59 +57,17 @@ export function ScHero() {
             fontSize: "clamp(16px, 2vw, 20px)",
             lineHeight: 1.6,
             color: "#aab2e0",
-            maxWidth: 700,
-            margin: "28px 0 0",
+            maxWidth: 600,
+            margin: "26px 0 0",
           }}
         >
-          A structured speaking format for adults who want more confidence, more
-          live speaking time, and more regular use of English.
+          A structured speaking format for more confidence and regular live
+          practice.
         </p>
 
         <div
           data-reveal
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            margin: "46px 0 0",
-            background: "rgba(217,228,252,0.06)",
-            border: "1px solid rgba(197,200,236,0.22)",
-            borderRadius: 20,
-            padding: 8,
-            backdropFilter: "blur(8px)",
-          }}
-        >
-          {STATS.map((s, i) => (
-            <div
-              data-stat
-              key={i}
-              style={{
-                padding: "18px clamp(20px, 4vw, 34px)",
-                textAlign: "center",
-                borderLeft: i === 0 ? "none" : "1px solid rgba(197,200,236,0.16)",
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: "var(--font-gotham), sans-serif",
-                  fontSize: 28,
-                  fontWeight: 700,
-                  color: "#ffffff",
-                  letterSpacing: "-0.02em",
-                }}
-              >
-                {s.big}
-              </div>
-              <div style={{ fontSize: 13.5, color: "#8d96c8", marginTop: 4 }}>
-                {s.small}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div
-          data-reveal
-          style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, margin: "44px 0 0" }}
+          style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, margin: "42px 0 0" }}
         >
           <Button variant="primary">Enroll Now</Button>
           <Button variant="ghost" dark>
