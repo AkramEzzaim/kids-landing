@@ -75,42 +75,31 @@ const ScrollReveal = ({
         return;
       }
 
-      // Pure scrub — the reveal follows the scroll, and replays every time the
-      // element re-enters the viewport (scroll up → reverses, scroll down →
-      // reveals again). scrub:true is inherently re-entrant.
-      gsap.fromTo(
+      // Pure scrub over a CONSISTENT viewport-relative window (same for every
+      // element regardless of its height) so the per-word stagger always spreads
+      // across real scroll distance — short subtitles cascade word-by-word just
+      // like the big titles, instead of popping in all at once. Re-entrant:
+      // scroll up reverses, scroll down reveals again.
+      const START = "top 85%";
+      const END = "top 35%";
+
+      // single timeline so rotation + word fade + de-blur scrub together
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: el, scroller, start: START, end: END, scrub: true },
+      });
+
+      tl.fromTo(
         el,
         { transformOrigin: "0% 50%", rotate: baseRotation },
-        {
-          ease: "none",
-          rotate: 0,
-          scrollTrigger: { trigger: el, scroller, start: "top bottom", end: rotationEnd, scrub: true },
-        },
+        { rotate: 0, ease: "none", duration: 1 },
+        0,
       );
-
-      gsap.fromTo(
+      tl.fromTo(
         words,
-        { opacity: baseOpacity, willChange: "opacity" },
-        {
-          ease: "none",
-          opacity: 1,
-          stagger: 0.05,
-          scrollTrigger: { trigger: el, scroller, start: "top bottom-=20%", end: wordAnimationEnd, scrub: true },
-        },
+        { opacity: baseOpacity, filter: enableBlur ? `blur(${blurStrength}px)` : "blur(0px)", willChange: "opacity, filter" },
+        { opacity: 1, filter: "blur(0px)", ease: "none", duration: 0.6, stagger: { each: 0.18, from: "start" } },
+        0,
       );
-
-      if (enableBlur) {
-        gsap.fromTo(
-          words,
-          { filter: `blur(${blurStrength}px)` },
-          {
-            ease: "none",
-            filter: "blur(0px)",
-            stagger: 0.05,
-            scrollTrigger: { trigger: el, scroller, start: "top bottom-=20%", end: wordAnimationEnd, scrub: true },
-          },
-        );
-      }
     },
     {
       dependencies: [scrollContainerRef, enableBlur, baseRotation, baseOpacity, rotationEnd, wordAnimationEnd, blurStrength],
