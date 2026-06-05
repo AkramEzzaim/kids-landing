@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { HeroDark } from "@/components/hero-dark";
 import { Button } from "@/components/ui/button";
-import SplitText from "@/components/ui/split-text";
+import ScrollReveal from "@/components/ui/scroll-reveal";
 import { useGSAP, heroReveal } from "@/lib/motion";
 
 export function ScHero() {
@@ -19,7 +19,7 @@ export function ScHero() {
   );
 
   return (
-    <HeroDark minHeight={680} bottomRounded>
+    <HeroDark minHeight={680}>
       <div
         ref={scope}
         style={{
@@ -56,16 +56,18 @@ export function ScHero() {
           <span style={{ color: "#7d8fd6" }}>More confidence.</span>
         </h1>
 
-        <SplitText
-          tag="p"
-          text="A structured speaking format for adults who need English to stay active — more live practice, better confidence."
-          splitType="words"
-          delay={18}
-          duration={0.8}
-          from={{ opacity: 0, y: 24 }}
-          to={{ opacity: 1, y: 0 }}
-          className="hero-sub"
-        />
+        <div className="hero-sub-wrap">
+          <ScrollReveal
+            size="clamp(16px, 2vw, 20px)"
+            color="#aab2e0"
+            baseOpacity={0.15}
+            baseRotation={0}
+            blurStrength={4}
+            textClassName="hero-sub-text"
+          >
+            A structured speaking format for adults who need English to stay active — more live practice, better confidence.
+          </ScrollReveal>
+        </div>
 
         <div
           data-reveal
@@ -77,16 +79,18 @@ export function ScHero() {
           </Button>
         </div>
 
-        <SplitText
-          tag="p"
-          text="Speaking practice • level-based groups • monthly format"
-          splitType="words"
-          delay={14}
-          duration={0.6}
-          from={{ opacity: 0, y: 12 }}
-          to={{ opacity: 1, y: 0 }}
-          className="hero-support"
-        />
+        <div className="hero-support-wrap">
+          <ScrollReveal
+            size="13.5px"
+            color="#7d85b8"
+            baseOpacity={0.2}
+            baseRotation={0}
+            blurStrength={3}
+            textClassName="hero-support-text"
+          >
+            Speaking practice • level-based groups • monthly format
+          </ScrollReveal>
+        </div>
       </div>
 
       <style>{`
@@ -146,14 +150,10 @@ export function ScHero() {
         @media (prefers-reduced-motion: reduce) {
           .hero-badge::after, .hero-badge-dot { animation: none; }
         }
-        .hero-sub {
-          font-size: clamp(16px, 2vw, 20px); line-height: 1.6;
-          color: #aab2e0; max-width: 600px; margin-top: 26px;
-        }
-        .hero-support {
-          font-size: 13.5px; letter-spacing: 0.05em; color: #7d85b8;
-          margin-top: 26px;
-        }
+        .hero-sub-wrap { max-width: 600px; margin-top: 26px; }
+        .hero-sub-text { line-height: 1.6 !important; font-weight: 400 !important; text-align: center; }
+        .hero-support-wrap { margin-top: 26px; }
+        .hero-support-text { letter-spacing: 0.05em; font-weight: 400 !important; text-align: center; }
       `}</style>
     </HeroDark>
   );

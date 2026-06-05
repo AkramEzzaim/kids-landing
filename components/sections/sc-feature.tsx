@@ -48,11 +48,27 @@ function Chip({ big, small }: { big: string; small: string }) {
 
 export function ScFeature() {
   const root = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const scope = root.current!;
       const mm = gsap.matchMedia();
+
+      // Cursor-following glow — same technique as HeroDark, but driven off the
+      // section's local coords so the light reads as one continuous glow flowing
+      // out of the hero and across this (now seamless) dark surface. Tracks the
+      // pointer anywhere on the page so it stays in lockstep with the hero glow.
+      const rect = scope.getBoundingClientRect();
+      gsap.set(glowRef.current, { x: rect.width / 2, y: -rect.height * 0.1 });
+      const xTo = gsap.quickTo(glowRef.current, "x", { duration: 0.7, ease: "power3.out" });
+      const yTo = gsap.quickTo(glowRef.current, "y", { duration: 0.7, ease: "power3.out" });
+      const onMove = (e: PointerEvent) => {
+        const r = scope.getBoundingClientRect();
+        xTo(e.clientX - r.left);
+        yTo(e.clientY - r.top);
+      };
+      window.addEventListener("pointermove", onMove);
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // 1) Scroll-reveal the [data-reveal] blocks (top copy + media + stage).
@@ -116,7 +132,10 @@ export function ScFeature() {
         return () => float.kill();
       });
 
-      return () => mm.revert();
+      return () => {
+        window.removeEventListener("pointermove", onMove);
+        mm.revert();
+      };
     },
     { scope: root },
   );
@@ -127,9 +146,11 @@ export function ScFeature() {
       style={{
         position: "relative",
         overflow: "hidden",
-        background: "linear-gradient(180deg, #0a0f4c 0%, #00053e 100%)",
+        background: "linear-gradient(180deg, #00053e 0%, #00053e 100%)",
         color: "#eaeefc",
         padding: "clamp(72px, 10vw, 130px) 0",
+        borderBottomLeftRadius: 48,
+        borderBottomRightRadius: 48,
       }}
     >
       {/* soft radial glow top-center for depth */}
@@ -142,6 +163,9 @@ export function ScFeature() {
           pointerEvents: "none",
         }}
       />
+
+      {/* cursor-following glow — continuous with the hero's (see useGSAP above) */}
+      <div ref={glowRef} className="hero-glow" aria-hidden />
 
       <div style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 80px)" }}>
         <div>
