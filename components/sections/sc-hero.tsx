@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { HeroDark } from "@/components/hero-dark";
 import { Button } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
+import SplitText from "@/components/ui/split-text";
 import { useGSAP, heroReveal } from "@/lib/motion";
 
 export function ScHero() {
@@ -11,13 +11,15 @@ export function ScHero() {
 
   useGSAP(
     () => {
+      // H1 (two-tone, exempt from SplitText) + the CTA row keep the masked
+      // hero reveal; the text lines below run their own SplitText entrance.
       heroReveal(scope.current!);
     },
     { scope },
   );
 
   return (
-    <HeroDark minHeight={680}>
+    <HeroDark minHeight={680} bottomRounded>
       <div
         ref={scope}
         style={{
@@ -30,9 +32,11 @@ export function ScHero() {
           textAlign: "center",
         }}
       >
-        <div data-reveal style={{ marginBottom: 30 }}>
-          <Eyebrow dark>Adults Speaking Club</Eyebrow>
-        </div>
+        {/* shiny badge */}
+        <span data-reveal className="hero-badge">
+          <span className="hero-badge-dot" />
+          ADULTS SPEAKING CLUB
+        </span>
 
         <h1
           data-h1
@@ -42,7 +46,7 @@ export function ScHero() {
             fontSize: "clamp(40px, 7vw, 76px)",
             lineHeight: 1.02,
             letterSpacing: "-0.03em",
-            margin: 0,
+            margin: "30px 0 0",
             maxWidth: 880,
             color: "#f3f6ff",
             textWrap: "balance",
@@ -52,19 +56,16 @@ export function ScHero() {
           <span style={{ color: "#7d8fd6" }}>More confidence.</span>
         </h1>
 
-        <p
-          data-reveal
-          style={{
-            fontSize: "clamp(16px, 2vw, 20px)",
-            lineHeight: 1.6,
-            color: "#aab2e0",
-            maxWidth: 600,
-            margin: "26px 0 0",
-          }}
-        >
-          A structured speaking format for adults who need English to stay
-          active — more live practice, better confidence.
-        </p>
+        <SplitText
+          tag="p"
+          text="A structured speaking format for adults who need English to stay active — more live practice, better confidence."
+          splitType="words"
+          delay={18}
+          duration={0.8}
+          from={{ opacity: 0, y: 24 }}
+          to={{ opacity: 1, y: 0 }}
+          className="hero-sub"
+        />
 
         <div
           data-reveal
@@ -76,13 +77,84 @@ export function ScHero() {
           </Button>
         </div>
 
-        <p
-          data-reveal
-          style={{ fontSize: 13.5, letterSpacing: "0.05em", color: "#7d85b8", margin: "26px 0 0" }}
-        >
-          Speaking practice • level-based groups • monthly format
-        </p>
+        <SplitText
+          tag="p"
+          text="Speaking practice • level-based groups • monthly format"
+          splitType="words"
+          delay={14}
+          duration={0.6}
+          from={{ opacity: 0, y: 12 }}
+          to={{ opacity: 1, y: 0 }}
+          className="hero-support"
+        />
       </div>
+
+      <style>{`
+        /* shiny badge — frosted pill, gradient border glow, sweeping sheen */
+        .hero-badge {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          padding: 8px 18px 8px 14px;
+          border-radius: 999px;
+          overflow: hidden;
+          font-family: var(--font-inter), sans-serif;
+          font-size: 12.5px; font-weight: 600; letter-spacing: 0.16em;
+          color: #dfe6ff;
+          background:
+            linear-gradient(180deg, rgba(217,228,252,0.12) 0%, rgba(120,143,214,0.08) 100%);
+          border: 1px solid rgba(160,178,255,0.42);
+          box-shadow:
+            0 0 0 1px rgba(37,99,235,0.10),
+            0 8px 24px -12px rgba(37,99,235,0.55),
+            inset 0 1px 0 rgba(255,255,255,0.14);
+          backdrop-filter: blur(6px);
+        }
+        .hero-badge-dot {
+          width: 7px; height: 7px; border-radius: 999px;
+          background: #7da0ff;
+          box-shadow: 0 0 10px 2px rgba(125,160,255,0.9);
+          animation: hero-badge-pulse 2.2s ease-in-out infinite;
+        }
+        /* the sheen: a diagonal highlight that sweeps across, looping */
+        .hero-badge::after {
+          content: "";
+          position: absolute;
+          top: 0; left: -130%;
+          width: 60%; height: 100%;
+          background: linear-gradient(
+            100deg,
+            transparent 0%,
+            rgba(255,255,255,0.0) 30%,
+            rgba(255,255,255,0.38) 50%,
+            rgba(255,255,255,0.0) 70%,
+            transparent 100%
+          );
+          transform: skewX(-18deg);
+          animation: hero-badge-sheen 3.6s ease-in-out infinite;
+        }
+        @keyframes hero-badge-sheen {
+          0%   { left: -130%; }
+          55%  { left: 130%; }
+          100% { left: 130%; }
+        }
+        @keyframes hero-badge-pulse {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50%      { opacity: 0.55; transform: scale(0.82); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-badge::after, .hero-badge-dot { animation: none; }
+        }
+        .hero-sub {
+          font-size: clamp(16px, 2vw, 20px); line-height: 1.6;
+          color: #aab2e0; max-width: 600px; margin-top: 26px;
+        }
+        .hero-support {
+          font-size: 13.5px; letter-spacing: 0.05em; color: #7d85b8;
+          margin-top: 26px;
+        }
+      `}</style>
     </HeroDark>
   );
 }

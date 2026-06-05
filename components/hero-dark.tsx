@@ -20,10 +20,13 @@ registerGsap();
 export function HeroDark({
   minHeight = 760,
   header = true,
+  bottomRounded = false,
   children,
 }: {
   minHeight?: number;
   header?: boolean;
+  /** Round the bottom corners (clips the starfield/glow with overflow:hidden). */
+  bottomRounded?: boolean;
   children: React.ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -81,7 +84,11 @@ export function HeroDark({
     <div
       ref={root}
       className="hero-dark"
-      style={{ minHeight }}
+      style={{
+        minHeight,
+        borderBottomLeftRadius: bottomRounded ? "clamp(28px, 4vw, 56px)" : undefined,
+        borderBottomRightRadius: bottomRounded ? "clamp(28px, 4vw, 56px)" : undefined,
+      }}
     >
       <Starfield pointer={pointer} />
       <div ref={glowRef} className="hero-glow" />

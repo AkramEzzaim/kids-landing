@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { LuPlay } from "react-icons/lu";
 import { Eyebrow } from "@/components/ui/eyebrow";
+import SplitText from "@/components/ui/split-text";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
@@ -168,14 +169,17 @@ export function ScFeature() {
 
           {/* supporting copy — bottom-right, below the title */}
           <div style={{ display: "flex", justifyContent: "flex-end", margin: "clamp(28px, 4vw, 48px) 0 clamp(48px, 7vw, 84px)" }}>
-            <p
-              data-reveal
+            <SplitText
+              tag="p"
+              text="A speaking format with clearer level fit, stronger continuity, and a more serious environment than random drop-in conversation spaces."
+              splitType="words"
+              delay={16}
+              duration={0.8}
+              from={{ opacity: 0, y: 22 }}
+              to={{ opacity: 1, y: 0 }}
+              textAlign="right"
               className="ft-sub"
-              style={{ fontSize: 16.5, lineHeight: 1.6, color: "#aab2e0", maxWidth: 440, textAlign: "right" }}
-            >
-              A speaking format with clearer level fit, stronger continuity, and a
-              more serious environment than random drop-in conversation spaces.
-            </p>
+            />
           </div>
 
           {/* main: media block (left) + floating card with connector chips (right) */}
@@ -288,6 +292,9 @@ export function ScFeature() {
 
       <style>{`
         .ft-play:hover { transform: scale(1.06); background: rgba(255,255,255,0.28); }
+        .ft-sub {
+          font-size: 16.5px; line-height: 1.6; color: #aab2e0; max-width: 440px;
+        }
         .ft-main { grid-template-columns: 1fr; }
         @media (min-width: 900px) {
           .ft-main { grid-template-columns: 1fr 1.05fr; }
