@@ -10,6 +10,8 @@
 
 **Verification model:** This is visual/animation work with no unit-test surface — correctness is verified in a real browser per CLAUDE.md. Each task gates on `npx tsc --noEmit` (types) and, at the end, `npm run build` (structural), plus a described manual browser check. No failing-test-first.
 
+**Styling:** Tailwind v4 (CSS-first, no config file). Use brand-token utilities where they exist (`text-muted`, `font-gotham`, `font-inter`, `bg-navy`, etc., exposed via `@theme inline` in `app/globals.css`) and arbitrary values (`h-screen`, `bg-[linear-gradient(...)]`, `backdrop-blur-[10px]`, `top-[37%]`) for everything else. No inline `style={{}}` except where a value is impossible to express statically (none remain — the per-chip `top` is mapped to static arbitrary classes so JIT can see them). Hover/responsive states use Tailwind variants (`hover:`, `max-[899px]:`, `min-[900px]:`) instead of `<style>` blocks. The data-driven chip `top` values are the four known positions `10% / 37% / 63% / 88%` mapped to static classes `top-[10%] top-[37%] top-[63%] top-[88%]` so Tailwind's scanner picks them up — never build the class string by interpolating the percentage at runtime.
+
 ---
 
 ## File Structure
@@ -236,60 +238,33 @@ export function ScFeatureIntro() {
   return (
     <section
       ref={root}
-      style={{
-        position: "relative",
-        overflow: "hidden",
-        background: "linear-gradient(180deg, #0a0f4c 0%, #00053e 100%)",
-        color: "#eaeefc",
-        padding: "clamp(72px, 10vw, 130px) 0",
-      }}
+      className="relative overflow-hidden text-[#eaeefc] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(72px,10vw,130px)]"
     >
       <div
         aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "radial-gradient(60% 50% at 60% 20%, rgba(37,99,235,0.18) 0%, transparent 70%)",
-          pointerEvents: "none",
-        }}
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(60%_50%_at_60%_20%,rgba(37,99,235,0.18)_0%,transparent_70%)]"
       />
-      <div style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 80px)" }}>
-        <div data-reveal style={{ marginBottom: 18 }}>
+      <div className="relative z-[2] w-full max-w-[1180px] mx-auto px-[clamp(20px,5vw,80px)]">
+        <div data-reveal className="mb-[18px]">
           <Eyebrow dark>Feature</Eyebrow>
         </div>
         <h2
           data-reveal
-          style={{
-            fontFamily: "var(--font-gotham), sans-serif",
-            fontWeight: 700,
-            fontSize: "clamp(48px, 11vw, 120px)",
-            lineHeight: 0.98,
-            letterSpacing: "-0.035em",
-            textTransform: "uppercase",
-            color: "#f3f6ff",
-            margin: 0,
-            maxWidth: 1100,
-          }}
+          className="font-gotham font-bold uppercase text-[#f3f6ff] m-0 max-w-[1100px] text-[clamp(48px,11vw,120px)] leading-[0.98] tracking-[-0.035em]"
         >
           More than a casual{" "}
-          <span style={{ color: "#7d8fd6" }}>conversation group</span>
+          <span className="text-[#7d8fd6]">conversation group</span>
         </h2>
-        <div style={{ display: "flex", justifyContent: "flex-end", margin: "clamp(28px, 4vw, 48px) 0 0" }}>
+        <div className="flex justify-end mt-[clamp(28px,4vw,48px)]">
           <p
             data-reveal
-            className="ft-sub"
-            style={{ fontSize: 16.5, lineHeight: 1.6, color: "#aab2e0", maxWidth: 440, textAlign: "right" }}
+            className="text-[16.5px] leading-[1.6] text-[#aab2e0] max-w-[440px] text-right max-[899px]:text-left max-[899px]:max-w-full"
           >
             A speaking format with clearer level fit, stronger continuity, and a
             more serious environment than random drop-in conversation spaces.
           </p>
         </div>
       </div>
-      <style>{`
-        @media (max-width: 899px) {
-          .ft-sub { text-align: left !important; max-width: 100% !important; }
-        }
-      `}</style>
     </section>
   );
 }
@@ -357,49 +332,15 @@ export function ScFeatureVideo() {
   );
 
   return (
-    <section
-      ref={root}
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100vh",
-        overflow: "hidden",
-      }}
-    >
-      <div
-        className="ft-media"
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "linear-gradient(150deg, #b7b3e6 0%, #9c98d8 100%)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
+    <section ref={root} className="relative w-full h-screen overflow-hidden">
+      <div className="ft-media absolute inset-0 flex items-center justify-center bg-[linear-gradient(150deg,#b7b3e6_0%,#9c98d8_100%)]">
         <button
           aria-label="Play"
-          className="ft-play"
-          style={{
-            display: "grid",
-            placeContent: "center",
-            width: 96,
-            height: 96,
-            borderRadius: 999,
-            border: "1px solid rgba(255,255,255,0.6)",
-            background: "rgba(255,255,255,0.18)",
-            backdropFilter: "blur(4px)",
-            cursor: "pointer",
-            color: "#fff",
-            transition: "transform 0.25s cubic-bezier(0.16,1,0.3,1), background 0.25s",
-          }}
+          className="grid place-content-center w-24 h-24 rounded-full border border-white/60 bg-white/[0.18] backdrop-blur-[4px] cursor-pointer text-white transition-[transform,background] duration-[250ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.06] hover:bg-white/[0.28]"
         >
           <LuPlay size={30} fill="#fff" />
         </button>
       </div>
-      <style>{`
-        .ft-play:hover { transform: scale(1.06); background: rgba(255,255,255,0.28); }
-      `}</style>
     </section>
   );
 }
@@ -443,32 +384,20 @@ registerGsap();
    navy. Registered as a Lenis snap target. Stacks on mobile.
    ============================================================ */
 
+// `topClass` maps to a STATIC Tailwind class so the JIT scanner can see it.
+// Never interpolate the percentage into the class string at runtime.
 const CHIPS = [
-  { big: "4", small: "sessions / month", top: "10%" },
-  { big: "By level", small: "grouped", top: "37%" },
-  { big: "790 MDL", small: "/ month", top: "63%" },
-  { big: "Live", small: "real practice", top: "88%" },
+  { big: "4", small: "sessions / month", topClass: "top-[10%]" },
+  { big: "By level", small: "grouped", topClass: "top-[37%]" },
+  { big: "790 MDL", small: "/ month", topClass: "top-[63%]" },
+  { big: "Live", small: "real practice", topClass: "top-[88%]" },
 ];
 
 function Chip({ big, small }: { big: string; small: string }) {
   return (
-    <div
-      style={{
-        display: "inline-flex",
-        flexDirection: "column",
-        gap: 2,
-        padding: "10px 18px",
-        borderRadius: 12,
-        background: "rgba(217,228,252,0.06)",
-        border: "1px solid rgba(120,140,255,0.45)",
-        backdropFilter: "blur(6px)",
-        whiteSpace: "nowrap",
-      }}
-    >
-      <span style={{ fontFamily: "var(--font-gotham), sans-serif", fontWeight: 700, fontSize: 15, color: "#ffffff", letterSpacing: "-0.01em" }}>
-        {big}
-      </span>
-      <span style={{ fontSize: 12, color: "#9fb0e8" }}>{small}</span>
+    <div className="inline-flex flex-col gap-0.5 px-[18px] py-[10px] rounded-xl bg-[rgba(217,228,252,0.06)] border border-[rgba(120,140,255,0.45)] backdrop-blur-[6px] whitespace-nowrap">
+      <span className="font-gotham font-bold text-[15px] text-white tracking-[-0.01em]">{big}</span>
+      <span className="text-xs text-[#9fb0e8]">{small}</span>
     </div>
   );
 }
@@ -544,78 +473,34 @@ export function ScFeatureCard() {
   return (
     <section
       ref={root}
-      className="ft-card-section"
-      style={{
-        position: "relative",
-        overflow: "hidden",
-        background: "linear-gradient(180deg, #0a0f4c 0%, #00053e 100%)",
-        color: "#eaeefc",
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "clamp(48px, 8vw, 96px) 0",
-      }}
+      className="ft-card-section relative overflow-hidden text-[#eaeefc] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] min-h-screen flex items-center justify-center py-[clamp(48px,8vw,96px)] max-[899px]:min-h-0"
     >
       <div
         aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "radial-gradient(60% 50% at 50% 50%, rgba(37,99,235,0.18) 0%, transparent 70%)",
-          pointerEvents: "none",
-        }}
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(60%_50%_at_50%_50%,rgba(37,99,235,0.18)_0%,transparent_70%)]"
       />
-      <div style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 80px)" }}>
-        <div
-          className="ft-stage"
-          style={{ position: "relative", minHeight: 420, maxWidth: 760, margin: "0 auto" }}
-        >
+      <div className="relative z-[2] w-full max-w-[1180px] mx-auto px-[clamp(20px,5vw,80px)]">
+        <div className="ft-stage relative min-h-[420px] max-w-[760px] mx-auto max-[899px]:min-h-[360px]">
           <div
-            className="ft-card"
-            style={{
-              position: "absolute",
-              left: "2%",
-              top: "50%",
-              width: "min(58%, 320px)",
-              aspectRatio: "0.66",
-              transform: "translateY(-50%) rotate(-8deg)",
-              willChange: "transform",
-              borderRadius: 24,
-              background:
-                "linear-gradient(150deg, rgba(120,140,255,0.22) 0%, rgba(37,99,235,0.32) 55%, rgba(10,15,76,0.5) 100%)",
-              border: "1px solid rgba(160,178,255,0.4)",
-              boxShadow: "0 40px 90px -40px rgba(37,99,235,0.7)",
-              backdropFilter: "blur(10px)",
-              overflow: "hidden",
-            }}
+            className="ft-card absolute left-[2%] top-1/2 w-[min(58%,320px)] aspect-[0.66] [transform:translateY(-50%)_rotate(-8deg)] [will-change:transform] rounded-3xl border border-[rgba(160,178,255,0.4)] backdrop-blur-[10px] overflow-hidden bg-[linear-gradient(150deg,rgba(120,140,255,0.22)_0%,rgba(37,99,235,0.32)_55%,rgba(10,15,76,0.5)_100%)] shadow-[0_40px_90px_-40px_rgba(37,99,235,0.7)] max-[899px]:relative max-[899px]:left-auto max-[899px]:top-auto max-[899px]:[transform:rotate(-6deg)] max-[899px]:mx-auto max-[899px]:mb-7 max-[899px]:w-[min(78%,300px)]"
           >
-            <div aria-hidden style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,0.18) 0%, transparent 50%)" }} />
-            <div style={{ position: "absolute", left: 22, top: 20, fontFamily: "var(--font-gotham), sans-serif", fontWeight: 700, fontSize: 13, letterSpacing: "0.04em", color: "rgba(255,255,255,0.9)" }}>
+            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_80%_at_30%_0%,rgba(255,255,255,0.18)_0%,transparent_50%)]" />
+            <div className="absolute left-[22px] top-5 font-gotham font-bold text-[13px] tracking-[0.04em] text-white/90">
               Speaking Club
             </div>
-            <div style={{ position: "absolute", left: 22, bottom: 22, fontFamily: "var(--font-inter), sans-serif", fontSize: 13, letterSpacing: "0.18em", color: "rgba(217,228,252,0.85)" }}>
+            <div className="absolute left-[22px] bottom-[22px] font-inter text-[13px] tracking-[0.18em] text-[rgba(217,228,252,0.85)]">
               •••• &nbsp;ADULTS
             </div>
           </div>
 
-          <div className="ft-chips" style={{ position: "absolute", inset: 0 }}>
+          <div className="ft-chips absolute inset-0 max-[899px]:static max-[899px]:grid max-[899px]:grid-cols-[repeat(auto-fit,minmax(140px,1fr))] max-[899px]:gap-3">
             {CHIPS.map((c, i) => (
               <div
                 key={i}
-                className="ft-chip-row"
-                style={{
-                  position: "absolute",
-                  right: "0%",
-                  top: c.top,
-                  transform: "translateY(-50%)",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 0,
-                }}
+                className={`ft-chip-row absolute right-0 ${c.topClass} -translate-y-1/2 flex items-center max-[899px]:static max-[899px]:translate-y-0 max-[899px]:justify-center`}
               >
-                <span className="ft-line" aria-hidden style={{ width: "clamp(28px, 6vw, 90px)", height: 1, borderTop: "1px dashed rgba(160,178,255,0.55)", display: "inline-block" }} />
-                <span className="ft-node" aria-hidden style={{ width: 9, height: 9, borderRadius: 999, background: "#7d8fd6", boxShadow: "0 0 12px 2px rgba(125,143,214,0.6)", margin: "0 10px 0 -1px" }} />
+                <span className="ft-line inline-block h-px w-[clamp(28px,6vw,90px)] border-t border-dashed border-[rgba(160,178,255,0.55)] max-[899px]:hidden" aria-hidden />
+                <span className="ft-node w-[9px] h-[9px] rounded-full bg-[#7d8fd6] shadow-[0_0_12px_2px_rgba(125,143,214,0.6)] ml-[-1px] mr-[10px] max-[899px]:hidden" aria-hidden />
                 <span className="ft-chip">
                   <Chip big={c.big} small={c.small} />
                 </span>
@@ -624,21 +509,12 @@ export function ScFeatureCard() {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 899px) {
-          .ft-card-section { min-height: auto !important; }
-          .ft-stage { min-height: 360px; }
-          .ft-card { position: relative !important; left: auto !important; top: auto !important; transform: rotate(-6deg) !important; margin: 0 auto 28px; width: min(78%, 300px) !important; }
-          .ft-chips { position: static !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-          .ft-chips > div { position: static !important; transform: none !important; justify-content: center; }
-          .ft-chips > div > span:first-child, .ft-chips > div > span:nth-child(2) { display: none !important; }
-        }
-      `}</style>
     </section>
   );
 }
 ```
+
+**Note on the mobile card transform:** the desktop GSAP float (Task 5 `mm.add("(min-width: 900px)...")`) does `gsap.set(card, { yPercent: -50, rotation: -8 })`, overriding the class transform inline — that only runs ≥900px, so the mobile `[transform:rotate(-6deg)]` class is unaffected. The arbitrary `[transform:...]` classes set the resting transform; GSAP owns it at runtime on desktop exactly as before.
 
 - [ ] **Step 2: Typecheck**
 
@@ -746,4 +622,5 @@ git commit -m "Verify feature section split in browser"
 - **Spec coverage:** Intro (Task 3), full-bleed video 100vw×100vh + snap (Task 4), card 100vh centered + snap with all GSAP moved verbatim (Task 5), Lenis store (Task 1), shared Snap + hook (Task 2), page wiring + old-file delete (Task 6), build + browser verify incl. mobile/reduced-motion (Task 7). All spec sections covered.
 - **Placeholders:** none — every code step is complete.
 - **Type consistency:** `getLenis`/`subscribeLenis`/`setLenis` (Task 1) match usage in `lib/snap.ts` (Task 2); `useSnapTarget(ref)` signature matches calls in Tasks 4 & 5; class/data names (`.ft-stage`, `.ft-card`, `.ft-chips`, `.ft-chip-row`, `.ft-line`, `.ft-node`, `.ft-chip`, `CHIPS`, `Chip`) are consistent with the GSAP selectors.
-- **Mobile min-height reset** uses an explicit `.ft-card-section` class on the `<section>` (set in Task 5) — no `:has()` dependency.
+- **Styling:** all-Tailwind v4. Brand tokens via utilities (`font-gotham`, `font-inter`, `text-white`), everything else via arbitrary values. No inline `style={{}}`, no `<style>` blocks. Responsive handled with `max-[899px]:` variants; hover with `hover:`. The marker classes the GSAP queries (`.ft-card`, `.ft-stage`, `.ft-line`, `.ft-node`, `.ft-chip`, `.ft-chip-row`, `.ft-chips`, `.ft-media`) are preserved alongside utilities.
+- **Dynamic chip `top`:** mapped to static `top-[10%]/[37%]/[63%]/[88%]` classes (in the `CHIPS` array as `topClass`), never interpolated — so Tailwind's JIT scanner emits them.
