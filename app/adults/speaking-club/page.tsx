@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ScHero } from "@/components/sections/sc-hero";
-import { ScWhy } from "@/components/sections/sc-why";
+import { ScFeature } from "@/components/sections/sc-feature";
 
 export const metadata: Metadata = {
   title: "Adults Speaking Club — Bridgeway",
@@ -12,7 +12,7 @@ export default function SpeakingClubAdults() {
   return (
     <main>
       <ScHero />
-      <ScWhy />
+      <ScFeature />
     </main>
   );
 }
