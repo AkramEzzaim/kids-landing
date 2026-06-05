@@ -67,6 +67,14 @@ export function heroReveal(
     scope.querySelectorAll("[data-reveal]"),
   );
 
+  // Reduced motion → no entrance; content stays in its visible resting state.
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return gsap.timeline();
+  }
+
   // Body reveal: built immediately so it ticks right away.
   const bodyTl = gsap.timeline({ defaults: { ease: M.ease } });
   bodyTl.from(

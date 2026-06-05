@@ -39,16 +39,17 @@ export function ScHero() {
           style={{
             fontFamily: "var(--font-gotham), sans-serif",
             fontWeight: 700,
-            fontSize: "clamp(34px, 6vw, 62px)",
-            lineHeight: 1.06,
-            letterSpacing: "-0.02em",
+            fontSize: "clamp(40px, 7vw, 76px)",
+            lineHeight: 1.02,
+            letterSpacing: "-0.03em",
             margin: 0,
-            maxWidth: 1000,
+            maxWidth: 880,
             color: "#f3f6ff",
+            textWrap: "balance",
           }}
         >
-          More speaking practice for adults{" "}
-          <span style={{ color: "#7d8fd6" }}>who need English to stay active</span>
+          More speaking.{" "}
+          <span style={{ color: "#7d8fd6" }}>More confidence.</span>
         </h1>
 
         <p
@@ -61,16 +62,16 @@ export function ScHero() {
             margin: "26px 0 0",
           }}
         >
-          A structured speaking format for more confidence and regular live
-          practice.
+          A structured speaking format for adults who need English to stay
+          active — more live practice, better confidence.
         </p>
 
         <div
           data-reveal
           style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, margin: "42px 0 0" }}
         >
-          <Button variant="primary">Enroll Now</Button>
-          <Button variant="ghost" dark>
+          <Button variant="primary" noLift>Enroll Now</Button>
+          <Button variant="ghost" dark noLift>
             Take Free Level Test
           </Button>
         </div>

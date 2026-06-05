@@ -21,11 +21,14 @@ export function Button({
   variant = "primary",
   arrow = true,
   dark = false,
+  noLift = false,
 }: {
   children: React.ReactNode;
   variant?: "primary" | "ghost";
   arrow?: boolean;
   dark?: boolean;
+  /** Disable the hover translate (the -3px lift + arrow nudge). */
+  noLift?: boolean;
 }) {
   const isPrimary = variant === "primary";
 
@@ -68,6 +71,7 @@ export function Button({
       className="bw-btn"
       data-variant={variant}
       data-dark={dark ? "1" : "0"}
+      data-nolift={noLift ? "1" : "0"}
       style={styles}
     >
       <span className="bw-btn-label">{children}</span>
@@ -97,6 +101,13 @@ export function Button({
         }
         .bw-btn:hover .bw-btn-arrow {
           transform: translateX(5px);
+        }
+        /* noLift: never translate — no button lift, no arrow nudge. */
+        .bw-btn[data-nolift="1"]:hover {
+          transform: none;
+        }
+        .bw-btn[data-nolift="1"]:hover .bw-btn-arrow {
+          transform: none;
         }
 
         /* primary: royal blue button that LIGHTS UP on hover — the wipe is a
