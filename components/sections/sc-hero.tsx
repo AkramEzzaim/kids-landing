@@ -38,31 +38,28 @@ export function ScHero() {
           ADULTS SPEAKING CLUB
         </span>
 
-        <h1
-          data-h1
-          style={{
-            fontFamily: "var(--font-gotham), sans-serif",
-            fontWeight: 700,
-            fontSize: "clamp(40px, 7vw, 76px)",
-            lineHeight: 1.02,
-            letterSpacing: "-0.03em",
-            margin: "30px 0 0",
-            maxWidth: 880,
-            color: "#f3f6ff",
-            textWrap: "balance",
-          }}
-        >
-          More speaking.{" "}
-          <span style={{ color: "#7d8fd6" }}>More confidence.</span>
-        </h1>
+        <div className="hero-title-wrap">
+          <ScrollReveal
+            baseOpacity={0.1}
+            enableBlur
+            baseRotation={3}
+            blurStrength={4}
+            size="clamp(40px, 7vw, 76px)"
+            color="#f3f6ff"
+            textClassName="hero-title-text"
+          >
+            More speaking. More confidence.
+          </ScrollReveal>
+        </div>
 
         <div className="hero-sub-wrap">
           <ScrollReveal
+            baseOpacity={0.1}
+            enableBlur
+            baseRotation={3}
+            blurStrength={4}
             size="clamp(16px, 2vw, 20px)"
             color="#aab2e0"
-            baseOpacity={0.15}
-            baseRotation={0}
-            blurStrength={4}
             textClassName="hero-sub-text"
           >
             A structured speaking format for adults who need English to stay active — more live practice, better confidence.
@@ -81,11 +78,12 @@ export function ScHero() {
 
         <div className="hero-support-wrap">
           <ScrollReveal
+            baseOpacity={0.1}
+            enableBlur
+            baseRotation={3}
+            blurStrength={4}
             size="13.5px"
             color="#7d85b8"
-            baseOpacity={0.2}
-            baseRotation={0}
-            blurStrength={3}
             textClassName="hero-support-text"
           >
             Speaking practice • level-based groups • monthly format
@@ -149,6 +147,15 @@ export function ScHero() {
         }
         @media (prefers-reduced-motion: reduce) {
           .hero-badge::after, .hero-badge-dot { animation: none; }
+        }
+        .hero-title-wrap { max-width: 880px; margin-top: 30px; }
+        .hero-title-text {
+          font-family: var(--font-gotham), sans-serif !important;
+          font-weight: 700 !important;
+          line-height: 1.02 !important;
+          letter-spacing: -0.03em;
+          text-align: center;
+          text-wrap: balance;
         }
         .hero-sub-wrap { max-width: 600px; margin-top: 26px; }
         .hero-sub-text { line-height: 1.6 !important; font-weight: 400 !important; text-align: center; }

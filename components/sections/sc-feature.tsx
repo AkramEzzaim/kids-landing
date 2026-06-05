@@ -60,13 +60,21 @@ export function ScFeature() {
       // out of the hero and across this (now seamless) dark surface. Tracks the
       // pointer anywhere on the page so it stays in lockstep with the hero glow.
       const rect = scope.getBoundingClientRect();
-      gsap.set(glowRef.current, { x: rect.width / 2, y: -rect.height * 0.1 });
+      // Rest invisible (autoAlpha 0) and centered, so it never paints a static
+      // lift at the section's top edge — that resting bloom was the visible seam.
+      // It fades in only once the pointer actually moves, like the hero glow.
+      gsap.set(glowRef.current, { x: rect.width / 2, y: rect.height * 0.32, autoAlpha: 0 });
       const xTo = gsap.quickTo(glowRef.current, "x", { duration: 0.7, ease: "power3.out" });
       const yTo = gsap.quickTo(glowRef.current, "y", { duration: 0.7, ease: "power3.out" });
+      let shown = false;
       const onMove = (e: PointerEvent) => {
         const r = scope.getBoundingClientRect();
         xTo(e.clientX - r.left);
         yTo(e.clientY - r.top);
+        if (!shown) {
+          shown = true;
+          gsap.to(glowRef.current, { autoAlpha: 1, duration: 0.8, ease: "power2.out" });
+        }
       };
       window.addEventListener("pointermove", onMove);
 
@@ -153,13 +161,17 @@ export function ScFeature() {
         borderBottomRightRadius: 48,
       }}
     >
-      {/* soft radial glow top-center for depth */}
+      {/* soft glow for depth — the radial lift is masked by a top-anchored fade
+          so S2's top edge is guaranteed pure #00053e (matching the hero's bottom,
+          no seam); the blue only ramps in below ~28% of the section's height. */}
       <div
         aria-hidden
         style={{
           position: "absolute",
           inset: 0,
-          background: "radial-gradient(60% 50% at 60% 20%, rgba(37,99,235,0.18) 0%, transparent 70%)",
+          background: "radial-gradient(70% 55% at 55% 60%, rgba(37,99,235,0.16) 0%, transparent 68%)",
+          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 28%)",
+          maskImage: "linear-gradient(180deg, transparent 0%, #000 28%)",
           pointerEvents: "none",
         }}
       />
@@ -173,33 +185,30 @@ export function ScFeature() {
           <div data-reveal style={{ marginBottom: 18 }}>
             <Eyebrow dark>Feature</Eyebrow>
           </div>
-          <h2
-            data-reveal
-            style={{
-              fontFamily: "var(--font-gotham), sans-serif",
-              fontWeight: 700,
-              fontSize: "clamp(48px, 11vw, 120px)",
-              lineHeight: 0.98,
-              letterSpacing: "-0.035em",
-              textTransform: "uppercase",
-              color: "#f3f6ff",
-              margin: 0,
-              maxWidth: 1100,
-            }}
-          >
-            More than a casual{" "}
-            <span style={{ color: "#7d8fd6" }}>conversation group</span>
-          </h2>
+          <div style={{ maxWidth: 1100 }}>
+            <ScrollReveal
+              baseOpacity={0.1}
+              enableBlur
+              baseRotation={3}
+              blurStrength={4}
+              size="clamp(48px, 11vw, 120px)"
+              color="#f3f6ff"
+              textClassName="ft-title-text"
+            >
+              More than a casual conversation group
+            </ScrollReveal>
+          </div>
 
           {/* supporting copy — bottom-right, below the title (scrub word reveal) */}
           <div style={{ display: "flex", justifyContent: "flex-end", margin: "clamp(28px, 4vw, 48px) 0 clamp(48px, 7vw, 84px)" }}>
             <div style={{ maxWidth: 460 }}>
               <ScrollReveal
+                baseOpacity={0.1}
+                enableBlur
+                baseRotation={3}
+                blurStrength={4}
                 size="16.5px"
                 color="#aab2e0"
-                baseOpacity={0.12}
-                baseRotation={2}
-                blurStrength={4}
                 textClassName="ft-sub-text"
               >
                 A speaking format with clearer level fit, stronger continuity, and a more serious environment than random drop-in conversation spaces.
@@ -317,6 +326,13 @@ export function ScFeature() {
 
       <style>{`
         .ft-play:hover { transform: scale(1.06); background: rgba(255,255,255,0.28); }
+        .ft-title-text {
+          font-family: var(--font-gotham), sans-serif !important;
+          font-weight: 700 !important;
+          line-height: 0.98 !important;
+          letter-spacing: -0.035em;
+          text-transform: uppercase;
+        }
         .ft-sub-text {
           line-height: 1.6 !important; font-weight: 400 !important;
           text-align: right;
