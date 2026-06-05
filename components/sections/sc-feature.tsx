@@ -144,34 +144,34 @@ export function ScFeature() {
 
       <div style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 80px)" }}>
         <div>
-          {/* top: eyebrow + headline (left) · supporting copy (right) */}
-          <div
-            className="ft-top"
-            style={{ display: "grid", gap: 24, alignItems: "end", marginBottom: "clamp(40px, 6vw, 72px)" }}
+          {/* top: eyebrow + GIANT title alone in its row */}
+          <div data-reveal style={{ marginBottom: 18 }}>
+            <Eyebrow dark>Feature</Eyebrow>
+          </div>
+          <h2
+            data-reveal
+            style={{
+              fontFamily: "var(--font-gotham), sans-serif",
+              fontWeight: 700,
+              fontSize: "clamp(48px, 11vw, 120px)",
+              lineHeight: 0.98,
+              letterSpacing: "-0.035em",
+              textTransform: "uppercase",
+              color: "#f3f6ff",
+              margin: 0,
+              maxWidth: 1100,
+            }}
           >
-            <div data-reveal>
-              <div style={{ marginBottom: 16 }}>
-                <Eyebrow dark>Feature</Eyebrow>
-              </div>
-              <h2
-                style={{
-                  fontFamily: "var(--font-gotham), sans-serif",
-                  fontWeight: 700,
-                  fontSize: "clamp(34px, 5.5vw, 58px)",
-                  lineHeight: 1.04,
-                  letterSpacing: "-0.02em",
-                  color: "#f3f6ff",
-                  margin: 0,
-                }}
-              >
-                More than a casual{" "}
-                <span style={{ color: "#7d8fd6" }}>conversation group</span>
-              </h2>
-            </div>
+            More than a casual{" "}
+            <span style={{ color: "#7d8fd6" }}>conversation group</span>
+          </h2>
+
+          {/* supporting copy — bottom-right, below the title */}
+          <div style={{ display: "flex", justifyContent: "flex-end", margin: "clamp(28px, 4vw, 48px) 0 clamp(48px, 7vw, 84px)" }}>
             <p
               data-reveal
               className="ft-sub"
-              style={{ fontSize: 16, lineHeight: 1.6, color: "#aab2e0", maxWidth: 460 }}
+              style={{ fontSize: 16.5, lineHeight: 1.6, color: "#aab2e0", maxWidth: 440, textAlign: "right" }}
             >
               A speaking format with clearer level fit, stronger continuity, and a
               more serious environment than random drop-in conversation spaces.
@@ -288,13 +288,13 @@ export function ScFeature() {
 
       <style>{`
         .ft-play:hover { transform: scale(1.06); background: rgba(255,255,255,0.28); }
-        .ft-top { grid-template-columns: 1fr; }
         .ft-main { grid-template-columns: 1fr; }
         @media (min-width: 900px) {
-          .ft-top { grid-template-columns: 1.4fr 1fr; }
           .ft-main { grid-template-columns: 1fr 1.05fr; }
         }
         @media (max-width: 899px) {
+          /* supporting copy reads left on small screens */
+          .ft-sub { text-align: left !important; max-width: 100% !important; }
           /* stack: media, then card centered, then chips as a simple list */
           .ft-stage { min-height: 360px; }
           .ft-card { position: relative !important; left: auto !important; top: auto !important; transform: rotate(-6deg) !important; margin: 0 auto 28px; width: min(78%, 300px) !important; }
