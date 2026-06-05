@@ -1,0 +1,93 @@
+"use client";
+
+import { useRef } from "react";
+import { Starfield, type Pointer } from "./starfield";
+import { SiteHeader } from "./site-header";
+import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+
+registerGsap();
+
+/**
+ * Dark starfield hero base — the world all three hero variants live in.
+ * Owns: navy gradient bg, canvas starfield, a cursor-following glow (smooth
+ * lag via gsap.quickTo), the faint blueprint grid, a shared pointer ref, and
+ * the safe-reveal flag (adds `.gsap-ready` so children only hide once GSAP is
+ * confirmed running — content is visible by default otherwise).
+ *
+ * Children receive nothing; they just render their composition and tag
+ * elements with [data-reveal] / [data-h1] for their own entrance timelines.
+ */
+export function HeroDark({
+  minHeight = 760,
+  header = true,
+  children,
+}: {
+  minHeight?: number;
+  header?: boolean;
+  children: React.ReactNode;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<Pointer>({ x: 0, y: 0, nx: 0, ny: 0 });
+
+  useGSAP(
+    () => {
+      const el = root.current!;
+
+      // center the glow initially
+      const rect = el.getBoundingClientRect();
+      gsap.set(glowRef.current, { x: rect.width / 2, y: rect.height * 0.32 });
+
+      // smooth cursor-follow for the glow (quickTo reuses one tween → cheap)
+      const xTo = gsap.quickTo(glowRef.current, "x", {
+        duration: 0.7,
+        ease: "power3.out",
+      });
+      const yTo = gsap.quickTo(glowRef.current, "y", {
+        duration: 0.7,
+        ease: "power3.out",
+      });
+
+      const onMove = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        xTo(x);
+        yTo(y);
+        // normalized -1..1 for the starfield parallax
+        pointer.current = {
+          x,
+          y,
+          nx: (x / r.width) * 2 - 1,
+          ny: (y / r.height) * 2 - 1,
+        };
+      };
+      el.addEventListener("pointermove", onMove);
+
+      // gentle intro: glow fades up
+      gsap.from(glowRef.current, {
+        autoAlpha: 0,
+        scale: 0.85,
+        duration: 1.6,
+        ease: "power2.out",
+      });
+
+      return () => el.removeEventListener("pointermove", onMove);
+    },
+    { scope: root },
+  );
+
+  return (
+    <div
+      ref={root}
+      className="hero-dark"
+      style={{ minHeight }}
+    >
+      <Starfield pointer={pointer} />
+      <div ref={glowRef} className="hero-glow" />
+      <div className="hero-grid" />
+      {header && <SiteHeader />}
+      <div style={{ position: "relative", zIndex: 2 }}>{children}</div>
+    </div>
+  );
+}

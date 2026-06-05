@@ -8,8 +8,11 @@ import { LuArrowRight } from "react-icons/lu";
  * Hover effect ported from /var/www/wiammahmoudy `.btn-pill` ("Scopri di più"
  * style): a colored wipe slides UP from the bottom (::before, translateY 101%→0)
  * behind the label, plus a -3px lift, soft shadow, and a +5px arrow nudge. The
- * label colour flips as the wipe lands. Mapped onto Bridgeway's palette here
- * (wiam's terre/sable → our navy/periwinkle). Pure CSS → WP-replicable verbatim.
+ * label/border brightens as the wipe lands. The MECHANIC is wiam's; the colours
+ * are adapted to read well on our DARK hero — primary lights up to a brighter
+ * azure (never goes dark), ghost-on-dark fills with a luminous periwinkle glass
+ * tint and stays in the dark mood (no jarring flip to a light chip). Pure CSS →
+ * WP-replicable verbatim.
  *
  * Optional `dark` for use on navy bands.
  */
@@ -96,30 +99,34 @@ export function Button({
           transform: translateX(5px);
         }
 
-        /* primary: royal blue → deep navy wipe, label stays white */
+        /* primary: royal blue button that LIGHTS UP on hover — the wipe is a
+           brighter azure so it gains energy, never goes dark. Glow deepens. */
         .bw-btn[data-variant="primary"]::before {
-          background: var(--color-navy-deep);
+          background: linear-gradient(180deg, #4f8bff 0%, #2f6df0 100%);
         }
         .bw-btn[data-variant="primary"]:hover {
-          box-shadow: 0 18px 34px -14px rgba(0, 5, 62, 0.6);
+          box-shadow: 0 20px 40px -12px rgba(37, 99, 235, 0.62);
         }
 
-        /* ghost (light bands): periwinkle wipe, label flips to navy */
+        /* ghost (light bands): fills with the soft brand tint, navy text stays */
         .bw-btn[data-variant="ghost"][data-dark="0"]::before {
           background: var(--color-blue-soft);
         }
         .bw-btn[data-variant="ghost"][data-dark="0"]:hover {
+          border-color: var(--color-blue-soft);
           box-shadow: 0 16px 30px -16px rgba(10, 15, 76, 0.4);
         }
 
-        /* ghost (dark hero): light periwinkle wipe, label flips to navy */
+        /* ghost (dark hero): stays in the dark mood — fills with a luminous
+           periwinkle glass tint, border + label brighten to white. No jarring
+           flip to a light chip. */
         .bw-btn[data-variant="ghost"][data-dark="1"]::before {
-          background: var(--color-blue-soft);
+          background: rgba(120, 143, 214, 0.22);
         }
         .bw-btn[data-variant="ghost"][data-dark="1"]:hover {
-          color: var(--color-navy);
-          border-color: var(--color-blue-soft);
-          box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.45);
+          color: #ffffff;
+          border-color: rgba(217, 228, 252, 0.7);
+          box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.5);
         }
       `}</style>
     </button>

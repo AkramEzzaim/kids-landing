@@ -31,16 +31,6 @@ export function registerGsap() {
   registered = true;
 }
 
-/**
- * `?nofx` in the URL → skip entrance animations, render the final visible state.
- * Useful for clean static screenshots (and for verifying layout without waiting
- * on a timeline). The interactive glow/starfield still run.
- */
-export function prefersStatic() {
-  if (typeof window === "undefined") return false;
-  return new URLSearchParams(window.location.search).has("nofx");
-}
-
 /** Tuning constants — durations 0.8–1.4s, staggers 0.06–0.12s, small distances. */
 export const M = {
   // durations
@@ -76,11 +66,6 @@ export function heroReveal(
   const items = gsap.utils.toArray<HTMLElement>(
     scope.querySelectorAll("[data-reveal]"),
   );
-
-  // Static mode → no entrance at all; content stays in its visible resting state.
-  if (prefersStatic()) {
-    return gsap.timeline();
-  }
 
   // Body reveal: built immediately so it ticks right away.
   const bodyTl = gsap.timeline({ defaults: { ease: M.ease } });
@@ -137,9 +122,6 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
         root.querySelectorAll("[data-reveal]"),
       );
       if (!items.length) return;
-
-      // ?nofx → render the final visible state, no entrance (matches heroReveal).
-      if (prefersStatic()) return;
 
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
