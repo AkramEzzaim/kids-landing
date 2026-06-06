@@ -1,20 +1,12 @@
 "use client";
 
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowUpRight } from "react-icons/lu";
 
 /**
- * Brand button. Two variants: primary (royal-blue fill) and ghost (outlined).
+ * Brand CTA pill — primary fill, white circle + diagonal arrow on the right.
+ * Ghost keeps the same anatomy on light/dark bands.
  *
- * Hover effect ported from /var/www/wiammahmoudy `.btn-pill` ("Scopri di più"
- * style): a colored wipe slides UP from the bottom (::before, translateY 101%→0)
- * behind the label, plus a -3px lift, soft shadow, and a +5px arrow nudge. The
- * label/border brightens as the wipe lands. The MECHANIC is wiam's; the colours
- * are adapted to read well on our DARK hero — primary lights up to a brighter
- * azure (never goes dark), ghost-on-dark fills with a luminous periwinkle glass
- * tint and stays in the dark mood (no jarring flip to a light chip). Pure CSS →
- * WP-replicable verbatim.
- *
- * Optional `dark` for use on navy bands.
+ * Optional `dark` for ghost on navy hero. `noLift` disables hover lift.
  */
 export function Button({
   children,
@@ -27,120 +19,36 @@ export function Button({
   variant?: "primary" | "ghost";
   arrow?: boolean;
   dark?: boolean;
-  /** Disable the hover translate (the -3px lift + arrow nudge). */
+  /** Disable hover translate. */
   noLift?: boolean;
 }) {
   const isPrimary = variant === "primary";
 
-  const base: React.CSSProperties = {
-    position: "relative",
-    isolation: "isolate",
-    overflow: "hidden",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 8,
-    fontFamily: "var(--font-inter), sans-serif",
-    fontSize: 14,
-    fontWeight: 500,
-    textTransform: "uppercase",
-    letterSpacing: "0.08em",
-    padding: "14px 26px",
-    borderRadius: 999,
-    cursor: "pointer",
-    border: "1px solid transparent",
-    transition:
-      "transform 0.45s cubic-bezier(0.16,1,0.3,1), box-shadow 0.45s cubic-bezier(0.16,1,0.3,1), color 0.3s ease",
-    whiteSpace: "nowrap",
-  };
-
-  const styles: React.CSSProperties = isPrimary
-    ? {
-        ...base,
-        background: "var(--color-primary)",
-        color: "#fff",
-        boxShadow: "0 14px 30px -12px rgba(37,99,235,0.5)",
-      }
-    : {
-        ...base,
-        background: "transparent",
-        color: dark ? "#e8ecff" : "var(--color-navy)",
-        borderColor: dark ? "rgba(197,200,236,0.45)" : "var(--color-blue-muted)",
-      };
-
   return (
     <button
-      className="bw-btn"
-      data-variant={variant}
-      data-dark={dark ? "1" : "0"}
-      data-nolift={noLift ? "1" : "0"}
-      style={styles}
+      type="button"
+      className={[
+        "group relative isolate inline-flex cursor-pointer items-center gap-3 overflow-hidden whitespace-nowrap rounded-full border py-2 pl-6 pr-2 font-inter text-[15px] font-medium leading-none transition-[transform,box-shadow,background-color,border-color,color] duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+        isPrimary
+          ? "border-transparent bg-primary text-white shadow-[0_14px_30px_-12px_rgba(37,99,235,0.5)] hover:bg-[#2f6df0]"
+          : dark
+            ? "border-[rgba(197,200,236,0.45)] bg-transparent text-[#e8ecff] hover:border-blue-soft hover:text-white"
+            : "border-blue-muted bg-white text-navy hover:border-primary hover:bg-blue-soft",
+        !noLift &&
+          "hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-12px_rgba(37,99,235,0.45)]",
+      ].join(" ")}
     >
-      <span className="bw-btn-label">{children}</span>
+      <span className="relative z-[1]">{children}</span>
       {arrow && (
-        <span className="bw-btn-arrow" style={{ display: "inline-flex" }}>
-          <LuArrowRight size={17} strokeWidth={2} />
+        <span
+          className={[
+            "relative z-[1] grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-primary transition-transform duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+            !noLift && "group-hover:scale-[1.06]",
+          ].join(" ")}
+        >
+          <LuArrowUpRight size={18} strokeWidth={2} />
         </span>
       )}
-      <style jsx>{`
-        /* the wipe: a fill that slides up from the bottom on hover */
-        .bw-btn::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          transform: translateY(101%);
-          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .bw-btn:hover::before {
-          transform: translateY(0);
-        }
-        .bw-btn:hover {
-          transform: translateY(-3px);
-        }
-        .bw-btn-arrow {
-          transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .bw-btn:hover .bw-btn-arrow {
-          transform: translateX(5px);
-        }
-        /* noLift: never translate — no button lift, no arrow nudge. */
-        .bw-btn[data-nolift="1"]:hover {
-          transform: none;
-        }
-        .bw-btn[data-nolift="1"]:hover .bw-btn-arrow {
-          transform: none;
-        }
-
-        /* primary: royal blue button that LIGHTS UP on hover — the wipe is a
-           brighter azure so it gains energy, never goes dark. Glow deepens. */
-        .bw-btn[data-variant="primary"]::before {
-          background: linear-gradient(180deg, #4f8bff 0%, #2f6df0 100%);
-        }
-        .bw-btn[data-variant="primary"]:hover {
-          box-shadow: 0 20px 40px -12px rgba(37, 99, 235, 0.62);
-        }
-
-        /* ghost (light bands): fills with the soft brand tint, navy text stays */
-        .bw-btn[data-variant="ghost"][data-dark="0"]::before {
-          background: var(--color-blue-soft);
-        }
-        .bw-btn[data-variant="ghost"][data-dark="0"]:hover {
-          border-color: var(--color-blue-soft);
-          box-shadow: 0 16px 30px -16px rgba(10, 15, 76, 0.4);
-        }
-
-        /* ghost (dark hero): stays in the dark mood — fills with a luminous
-           periwinkle glass tint, border + label brighten to white. No jarring
-           flip to a light chip. */
-        .bw-btn[data-variant="ghost"][data-dark="1"]::before {
-          background: rgba(120, 143, 214, 0.22);
-        }
-        .bw-btn[data-variant="ghost"][data-dark="1"]:hover {
-          color: #ffffff;
-          border-color: rgba(217, 228, 252, 0.7);
-          box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.5);
-        }
-      `}</style>
     </button>
   );
 }

@@ -41,7 +41,18 @@ feature cards/carousels, **floating-device + labeled-chip blueprint** framings.
 
 Next.js 16 (App Router, TS, Tailwind v4, Turbopack) · React 19 · gsap + @gsap/react
 (`useGSAP`). All GSAP plugins free. Dev: `npm run dev` → http://localhost:3000.
-Inline-style React idiom (no CSS modules) — match it.
+
+**Styling: Tailwind CSS v4 only.** Style with utility classes in `className` — no
+inline `style={{...}}` attributes, no CSS modules. Use arbitrary values
+(`bg-[#00053e]`, `py-[clamp(72px,10vw,130px)]`, `[background:linear-gradient(...)]`),
+responsive variants (`min-[900px]:`, `max-[899px]:`), and the `!` important modifier
+to beat library-injected inline styles (e.g. ScrollReveal). Theme tokens are exposed
+as Tailwind colors via `@theme` in [globals.css](app/globals.css). Exceptions, kept
+minimal: (1) values GSAP must own and animate (set via `gsap.set`/tweens, not
+`style`); (2) genuinely dynamic per-item values — prefer mapping to a literal Tailwind
+class (see `CHIPS[].topClass` in [sc-feature.tsx](components/sections/sc-feature.tsx))
+over an inline `style`. Bare class hooks (`.ft-card`, etc.) carry no styling — they
+exist only as GSAP query selectors.
 
 ## Structure
 

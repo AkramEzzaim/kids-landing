@@ -14,6 +14,7 @@
   --color-bg-alt: #f5f5f5;
   --color-text: #0a0f4c;
   --color-text-muted: #5a5f8a;
+  --color-lime: #c8dc6a; /* CTA pill fill — chartreuse */
 
   /* luxury system primitives */
   --content-max: 1280px;
@@ -35,6 +36,7 @@
   --color-bg-alt: var(--color-bg-alt);
   --color-text: var(--color-text);
   --color-muted: var(--color-text-muted);
+  --color-lime: var(--color-lime);
 
   --font-gotham: var(--font-gotham);
   --font-inter: var(--font-inter);

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { LuPlay } from "react-icons/lu";
+import { LuPlay, LuCalendarDays, LuLayers, LuWallet, LuRadio } from "react-icons/lu";
+import type { IconType } from "react-icons";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
@@ -14,34 +15,297 @@ registerGsap();
    right with connector lines running out to labeled stat chips.
    Inspired by the user's reference. Recolored to Bridgeway navy +
    royal blue. Stacks on mobile.
+
+   NOTE: All presentation is Tailwind utility classes (arbitrary
+   values where exact tokens are needed). The `.ft-*` class hooks
+   are kept ONLY as JS selectors for the GSAP timeline below — they
+   carry no styling. ScrollReveal-driven inline styles are beaten
+   with Tailwind's `!` important modifier where needed.
    ============================================================ */
 
-const CHIPS = [
-  { big: "4", small: "sessions / month", top: "10%" },
-  { big: "By level", small: "grouped", top: "37%" },
-  { big: "790 MDL", small: "/ month", top: "63%" },
-  { big: "Live", small: "real practice", top: "88%" },
+// Chips flank the centered card: two left, two right. `side` controls which way
+// the chip's icon/text and its connector stub face.
+type ChipDef = {
+  big: string;
+  small: string;
+  detail: string;
+  icon: IconType;
+  side: "left" | "right";
+};
+
+const LEFT_CHIPS: ChipDef[] = [
+  {
+    big: "4",
+    small: "sessions / month",
+    detail: "Four sessions every month keep speaking regular — harder to abandon than a drop-in room.",
+    icon: LuCalendarDays,
+    side: "left",
+  },
+  {
+    big: "By level",
+    small: "grouped",
+    detail: "You're placed with adults at your level, not dropped into a random mixed group.",
+    icon: LuLayers,
+    side: "left",
+  },
+];
+const RIGHT_CHIPS: ChipDef[] = [
+  {
+    big: "790 MDL",
+    small: "/ month",
+    detail: "One clear monthly price for a structured speaking format — not an open-ended drop-in fee.",
+    icon: LuWallet,
+    side: "right",
+  },
+  {
+    big: "Live",
+    small: "real practice",
+    detail: "Real-time guided conversation — active speaking, not passive listening or solo drills.",
+    icon: LuRadio,
+    side: "right",
+  },
 ];
 
-function Chip({ big, small }: { big: string; small: string }) {
+function ChipRow({ big, small, detail, icon: Icon, side }: ChipDef) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const chipRef = useRef<HTMLSpanElement>(null);
+  const iconRef = useRef<HTMLSpanElement>(null);
+  const detailRef = useRef<HTMLParagraphElement>(null);
+  const nodeRef = useRef<HTMLSpanElement>(null);
+  const left = side === "left";
+
+  useGSAP(
+    () => {
+      const chip = chipRef.current;
+      const detailEl = detailRef.current;
+      const icon = iconRef.current;
+      const node = nodeRef.current;
+      if (!chip || !detailEl) return;
+
+      const chars = gsap.utils.toArray<HTMLElement>(detailEl.querySelectorAll(".ft-detail-char"));
+      const drift = left ? -6 : 6;
+      let hoverTl: gsap.core.Timeline | null = null;
+
+      const resetDetail = () => {
+        gsap.set(detailEl, { autoAlpha: 0, maxHeight: 0, marginTop: 0 });
+        gsap.set(chars, { opacity: 0, filter: "blur(6px)", y: 6 });
+      };
+      resetDetail();
+
+      const killHover = () => {
+        hoverTl?.kill();
+        hoverTl = null;
+      };
+
+      const enter = (instant = false) => {
+        killHover();
+        chip.style.zIndex = "20";
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        hoverTl = tl;
+
+        tl.to(
+          chip,
+          {
+            scale: 1.06,
+            x: drift,
+            boxShadow: "0 24px 56px -22px rgba(37,99,235,0.62)",
+            borderColor: "rgba(160,178,255,0.72)",
+            backgroundColor: "rgba(217,228,252,0.14)",
+            duration: instant ? 0.01 : 0.48,
+          },
+          0,
+        );
+        if (icon) {
+          tl.to(
+            icon,
+            { scale: 1.1, backgroundColor: "rgba(120,140,255,0.24)", duration: instant ? 0.01 : 0.42 },
+            0,
+          );
+        }
+        if (node) {
+          tl.to(
+            node,
+            {
+              scale: 1.25,
+              boxShadow: "0 0 18px 4px rgba(125,143,214,0.85)",
+              duration: instant ? 0.01 : 0.42,
+            },
+            0,
+          );
+        }
+        tl.to(
+          detailEl,
+          { autoAlpha: 1, maxHeight: 140, marginTop: 10, duration: instant ? 0.01 : 0.38 },
+          instant ? 0 : 0.06,
+        );
+        tl.to(
+          chars,
+          {
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            duration: instant ? 0.01 : 0.022,
+            stagger: instant ? 0 : { each: 0.011, from: "start" },
+            ease: "power2.out",
+          },
+          instant ? 0 : 0.1,
+        );
+      };
+
+      const leave = (instant = false) => {
+        killHover();
+        chip.style.zIndex = "1";
+        const tl = gsap.timeline({ defaults: { ease: "power3.inOut" } });
+        hoverTl = tl;
+
+        tl.to(
+          chars,
+          {
+            opacity: 0,
+            filter: "blur(5px)",
+            y: -4,
+            duration: instant ? 0.01 : 0.018,
+            stagger: instant ? 0 : { each: 0.008, from: "end" },
+          },
+          0,
+        );
+        tl.to(
+          detailEl,
+          { autoAlpha: 0, maxHeight: 0, marginTop: 0, duration: instant ? 0.01 : 0.28 },
+          instant ? 0 : 0.04,
+        );
+        tl.to(
+          chip,
+          {
+            scale: 1,
+            x: 0,
+            boxShadow: "0 0 0 transparent",
+            borderColor: "rgba(120,140,255,0.45)",
+            backgroundColor: "rgba(217,228,252,0.06)",
+            duration: instant ? 0.01 : 0.42,
+          },
+          0,
+        );
+        if (icon) {
+          tl.to(
+            icon,
+            { scale: 1, backgroundColor: "rgba(120,140,255,0.14)", duration: instant ? 0.01 : 0.35 },
+            0,
+          );
+        }
+        if (node) {
+          tl.to(
+            node,
+            { scale: 1, boxShadow: "0 0 12px 2px rgba(125,143,214,0.6)", duration: instant ? 0.01 : 0.35 },
+            0,
+          );
+        }
+      };
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const onEnter = () => enter(false);
+        const onLeave = () => leave(false);
+
+        chip.addEventListener("mouseenter", onEnter);
+        chip.addEventListener("mouseleave", onLeave);
+        chip.addEventListener("focus", onEnter);
+        chip.addEventListener("blur", onLeave);
+
+        return () => {
+          chip.removeEventListener("mouseenter", onEnter);
+          chip.removeEventListener("mouseleave", onLeave);
+          chip.removeEventListener("focus", onEnter);
+          chip.removeEventListener("blur", onLeave);
+        };
+      });
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        const onEnter = () => enter(true);
+        const onLeave = () => {
+          leave(true);
+          resetDetail();
+        };
+
+        chip.addEventListener("mouseenter", onEnter);
+        chip.addEventListener("mouseleave", onLeave);
+        chip.addEventListener("focus", onEnter);
+        chip.addEventListener("blur", onLeave);
+
+        return () => {
+          chip.removeEventListener("mouseenter", onEnter);
+          chip.removeEventListener("mouseleave", onLeave);
+          chip.removeEventListener("focus", onEnter);
+          chip.removeEventListener("blur", onLeave);
+        };
+      });
+
+      return () => {
+        killHover();
+        mm.revert();
+      };
+    },
+    { scope: rowRef, dependencies: [detail, side] },
+  );
+
+  const connector = (
+    <span className="ft-conn flex shrink-0 items-center max-[899px]:hidden" aria-hidden>
+      {left ? (
+        <>
+          <span className="ft-line h-px w-[clamp(36px,7vw,96px)] border-t border-dashed border-[rgba(160,178,255,0.55)]" />
+          <span
+            ref={nodeRef}
+            className="ft-node ml-2 block h-[9px] w-[9px] rounded-full bg-[#7d8fd6] shadow-[0_0_12px_2px_rgba(125,143,214,0.6)] will-change-transform"
+          />
+        </>
+      ) : (
+        <>
+          <span
+            ref={nodeRef}
+            className="ft-node mr-2 block h-[9px] w-[9px] rounded-full bg-[#7d8fd6] shadow-[0_0_12px_2px_rgba(125,143,214,0.6)] will-change-transform"
+          />
+          <span className="ft-line h-px w-[clamp(36px,7vw,96px)] border-t border-dashed border-[rgba(160,178,255,0.55)]" />
+        </>
+      )}
+    </span>
+  );
+
   return (
     <div
-      style={{
-        display: "inline-flex",
-        flexDirection: "column",
-        gap: 2,
-        padding: "10px 18px",
-        borderRadius: 12,
-        background: "rgba(217,228,252,0.06)",
-        border: "1px solid rgba(120,140,255,0.45)",
-        backdropFilter: "blur(6px)",
-        whiteSpace: "nowrap",
-      }}
+      ref={rowRef}
+      data-side={side}
+      className={`ft-chip-row flex items-center overflow-visible max-[899px]:justify-center ${left ? "" : "flex-row-reverse"}`}
     >
-      <span style={{ fontFamily: "var(--font-gotham), sans-serif", fontWeight: 700, fontSize: 15, color: "#ffffff", letterSpacing: "-0.01em" }}>
-        {big}
+      <span
+        ref={chipRef}
+        tabIndex={0}
+        className={`ft-chip relative z-[1] inline-flex max-w-[220px] cursor-pointer items-start gap-3 rounded-xl border border-[rgba(120,140,255,0.45)] bg-[rgba(217,228,252,0.06)] px-[18px] py-2.5 backdrop-blur-[6px] will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(160,178,255,0.55)] ${left ? "" : "flex-row-reverse text-right"}`}
+      >
+        <span
+          ref={iconRef}
+          className="grid h-9 w-9 shrink-0 place-content-center rounded-lg border border-[rgba(160,178,255,0.35)] bg-[rgba(120,140,255,0.14)] text-[#cdd8ff] will-change-transform"
+        >
+          <Icon size={18} />
+        </span>
+        <span className={`flex min-w-0 flex-col gap-0.5 ${left ? "" : "items-end"}`}>
+          <span className="font-[var(--font-gotham),sans-serif] text-[15px] font-bold tracking-[-0.01em] text-white">
+            {big}
+          </span>
+          <span className="text-xs text-[#9fb0e8]">{small}</span>
+          <p
+            ref={detailRef}
+            className={`ft-chip-detail overflow-hidden text-[13px] leading-[1.58] text-[#c5d4f5] ${left ? "text-left" : "text-right"}`}
+          >
+            {detail.split("").map((char, i) => (
+              <span key={i} className="ft-detail-char inline-block whitespace-pre">
+                {char === " " ? "\u00A0" : char}
+              </span>
+            ))}
+          </p>
+        </span>
       </span>
-      <span style={{ fontSize: 12, color: "#9fb0e8" }}>{small}</span>
+      {connector}
     </div>
   );
 }
@@ -49,6 +313,7 @@ function Chip({ big, small }: { big: string; small: string }) {
 export function ScFeature() {
   const root = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+  const cardViewportRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -79,7 +344,6 @@ export function ScFeature() {
       window.addEventListener("pointermove", onMove);
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // 1) Scroll-reveal the [data-reveal] blocks (top copy + media + stage).
         const reveal = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll("[data-reveal]"));
         gsap.from(reveal, {
           autoAlpha: 0,
@@ -89,55 +353,253 @@ export function ScFeature() {
           ease: M.ease,
           scrollTrigger: { trigger: scope, start: "top 78%", once: true },
         });
+      });
 
-        // 2) Wire the connectors in: each chip row's line scales from the card,
-        //    the node pops, the chip fades — staggered down the right, after the
-        //    card settles. Triggered when the stage enters.
-        const rows = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".ft-chip-row"));
+      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+        // Pinned card stage — card in, then chips one-by-one
+        const cardViewport = cardViewportRef.current;
+        const cardSpin = scope.querySelector<HTMLElement>(".ft-card-spin");
+        const stageGlow = scope.querySelector<HTMLElement>(".ft-stage-glow");
+        const rows = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".ft-side .ft-chip-row"));
+        const sides = rows.map((r) => (r.dataset.side === "right" ? "right" : "left"));
         const lines = rows.map((r) => r.querySelector<HTMLElement>(".ft-line"));
         const nodes = rows.map((r) => r.querySelector<HTMLElement>(".ft-node"));
         const chips = rows.map((r) => r.querySelector<HTMLElement>(".ft-chip"));
 
-        const wire = gsap.timeline({
-          scrollTrigger: { trigger: ".ft-stage", start: "top 88%", once: true },
+        if (cardSpin) {
+          gsap.set(cardSpin, {
+            autoAlpha: 0,
+            scale: 0.86,
+            rotation: -8,
+            rotationX: 0,
+            rotationY: 0,
+            transformOrigin: "50% 50%",
+          });
+        }
+        if (stageGlow) gsap.set(stageGlow, { autoAlpha: 0, scale: 0.7 });
+        lines.forEach((ln) => ln && gsap.set(ln, { scaleX: 0 }));
+        nodes.forEach((n) => n && gsap.set(n, { scale: 0, autoAlpha: 0 }));
+        rows.forEach((_, i) => {
+          const chip = chips[i];
+          if (!chip) return;
+          gsap.set(chip, { autoAlpha: 0, x: sides[i] === "right" ? 48 : -48 });
         });
-        wire
-          .from(lines, { scaleX: 0, transformOrigin: "left center", duration: 0.5, stagger: 0.12, ease: "power3.out" }, 0.2)
-          .from(nodes, { scale: 0, autoAlpha: 0, duration: 0.4, stagger: 0.12, ease: "back.out(2)" }, 0.28)
-          .from(chips, { autoAlpha: 0, x: 14, duration: 0.5, stagger: 0.12, ease: "power3.out" }, 0.34);
 
-        // 3) Node glow pulse — continuous, gentle, de-synced.
-        nodes.forEach((n, i) => {
-          if (!n) return;
-          gsap.to(n, {
-            boxShadow: "0 0 18px 5px rgba(125,143,214,0.85)",
-            scale: 1.18,
-            duration: 1.4,
+        if (!cardViewport || !rows.length) return;
+
+        const nodePulse: gsap.core.Tween[] = [];
+        const startNodePulse = () => {
+          if (nodePulse.length) return;
+          nodes.forEach((n, i) => {
+            if (!n) return;
+            nodePulse.push(
+              gsap.to(n, {
+                boxShadow: "0 0 18px 5px rgba(125,143,214,0.85)",
+                duration: 1.4,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                delay: i * 0.25,
+              }),
+            );
+          });
+        };
+        const stopNodePulse = () => {
+          nodePulse.forEach((t) => t.kill());
+          nodePulse.length = 0;
+          nodes.forEach(
+            (n) =>
+              n &&
+              gsap.set(n, {
+                boxShadow: "0 0 12px 2px rgba(125,143,214,0.6)",
+              }),
+          );
+        };
+
+        const CARD_IN = 0.08;
+        const CARD_SPIN_START = 0.1;
+        const CARD_SPIN = 0.36;
+        const CHIP_START = CARD_SPIN_START + CARD_SPIN + 0.04;
+        const CHIP_END = 0.9;
+        const CHIP_HOLD = 0.95;
+        const chipStep = (CHIP_END - CHIP_START) / rows.length;
+
+        const pinTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: cardViewport,
+            start: "top top",
+            end: "+=5400",
+            pin: true,
+            scrub: 0.65,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              const p =
+                (self.animation as gsap.core.Timeline | undefined)?.progress() ?? self.progress;
+              cardViewport.dataset.pinProgress = String(p);
+              if (p >= CHIP_HOLD) startNodePulse();
+              else stopNodePulse();
+            },
+          },
+        });
+
+        if (stageGlow) {
+          pinTl.to(stageGlow, { autoAlpha: 1, scale: 1, ease: "none", duration: CARD_IN }, 0);
+        }
+        if (cardSpin) {
+          pinTl.to(
+            cardSpin,
+            { autoAlpha: 1, scale: 1, rotation: -8, ease: "none", duration: CARD_IN },
+            0.02,
+          );
+          pinTl.to(
+            cardSpin,
+            { rotationY: "+=360", ease: "none", duration: CARD_SPIN },
+            CARD_SPIN_START,
+          );
+        }
+
+        rows.forEach((_, i) => {
+          const at = CHIP_START + i * chipStep;
+          const d = chipStep;
+          const side = sides[i];
+          const line = lines[i];
+          const node = nodes[i];
+          const chip = chips[i];
+
+          if (line) {
+            pinTl.to(
+              line,
+              {
+                scaleX: 1,
+                transformOrigin: side === "right" ? "right center" : "left center",
+                ease: "none",
+                duration: d * 0.4,
+              },
+              at,
+            );
+          }
+          if (node) {
+            pinTl.to(node, { scale: 1, autoAlpha: 1, ease: "none", duration: d * 0.3 }, at + d * 0.28);
+          }
+          if (chip) {
+            pinTl.to(chip, { autoAlpha: 1, x: 0, ease: "none", duration: d * 0.42 }, at + d * 0.32);
+          }
+        });
+
+        if (stageGlow) {
+          gsap.to(stageGlow, {
+            scale: 1.14,
+            autoAlpha: 0.62,
+            duration: 4.2,
             repeat: -1,
             yoyo: true,
             ease: "sine.inOut",
-            delay: i * 0.25,
+            delay: 1.6,
           });
-        });
+        }
 
+        return () => stopNodePulse();
       });
 
-      // 4) Card idle float — desktop only, where the card is absolutely
-      //    positioned. We own the transform via GSAP (yPercent -50 + rotation
-      //    -8 = the CSS tilt) so the float `y` composes without losing the tilt.
+      mm.add("(max-width: 899px) and (prefers-reduced-motion: no-preference)", () => {
+        const cardViewport = cardViewportRef.current;
+        const cardSpin = scope.querySelector<HTMLElement>(".ft-card-spin");
+        const stageGlow = scope.querySelector<HTMLElement>(".ft-stage-glow");
+        const mobileRows = gsap.utils.toArray<HTMLElement>(
+          scope.querySelectorAll(".ft-mobile-chips .ft-chip-row"),
+        );
+        const mobileChips = mobileRows.map((r) => r.querySelector<HTMLElement>(".ft-chip"));
+
+        if (cardSpin) {
+          gsap.set(cardSpin, { autoAlpha: 0, scale: 0.92, rotation: -6, rotationX: 0, rotationY: 0 });
+        }
+        if (stageGlow) gsap.set(stageGlow, { autoAlpha: 0, scale: 0.85 });
+        gsap.set(mobileChips.filter(Boolean), { autoAlpha: 0, y: 20 });
+
+        if (!cardViewport) return;
+
+        const mobileTl = gsap.timeline({
+          scrollTrigger: { trigger: cardViewport, start: "top 75%", once: true },
+          defaults: { ease: M.easeOut },
+        });
+
+        if (stageGlow) mobileTl.to(stageGlow, { autoAlpha: 1, scale: 1, duration: 0.9 }, 0);
+        if (cardSpin) {
+          mobileTl.to(cardSpin, { autoAlpha: 1, scale: 1, rotation: -6, duration: 0.85 }, 0.08);
+        }
+        mobileTl.to(
+          mobileChips.filter(Boolean),
+          { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.55 },
+          0.35,
+        );
+      });
+
+      mm.add("(min-width: 900px) and (prefers-reduced-motion: reduce)", () => {
+        const cardSpin = scope.querySelector<HTMLElement>(".ft-card-spin");
+        const stageGlow = scope.querySelector<HTMLElement>(".ft-stage-glow");
+        gsap.set(cardSpin, { autoAlpha: 1, scale: 1, rotation: -8, rotationX: 0, rotationY: 0 });
+        gsap.set(stageGlow, { autoAlpha: 1, scale: 1 });
+        scope.querySelectorAll(".ft-line").forEach((ln) => gsap.set(ln, { scaleX: 1 }));
+        scope.querySelectorAll(".ft-node").forEach((n) => gsap.set(n, { scale: 1, autoAlpha: 1 }));
+        scope.querySelectorAll(".ft-side .ft-chip").forEach((c) => gsap.set(c, { autoAlpha: 1, x: 0 }));
+      });
+
+      mm.add("(max-width: 899px) and (prefers-reduced-motion: reduce)", () => {
+        gsap.set(scope.querySelector(".ft-card-spin"), {
+          autoAlpha: 1,
+          scale: 1,
+          rotation: -6,
+          rotationX: 0,
+          rotationY: 0,
+        });
+        gsap.set(scope.querySelector(".ft-stage-glow"), { autoAlpha: 1, scale: 1 });
+        gsap.set(scope.querySelectorAll(".ft-mobile-chips .ft-chip"), { autoAlpha: 1, y: 0 });
+      });
+
+      // 3) Card idle float — desktop only, starts after the entrance settles.
       mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const card = scope.querySelector<HTMLElement>(".ft-card");
-        if (!card) return;
-        gsap.set(card, { clearProps: "transform" });
-        gsap.set(card, { yPercent: -50, rotation: -8 });
-        const float = gsap.to(card, {
+        const cardSpin = scope.querySelector<HTMLElement>(".ft-card-spin");
+        if (!cardSpin) return;
+        const float = gsap.to(cardSpin, {
           y: "+=14",
           duration: 3.4,
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
+          delay: 1.8,
         });
         return () => float.kill();
+      });
+
+      // 4) Subtle 3D tilt on pointer — desktop card viewport only.
+      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+        const cardSpin = scope.querySelector<HTMLElement>(".ft-card-spin");
+        const viewport = cardViewportRef.current;
+        if (!cardSpin || !viewport) return;
+
+        const rotXTo = gsap.quickTo(cardSpin, "rotationX", { duration: 0.65, ease: "power3.out" });
+        const rotZTo = gsap.quickTo(cardSpin, "rotation", { duration: 0.65, ease: "power3.out" });
+
+        const onCardMove = (e: PointerEvent) => {
+          const p = parseFloat(viewport.dataset.pinProgress ?? "1");
+          if (p < 0.5) return;
+          const r = cardSpin.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+          rotZTo(-8 + dx * 4);
+          rotXTo(-dy * 10);
+        };
+        const onCardLeave = () => {
+          rotXTo(0);
+          rotZTo(-8);
+        };
+
+        viewport.addEventListener("pointermove", onCardMove);
+        viewport.addEventListener("pointerleave", onCardLeave);
+        return () => {
+          viewport.removeEventListener("pointermove", onCardMove);
+          viewport.removeEventListener("pointerleave", onCardLeave);
+        };
       });
 
       return () => {
@@ -151,41 +613,26 @@ export function ScFeature() {
   return (
     <section
       ref={root}
-      style={{
-        position: "relative",
-        overflow: "hidden",
-        background: "linear-gradient(180deg, #00053e 0%, #00053e 100%)",
-        color: "#eaeefc",
-        padding: "clamp(72px, 10vw, 130px) 0",
-        borderBottomLeftRadius: 48,
-        borderBottomRightRadius: 48,
-      }}
+      className="relative overflow-hidden rounded-b-[48px] bg-[#00053e] pt-[clamp(72px,10vw,130px)] pb-[clamp(120px,16vh,200px)] text-[#eaeefc]"
     >
       {/* soft glow for depth — the radial lift is masked by a top-anchored fade
           so S2's top edge is guaranteed pure #00053e (matching the hero's bottom,
           no seam); the blue only ramps in below ~28% of the section's height. */}
       <div
         aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "radial-gradient(70% 55% at 55% 60%, rgba(37,99,235,0.16) 0%, transparent 68%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 28%)",
-          maskImage: "linear-gradient(180deg, transparent 0%, #000 28%)",
-          pointerEvents: "none",
-        }}
+        className="pointer-events-none absolute inset-0 [background:radial-gradient(70%_55%_at_55%_60%,rgba(37,99,235,0.16)_0%,transparent_68%)] [mask-image:linear-gradient(180deg,transparent_0%,#000_28%)] [-webkit-mask-image:linear-gradient(180deg,transparent_0%,#000_28%)]"
       />
 
       {/* cursor-following glow — continuous with the hero's (see useGSAP above) */}
       <div ref={glowRef} className="hero-glow" aria-hidden />
 
-      <div style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 80px)" }}>
+      <div className="relative z-[2] mx-auto w-full max-w-[1180px] px-[clamp(20px,5vw,80px)]">
         <div>
           {/* top: eyebrow + GIANT title alone in its row */}
-          <div data-reveal style={{ marginBottom: 18 }}>
+          <div data-reveal className="mb-[18px]">
             <Eyebrow dark>Feature</Eyebrow>
           </div>
-          <div style={{ maxWidth: 1100 }}>
+          <div className="max-w-[1100px]">
             <ScrollReveal
               baseOpacity={0.1}
               enableBlur
@@ -193,15 +640,15 @@ export function ScFeature() {
               blurStrength={4}
               size="clamp(48px, 11vw, 120px)"
               color="#f3f6ff"
-              textClassName="ft-title-text"
+              textClassName="ft-title-text !font-[var(--font-gotham),sans-serif] !font-bold !leading-[0.98] tracking-[-0.035em] uppercase"
             >
               More than a casual conversation group
             </ScrollReveal>
           </div>
 
           {/* supporting copy — bottom-right, below the title (scrub word reveal) */}
-          <div style={{ display: "flex", justifyContent: "flex-end", margin: "clamp(28px, 4vw, 48px) 0 clamp(48px, 7vw, 84px)" }}>
-            <div style={{ maxWidth: 460 }}>
+          <div className="my-[clamp(28px,4vw,48px)] mb-[clamp(48px,7vw,84px)] flex justify-end">
+            <div className="max-w-[460px]">
               <ScrollReveal
                 baseOpacity={0.1}
                 enableBlur
@@ -209,149 +656,102 @@ export function ScFeature() {
                 blurStrength={4}
                 size="16.5px"
                 color="#aab2e0"
-                textClassName="ft-sub-text"
+                textClassName="ft-sub-text !font-normal !leading-[1.6] text-right max-[899px]:!text-left"
               >
                 A speaking format with clearer level fit, stronger continuity, and a more serious environment than random drop-in conversation spaces.
               </ScrollReveal>
             </div>
           </div>
 
-          {/* main: media block (left) + floating card with connector chips (right) */}
+          {/* media block + play — full viewport height */}
           <div
-            className="ft-main"
-            style={{ display: "grid", gap: "clamp(28px, 4vw, 56px)", alignItems: "stretch" }}
+            data-reveal
+            className="ft-media relative flex h-[90vh] min-h-[420px] items-center justify-center overflow-hidden rounded-[28px] [background:linear-gradient(150deg,#b7b3e6_0%,#9c98d8_100%)]"
           >
-            {/* media block + play */}
-            <div
-              data-reveal
-              className="ft-media"
-              style={{
-                position: "relative",
-                minHeight: 360,
-                borderRadius: 28,
-                background: "linear-gradient(150deg, #b7b3e6 0%, #9c98d8 100%)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden",
-              }}
+            <button
+              aria-label="Play"
+              className="ft-play grid h-24 w-24 cursor-pointer place-content-center rounded-full border border-[rgba(255,255,255,0.6)] bg-[rgba(255,255,255,0.18)] text-white backdrop-blur-[4px] transition-[transform,background] duration-[250ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.06] hover:bg-[rgba(255,255,255,0.28)]"
             >
-              <button
-                aria-label="Play"
-                className="ft-play"
-                style={{
-                  display: "grid",
-                  placeContent: "center",
-                  width: 96,
-                  height: 96,
-                  borderRadius: 999,
-                  border: "1px solid rgba(255,255,255,0.6)",
-                  background: "rgba(255,255,255,0.18)",
-                  backdropFilter: "blur(4px)",
-                  cursor: "pointer",
-                  color: "#fff",
-                  transition: "transform 0.25s cubic-bezier(0.16,1,0.3,1), background 0.25s",
-                }}
-              >
-                <LuPlay size={30} fill="#fff" />
-              </button>
+              <LuPlay size={30} fill="#fff" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Card viewport — pinned on desktop; chips scrub in one-by-one */}
+      <div
+        ref={cardViewportRef}
+        className="ft-card-viewport relative flex min-h-[100svh] w-full items-center justify-center overflow-visible px-[clamp(20px,5vw,80px)] py-[clamp(32px,5vh,64px)] max-[899px]:min-h-0 max-[899px]:overflow-hidden max-[899px]:py-12"
+      >
+        {/* central bloom behind the card */}
+        <div
+          aria-hidden
+          className="ft-stage-glow pointer-events-none absolute left-1/2 top-1/2 h-[min(92vw,540px)] w-[min(92vw,540px)] -translate-x-1/2 -translate-y-1/2 [background:radial-gradient(closest-side,rgba(37,99,235,0.32)_0%,rgba(37,99,235,0.1)_42%,transparent_72%)]"
+        />
+
+        <div className="relative z-[1] mx-auto w-full max-w-[1180px]">
+          {/* Stage: 3-column grid — left chips | centered card | right chips */}
+          <div className="ft-stage grid grid-cols-[1fr_auto_1fr] items-center gap-[clamp(16px,3vw,48px)] overflow-visible max-[899px]:grid-cols-1 max-[899px]:gap-8">
+            {/* LEFT column: two chips, pushed to top & bottom of the card */}
+            <div className="ft-side flex flex-col justify-between gap-[clamp(80px,18vh,200px)] overflow-visible py-[clamp(20px,5vh,60px)] max-[899px]:hidden">
+              {LEFT_CHIPS.map((c) => (
+                <div key={c.big} className="flex justify-end">
+                  <ChipRow {...c} />
+                </div>
+              ))}
             </div>
 
-            {/* floating card + connector chips */}
-            <div
-              data-reveal
-              className="ft-stage"
-              style={{ position: "relative", minHeight: 420 }}
-            >
-              {/* the tilted frosted card */}
-              <div
-                className="ft-card"
-                style={{
-                  position: "absolute",
-                  left: "2%",
-                  top: "50%",
-                  width: "min(58%, 320px)",
-                  aspectRatio: "0.66",
-                  transform: "translateY(-50%) rotate(-8deg)",
-                  willChange: "transform",
-                  borderRadius: 24,
-                  background:
-                    "linear-gradient(150deg, rgba(120,140,255,0.22) 0%, rgba(37,99,235,0.32) 55%, rgba(10,15,76,0.5) 100%)",
-                  border: "1px solid rgba(160,178,255,0.4)",
-                  boxShadow: "0 40px 90px -40px rgba(37,99,235,0.7)",
-                  backdropFilter: "blur(10px)",
-                  overflow: "hidden",
-                }}
-              >
-                {/* card sheen */}
-                <div aria-hidden style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,0.18) 0%, transparent 50%)" }} />
-                {/* wordmark-ish detail */}
-                <div style={{ position: "absolute", left: 22, top: 20, fontFamily: "var(--font-gotham), sans-serif", fontWeight: 700, fontSize: 13, letterSpacing: "0.04em", color: "rgba(255,255,255,0.9)" }}>
-                  Speaking Club
+            {/* 3D card — perspective wrapper + spin layer + front/back faces */}
+            <div className="ft-card-3d mx-auto w-[min(70vw,300px)] [perspective:1400px] [transform-style:preserve-3d] max-[899px]:[perspective:1000px]">
+              <div className="ft-card-spin relative aspect-[0.66] w-full [transform-style:preserve-3d] will-change-transform">
+                <div className="ft-card absolute inset-0 overflow-hidden rounded-3xl border border-[rgba(160,178,255,0.4)] [background:linear-gradient(150deg,rgba(120,140,255,0.22)_0%,rgba(37,99,235,0.32)_55%,rgba(10,15,76,0.5)_100%)] shadow-[0_40px_90px_-40px_rgba(37,99,235,0.7)] [backface-visibility:hidden] [transform:translateZ(2px)] backdrop-blur-[10px]">
+                  <div aria-hidden className="absolute inset-0 [background:radial-gradient(120%_80%_at_30%_0%,rgba(255,255,255,0.18)_0%,transparent_50%)]" />
+                  <div className="absolute left-[22px] top-5 font-[var(--font-gotham),sans-serif] text-[13px] font-bold tracking-[0.04em] text-[rgba(255,255,255,0.9)]">
+                    Speaking Club
+                  </div>
+                  <div className="absolute bottom-[22px] left-[22px] font-[var(--font-inter),sans-serif] text-[13px] tracking-[0.18em] text-[rgba(217,228,252,0.85)]">
+                    •••• &nbsp;ADULTS
+                  </div>
                 </div>
-                <div style={{ position: "absolute", left: 22, bottom: 22, fontFamily: "var(--font-inter), sans-serif", fontSize: 13, letterSpacing: "0.18em", color: "rgba(217,228,252,0.85)" }}>
-                  •••• &nbsp;ADULTS
-                </div>
-              </div>
-
-              {/* connector chips down the right; lines drawn with CSS pseudo via spans */}
-              <div className="ft-chips" style={{ position: "absolute", inset: 0 }}>
-                {CHIPS.map((c, i) => (
-                  <div
-                    key={i}
-                    className="ft-chip-row"
-                    style={{
-                      position: "absolute",
-                      right: "0%",
-                      top: c.top,
-                      transform: "translateY(-50%)",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0,
-                    }}
-                  >
-                    {/* connector: dotted line + node dot */}
-                    <span className="ft-line" aria-hidden style={{ width: "clamp(28px, 6vw, 90px)", height: 1, borderTop: "1px dashed rgba(160,178,255,0.55)", display: "inline-block" }} />
-                    <span className="ft-node" aria-hidden style={{ width: 9, height: 9, borderRadius: 999, background: "#7d8fd6", boxShadow: "0 0 12px 2px rgba(125,143,214,0.6)", margin: "0 10px 0 -1px" }} />
-                    <span className="ft-chip">
-                      <Chip big={c.big} small={c.small} />
+                <div
+                  aria-hidden
+                  className="ft-card-back absolute inset-0 overflow-hidden rounded-3xl border border-[rgba(37,99,235,0.45)] bg-[var(--color-navy-deep)] shadow-[0_40px_90px_-40px_rgba(37,99,235,0.5)] [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(2px)]"
+                >
+                  <div aria-hidden className="absolute inset-0 [background:radial-gradient(120%_90%_at_70%_20%,rgba(37,99,235,0.35)_0%,transparent_55%)]" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                    <span className="font-[var(--font-gotham),sans-serif] text-[11px] font-bold uppercase tracking-[0.22em] text-[rgba(160,178,255,0.55)]">
+                      Bridgeway
+                    </span>
+                    <span className="font-[var(--font-gotham),sans-serif] text-[clamp(18px,2.2vw,22px)] font-bold tracking-[-0.02em] text-[rgba(217,228,252,0.92)]">
+                      Speaking Club
                     </span>
                   </div>
-                ))}
+                </div>
               </div>
+            </div>
+
+            {/* RIGHT column: two chips, pushed to top & bottom of the card */}
+            <div className="ft-side flex flex-col justify-between gap-[clamp(80px,18vh,200px)] overflow-visible py-[clamp(20px,5vh,60px)] max-[899px]:hidden">
+              {RIGHT_CHIPS.map((c) => (
+                <div key={c.big} className="flex justify-start">
+                  <ChipRow {...c} />
+                </div>
+              ))}
+            </div>
+
+            {/* MOBILE-only: all four chips as a simple 2-col grid under the card */}
+            <div className="ft-mobile-chips hidden max-[899px]:grid max-[899px]:grid-cols-2 max-[899px]:gap-3">
+              {[...LEFT_CHIPS, ...RIGHT_CHIPS].map((c) => (
+                <div key={c.big} className="flex justify-center">
+                  <ChipRow {...c} />
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
 
-      <style>{`
-        .ft-play:hover { transform: scale(1.06); background: rgba(255,255,255,0.28); }
-        .ft-title-text {
-          font-family: var(--font-gotham), sans-serif !important;
-          font-weight: 700 !important;
-          line-height: 0.98 !important;
-          letter-spacing: -0.035em;
-          text-transform: uppercase;
-        }
-        .ft-sub-text {
-          line-height: 1.6 !important; font-weight: 400 !important;
-          text-align: right;
-        }
-        .ft-main { grid-template-columns: 1fr; }
-        @media (min-width: 900px) {
-          .ft-main { grid-template-columns: 1fr 1.05fr; }
-        }
-        @media (max-width: 899px) {
-          /* supporting copy reads left on small screens */
-          .ft-sub-text { text-align: left !important; }
-          /* stack: media, then card centered, then chips as a simple list */
-          .ft-stage { min-height: 360px; }
-          .ft-card { position: relative !important; left: auto !important; top: auto !important; transform: rotate(-6deg) !important; margin: 0 auto 28px; width: min(78%, 300px) !important; }
-          .ft-chips { position: static !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-          .ft-chips > div { position: static !important; transform: none !important; justify-content: center; }
-          .ft-chips > div > span:first-child, .ft-chips > div > span:nth-child(2) { display: none !important; }
-        }
-      `}</style>
+      <div className="h-[clamp(64px,10vh,96px)] max-[899px]:hidden" aria-hidden />
     </section>
   );
 }
