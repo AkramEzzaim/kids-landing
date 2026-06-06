@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import {
   LuArrowUpRight,
   LuLayers,
@@ -96,11 +96,18 @@ function FeatureCard({
   icon: Icon,
   tags,
   variant = "white",
-}: Omit<CardDef, "side"> & { variant?: CardVariant }) {
+  className = "",
+  style,
+}: Omit<CardDef, "side"> & {
+  variant?: CardVariant;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
     <article
       data-variant={variant}
-      className="df-card group relative flex min-h-[clamp(300px,38vh,420px)] flex-col overflow-hidden rounded-[32px] border p-[clamp(28px,3vw,40px)] will-change-transform shadow-[0_28px_70px_-36px_rgba(10,15,76,0.18)] transition-[box-shadow,border-color] duration-500 [&.is-lit]:border-[rgba(37,99,235,0.45)] [&.is-lit]:shadow-[0_36px_80px_-32px_rgba(37,99,235,0.32)]"
+      style={style}
+      className={`df-card group relative flex min-h-[clamp(300px,38vh,420px)] flex-col overflow-hidden rounded-[32px] border p-[clamp(28px,3vw,40px)] will-change-transform shadow-[0_28px_70px_-36px_rgba(10,15,76,0.18)] transition-[box-shadow,border-color] duration-500 max-md:min-h-0 max-md:max-h-[min(68svh,460px)] max-md:rounded-[22px] max-md:p-5 max-md:shadow-[0_18px_48px_-28px_rgba(10,15,76,0.28)] [&.is-lit]:border-[rgba(37,99,235,0.45)] [&.is-lit]:shadow-[0_36px_80px_-32px_rgba(37,99,235,0.32)] ${className}`}
     >
       {/* wave ripples — expand from icon circle on hover */}
       <span className="df-waves pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]" aria-hidden>
@@ -110,23 +117,23 @@ function FeatureCard({
       </span>
 
       <div className="df-content relative z-[1] flex min-h-0 flex-1 flex-col">
-        <span className="df-icon mb-8 grid h-14 w-14 place-content-center rounded-full transition-colors duration-500">
-          <Icon size={26} strokeWidth={1.75} />
+        <span className="df-icon mb-5 grid h-11 w-11 place-content-center rounded-full transition-colors duration-500 md:mb-8 md:h-14 md:w-14">
+          <Icon size={26} strokeWidth={1.75} className="size-[22px] md:size-[26px]" />
         </span>
 
-        <h3 className="df-title font-[var(--font-gotham),sans-serif] text-[clamp(22px,2.4vw,28px)] font-bold leading-[1.1] tracking-[-0.025em] transition-colors duration-500">
+        <h3 className="df-title font-[var(--font-gotham),sans-serif] text-[21px] font-bold leading-[1.12] tracking-[-0.025em] transition-colors duration-500 md:text-[clamp(22px,2.4vw,28px)] md:leading-[1.1]">
           {title}
         </h3>
-        <p className="df-body mt-4 flex-1 text-[clamp(15px,1.5vw,17px)] leading-[1.65] transition-colors duration-500">
+        <p className="df-body mt-3 flex-1 text-[14px] leading-[1.6] transition-colors duration-500 md:mt-4 md:text-[clamp(15px,1.5vw,17px)] md:leading-[1.65]">
           {body}
         </p>
 
-        <div className="mt-8 flex items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
+        <div className="mt-5 flex items-end justify-between gap-3 md:mt-8 md:items-center md:gap-4">
+          <div className="flex flex-wrap gap-x-2.5 gap-y-1 md:gap-x-3">
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="df-tag font-[var(--font-inter),sans-serif] text-[13px] transition-colors duration-500"
+                className="df-tag font-[var(--font-inter),sans-serif] text-[12px] transition-colors duration-500 md:text-[13px]"
               >
                 # {tag}
               </span>
@@ -134,9 +141,9 @@ function FeatureCard({
           </div>
           <span
             aria-hidden
-            className="df-arrow grid h-12 w-12 shrink-0 place-content-center rounded-full border transition-all duration-500 group-hover:scale-[1.06]"
+            className="df-arrow grid h-10 w-10 shrink-0 place-content-center rounded-full border transition-all duration-500 group-hover:scale-[1.06] md:h-12 md:w-12"
           >
-            <LuArrowUpRight size={20} strokeWidth={2} />
+            <LuArrowUpRight size={20} strokeWidth={2} className="size-[18px] md:size-5" />
           </span>
         </div>
       </div>
@@ -179,7 +186,10 @@ export function ScDifferent() {
 
         if (!pinEl || !cardsLayer || !overlay || !introLayer || !cards.length) return;
 
-        const throwX = () => Math.min(window.innerWidth * 0.62, 720);
+        const mobileCards = window.matchMedia("(max-width: 767px)").matches;
+        const cardEnterX = mobileCards ? 32 : 72;
+        const cardEnterY = mobileCards ? 22 : 36;
+        const throwX = () => Math.min(window.innerWidth * (mobileCards ? 0.38 : 0.62), mobileCards ? 320 : 720);
         const BG_XFADE = 0.055;
 
         gsap.set(introLayer, { autoAlpha: 1 });
@@ -189,10 +199,10 @@ export function ScDifferent() {
         cards.forEach((el, i) => {
           gsap.set(el, {
             autoAlpha: 0,
-            x: CARDS[i]?.side === "right" ? 72 : -72,
-            scale: 0.9,
+            x: CARDS[i]?.side === "right" ? cardEnterX : -cardEnterX,
+            scale: mobileCards ? 0.94 : 0.9,
             rotation: 0,
-            y: 36,
+            y: cardEnterY,
           });
         });
         gsap.set(overlay, { autoAlpha: 0 });
@@ -230,7 +240,7 @@ export function ScDifferent() {
           scrollTrigger: {
             trigger: pinEl,
             start: "top top",
-            end: "+=10500",
+            end: mobileCards ? "+=6400" : "+=10500",
             pin: true,
             scrub: 0.65,
             anticipatePin: 1,
@@ -337,9 +347,9 @@ export function ScDifferent() {
             card,
             {
               x: left ? -tx : tx,
-              y: i < 2 ? -48 : 48,
-              rotation: left ? -22 : 22,
-              scale: 0.78,
+              y: i < 2 ? (mobileCards ? -28 : -48) : mobileCards ? 28 : 48,
+              rotation: left ? (mobileCards ? -14 : -22) : mobileCards ? 14 : 22,
+              scale: mobileCards ? 0.86 : 0.78,
               autoAlpha: 0,
               ease: "none",
               duration: 0.11,
@@ -465,11 +475,17 @@ export function ScDifferent() {
           </div>
         </div>
 
-        {/* cards layer */}
-        <div className="df-cards-layer absolute inset-0 z-[2] flex items-center justify-center px-[clamp(24px,5vw,80px)]">
-          <div className="grid w-full max-w-[1100px] grid-cols-1 gap-6 min-[768px]:grid-cols-2 min-[768px]:gap-7">
+        {/* cards layer — mobile: stacked deck in one slot; desktop: 2×2 grid */}
+        <div className="df-cards-layer absolute inset-0 z-[2] flex items-center justify-center px-4 sm:px-6 md:px-[clamp(24px,5vw,80px)]">
+          <div className="relative h-[min(68svh,460px)] w-full max-w-[1100px] md:h-auto md:grid md:grid-cols-2 md:gap-7">
             {CARDS.map((c, i) => (
-              <FeatureCard key={c.title} {...c} variant={CARD_VARIANTS[i % CARD_VARIANTS.length]} />
+              <FeatureCard
+                key={c.title}
+                {...c}
+                variant={CARD_VARIANTS[i % CARD_VARIANTS.length]}
+                style={{ zIndex: i + 1 }}
+                className="max-md:absolute max-md:inset-0 max-md:mx-auto max-md:w-full"
+              />
             ))}
           </div>
         </div>
@@ -542,6 +558,18 @@ export function ScDifferent() {
           transform: translate(-50%, -50%) scale(46);
           opacity: 1;
         }
+        @media (max-width: 767px) {
+          .df-card .df-wave {
+            left: calc(20px + 22px);
+            top: calc(20px + 22px);
+            width: 44px;
+            height: 44px;
+          }
+          .df-card:hover .df-wave {
+            transform: translate(-50%, -50%) scale(24);
+          }
+        }
+
         @media (min-width: 768px) {
           .df-card:hover .df-wave {
             transform: translate(-50%, -50%) scale(32);

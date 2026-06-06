@@ -176,25 +176,27 @@ function chunkPairs<T>(items: T[]): T[][] {
 function DesktopIntro() {
   return (
     <div className="wh-intro-inner relative z-[2] mx-auto flex min-h-[inherit] w-full max-w-[1200px] flex-col justify-center will-change-[transform,opacity]">
-      <div className="wh-intro-secondary flex flex-wrap gap-2.5">
-        {TAGS.map((tag, i) => (
-          <TagPill key={tag} label={tag} active={i === 0} />
-        ))}
-      </div>
+      <div className="wh-intro-head will-change-[transform,opacity]">
+        <div className="wh-intro-secondary flex flex-wrap gap-2.5">
+          {TAGS.map((tag, i) => (
+            <TagPill key={tag} label={tag} active={i === 0} />
+          ))}
+        </div>
 
-      <div className="wh-intro-title mt-[clamp(24px,4vh,44px)] origin-top-left">
-        <h2
-          className="wh-title-solid m-0 font-[var(--font-gotham),sans-serif] text-[clamp(52px,9vw,120px)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--color-navy)]"
-          style={{ transformOrigin: "0% 0%" }}
-        >
-          <RevealWords text={TITLE_SOLID} />
-        </h2>
-        <p
-          aria-hidden
-          className="wh-title-ghost m-0 -mt-1 font-[var(--font-gotham),sans-serif] text-[clamp(52px,9vw,120px)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[rgba(10,15,76,0.09)]"
-        >
-          {TITLE_GHOST}
-        </p>
+        <div className="wh-intro-title mt-[clamp(24px,4vh,44px)] origin-top-left">
+          <h2
+            className="wh-title-solid m-0 font-[var(--font-gotham),sans-serif] text-[clamp(52px,9vw,120px)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--color-navy)]"
+            style={{ transformOrigin: "0% 0%" }}
+          >
+            <RevealWords text={TITLE_SOLID} />
+          </h2>
+          <p
+            aria-hidden
+            className="wh-title-ghost m-0 -mt-1 font-[var(--font-gotham),sans-serif] text-[clamp(52px,9vw,120px)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[rgba(10,15,76,0.09)]"
+          >
+            {TITLE_GHOST}
+          </p>
+        </div>
       </div>
 
       <div
@@ -238,6 +240,7 @@ export function ScWho() {
           scope.querySelectorAll(".wh-body-copy .wh-word"),
         );
         const introInner = scope.querySelector<HTMLElement>(".wh-intro-inner");
+        const introHead = scope.querySelector<HTMLElement>(".wh-intro-head");
         const bgIntro = scope.querySelector<HTMLElement>(".wh-bg-intro");
         const bgTimeline = scope.querySelector<HTMLElement>(".wh-bg-timeline");
         const bgOutro = scope.querySelector<HTMLElement>(".wh-bg-outro");
@@ -265,6 +268,7 @@ export function ScWho() {
         gsap.set(bodyCopy, { rotate: SR.rotation, transformOrigin: "0% 50%" });
         gsap.set(bodyWords, { opacity: SR.opacity, filter: `blur(${SR.blur}px)`, y: 12 });
         if (introInner) gsap.set(introInner, { transformOrigin: "0% 0%", y: 0, opacity: 1 });
+        if (introHead) gsap.set(introHead, { autoAlpha: 1, y: 0 });
         gsap.set(introEl, { autoAlpha: 1 });
         if (bgIntro) gsap.set(bgIntro, { autoAlpha: 1 });
         if (bgTimeline) gsap.set(bgTimeline, { autoAlpha: 0 });
@@ -299,10 +303,12 @@ export function ScWho() {
         const INTRO_BLOOM_DUR = 0.14;
         let bloomAnchor: { x: number; y: number } | null = null;
 
-        const REVEAL_END = 0.36;
-        const HOLD_END = 0.48;
-        const OUT_END = 0.62;
-        const HANDOFF = HOLD_END + INTRO_BLOOM_DUR;
+        const REVEAL_END = 0.34;
+        const TITLE_HOLD_END = 0.52;
+        const TITLE_FADE_END = 0.61;
+        const BODY_FADE_END = 0.67;
+        const BLOOM_START = BODY_FADE_END;
+        const HANDOFF = BLOOM_START + INTRO_BLOOM_DUR;
 
         const captureBloomAnchor = () => {
           if (!lastDot || !bgLayer || bloomAnchor) return;
@@ -538,7 +544,7 @@ export function ScWho() {
           scrollTrigger: {
             trigger: introEl,
             start: "top top",
-            end: "+=720",
+            end: "+=920",
             pin: true,
             pinSpacing: true,
             scrub: 0.35,
@@ -549,7 +555,8 @@ export function ScWho() {
               handoffActive = false;
               introTl.play(0);
               gsap.set(introEl, { display: "", autoAlpha: 1 });
-              if (introInner) gsap.set(introInner, { autoAlpha: 1, y: 0 });
+              if (introHead) gsap.set(introHead, { autoAlpha: 1, y: 0 });
+              if (bodyCopy) gsap.set(bodyCopy, { autoAlpha: 1, y: 0, filter: "blur(0px)" });
               gsap.set(timelineEl, { autoAlpha: 0, marginTop: 0 });
               timelineEl.classList.remove("wh-on-navy");
               sectionRef.current?.classList.remove("wh-on-navy");
@@ -571,7 +578,7 @@ export function ScWho() {
               const p = self.progress;
               introEl.dataset.pinProgress = p.toFixed(3);
 
-              if (p >= REVEAL_END && p < HOLD_END) {
+              if (p >= REVEAL_END && p < TITLE_HOLD_END) {
                 lockRevealComplete();
               }
 
@@ -606,11 +613,26 @@ export function ScWho() {
         );
         introTl.set(bodyWords, { opacity: 1, filter: "blur(0px)", y: 0 }, 0.22);
         introTl.call(lockRevealComplete, [], REVEAL_END);
-        introTl.to({}, { duration: HOLD_END - REVEAL_END }, REVEAL_END);
+        introTl.to({}, { duration: TITLE_HOLD_END - REVEAL_END }, REVEAL_END);
+
+        if (introHead) {
+          introTl.to(
+            introHead,
+            { autoAlpha: 0, y: -32, ease: "power2.in", duration: TITLE_FADE_END - TITLE_HOLD_END },
+            TITLE_HOLD_END,
+          );
+        }
+        if (bodyCopy) {
+          introTl.to(
+            bodyCopy,
+            { autoAlpha: 0, y: -20, filter: "blur(6px)", ease: "power2.in", duration: BODY_FADE_END - TITLE_FADE_END },
+            TITLE_FADE_END,
+          );
+        }
 
         propagateBg(introTl, bloomTimeline, {
           sync: syncIntroBloom,
-          at: HOLD_END,
+          at: BLOOM_START,
           duration: INTRO_BLOOM_DUR,
           reveal: bgTimeline,
           hide: bgIntro,
@@ -618,15 +640,7 @@ export function ScWho() {
           toBorder: "var(--color-navy)",
         });
 
-        if (introInner) {
-          introTl.to(
-            introInner,
-            { autoAlpha: 0, y: -40, ease: "power2.in", duration: INTRO_BLOOM_DUR },
-            HOLD_END,
-          );
-        }
-        introTl.to({}, { duration: OUT_END - HANDOFF }, HANDOFF);
-        introTl.to({}, { duration: 1 - OUT_END }, OUT_END);
+        introTl.to({}, { duration: 1 - HANDOFF - 0.04 }, HANDOFF);
 
         const OUTRO_HOLD_END = 0.14;
         const OUTRO_BLOOM_END = 0.42;
@@ -899,27 +913,37 @@ export function ScWho() {
               ))}
             </div>
             <div data-reveal>
-              <h2 className="font-[var(--font-gotham),sans-serif] text-[clamp(36px,11vw,64px)] font-bold uppercase leading-[0.9] text-[var(--color-navy)]">
+              <h2 className="font-[var(--font-gotham),sans-serif] text-[clamp(36px,11vw,64px)] font-bold uppercase leading-[0.92] text-[var(--color-navy)]">
                 {TITLE_SOLID}
               </h2>
-              <p className="-mt-1 font-[var(--font-gotham),sans-serif] text-[clamp(36px,11vw,64px)] font-bold uppercase leading-[0.9] text-[rgba(10,15,76,0.1)]">
+              <p
+                aria-hidden
+                className="mt-0.5 font-[var(--font-gotham),sans-serif] text-[clamp(36px,11vw,64px)] font-bold uppercase leading-[0.92] text-[rgba(10,15,76,0.1)]"
+              >
                 {TITLE_GHOST}
               </p>
             </div>
             <p data-reveal className="mt-5 text-[15px] leading-[1.6] text-[var(--color-text-muted)]">
               {SUB}
             </p>
-            <div className="relative mt-10 border-l-2 border-[rgba(37,99,235,0.25)] pl-6">
-              {TIMELINE.map((step, i) => (
-                <div
-                  key={step.id}
-                  data-reveal
-                  className={`relative pb-8 ${i === TIMELINE.length - 1 ? "pb-0" : ""}`}
-                >
-                  <span className="absolute -left-[calc(0.75rem+5px)] top-1 h-2.5 w-2.5 rounded-full bg-[var(--color-primary)]" />
-                  <TimelineCard step={step} />
-                </div>
-              ))}
+            <div className="mt-10 flex flex-col gap-3">
+              {TIMELINE.map((step, i) => {
+                const prev = TIMELINE[i - 1];
+                const sectionBreak =
+                  i > 0 &&
+                  (step.group != null ||
+                    step.kind === "good" ||
+                    (prev?.kind !== "good" && step.kind === "warn"));
+                return (
+                  <div
+                    key={step.id}
+                    data-reveal
+                    className={sectionBreak ? "mt-4 first:mt-0" : undefined}
+                  >
+                    <TimelineCard step={step} />
+                  </div>
+                );
+              })}
             </div>
             <p data-reveal className="mt-10 text-center font-[var(--font-gotham),sans-serif] text-[16px] font-bold text-[var(--color-navy)]">
               {LEDE}
