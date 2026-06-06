@@ -1,127 +1,54 @@
 "use client";
 
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowUpRight } from "react-icons/lu";
 
 /**
- * Brand button. Two variants: primary (royal-blue fill) and ghost (outlined).
+ * Brand CTA pill — primary fill, white circle + diagonal arrow on the right.
+ * Ghost keeps the same anatomy on light/dark bands.
  *
- * Hover effect ported from /var/www/wiammahmoudy `.btn-pill` ("Scopri di più"
- * style): a colored wipe slides UP from the bottom (::before, translateY 101%→0)
- * behind the label, plus a -3px lift, soft shadow, and a +5px arrow nudge. The
- * label colour flips as the wipe lands. Mapped onto Bridgeway's palette here
- * (wiam's terre/sable → our navy/periwinkle). Pure CSS → WP-replicable verbatim.
- *
- * Optional `dark` for use on navy bands.
+ * Optional `dark` for ghost on navy hero. `noLift` disables hover lift.
  */
 export function Button({
   children,
   variant = "primary",
   arrow = true,
   dark = false,
+  noLift = false,
 }: {
   children: React.ReactNode;
   variant?: "primary" | "ghost";
   arrow?: boolean;
   dark?: boolean;
+  /** Disable hover translate. */
+  noLift?: boolean;
 }) {
   const isPrimary = variant === "primary";
 
-  const base: React.CSSProperties = {
-    position: "relative",
-    isolation: "isolate",
-    overflow: "hidden",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 8,
-    fontFamily: "var(--font-inter), sans-serif",
-    fontSize: 15,
-    fontWeight: 500,
-    letterSpacing: "0.01em",
-    padding: "14px 26px",
-    borderRadius: 999,
-    cursor: "pointer",
-    border: "1px solid transparent",
-    transition:
-      "transform 0.45s cubic-bezier(0.16,1,0.3,1), box-shadow 0.45s cubic-bezier(0.16,1,0.3,1), color 0.3s ease",
-    whiteSpace: "nowrap",
-  };
-
-  const styles: React.CSSProperties = isPrimary
-    ? {
-        ...base,
-        background: "var(--color-primary)",
-        color: "#fff",
-        boxShadow: "0 14px 30px -12px rgba(37,99,235,0.5)",
-      }
-    : {
-        ...base,
-        background: "transparent",
-        color: dark ? "#e8ecff" : "var(--color-navy)",
-        borderColor: dark ? "rgba(197,200,236,0.45)" : "var(--color-blue-muted)",
-      };
-
   return (
     <button
-      className="bw-btn"
-      data-variant={variant}
-      data-dark={dark ? "1" : "0"}
-      style={styles}
+      type="button"
+      className={[
+        "group relative isolate inline-flex cursor-pointer items-center gap-3 overflow-hidden whitespace-nowrap rounded-full border py-2 pl-6 pr-2 font-inter text-[15px] font-medium leading-none transition-[transform,box-shadow,background-color,border-color,color] duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+        isPrimary
+          ? "border-transparent bg-primary text-white shadow-[0_14px_30px_-12px_rgba(37,99,235,0.5)] hover:bg-[#2f6df0]"
+          : dark
+            ? "border-[rgba(197,200,236,0.45)] bg-transparent text-[#e8ecff] hover:border-blue-soft hover:text-white"
+            : "border-blue-muted bg-white text-navy hover:border-primary hover:bg-blue-soft",
+        !noLift &&
+          "hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-12px_rgba(37,99,235,0.45)]",
+      ].join(" ")}
     >
-      <span className="bw-btn-label">{children}</span>
+      <span className="relative z-[1]">{children}</span>
       {arrow && (
-        <span className="bw-btn-arrow" style={{ display: "inline-flex" }}>
-          <LuArrowRight size={17} strokeWidth={2} />
+        <span
+          className={[
+            "relative z-[1] grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-primary transition-transform duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+            !noLift && "group-hover:scale-[1.06]",
+          ].join(" ")}
+        >
+          <LuArrowUpRight size={18} strokeWidth={2} />
         </span>
       )}
-      <style jsx>{`
-        /* the wipe: a fill that slides up from the bottom on hover */
-        .bw-btn::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          transform: translateY(101%);
-          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .bw-btn:hover::before {
-          transform: translateY(0);
-        }
-        .bw-btn:hover {
-          transform: translateY(-3px);
-        }
-        .bw-btn-arrow {
-          transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .bw-btn:hover .bw-btn-arrow {
-          transform: translateX(5px);
-        }
-
-        /* primary: royal blue → deep navy wipe, label stays white */
-        .bw-btn[data-variant="primary"]::before {
-          background: var(--color-navy-deep);
-        }
-        .bw-btn[data-variant="primary"]:hover {
-          box-shadow: 0 18px 34px -14px rgba(0, 5, 62, 0.6);
-        }
-
-        /* ghost (light bands): periwinkle wipe, label flips to navy */
-        .bw-btn[data-variant="ghost"][data-dark="0"]::before {
-          background: var(--color-blue-soft);
-        }
-        .bw-btn[data-variant="ghost"][data-dark="0"]:hover {
-          box-shadow: 0 16px 30px -16px rgba(10, 15, 76, 0.4);
-        }
-
-        /* ghost (dark hero): light periwinkle wipe, label flips to navy */
-        .bw-btn[data-variant="ghost"][data-dark="1"]::before {
-          background: var(--color-blue-soft);
-        }
-        .bw-btn[data-variant="ghost"][data-dark="1"]:hover {
-          color: var(--color-navy);
-          border-color: var(--color-blue-soft);
-          box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.45);
-        }
-      `}</style>
     </button>
   );
 }

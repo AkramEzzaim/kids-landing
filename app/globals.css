@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
+/* ============================================================
+   BRIDGEWAY DESIGN LAB — brand tokens (from Figma)
+   Single source of truth. The spec toggle reads these values.
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-primary: #2563eb; /* royal blue — CTAs, accents */
+  --color-navy: #0a0f4c; /* deep navy — dark sections, footer */
+  --color-navy-deep: #00053e; /* darkest navy — gradients, depth */
+  --color-blue-soft: #d9e4fc; /* light blue tint — section bg, cards */
+  --color-blue-muted: #c5c8ec; /* periwinkle — borders, subtle fills */
+  --color-bg: #ffffff;
+  --color-bg-alt: #f5f5f5;
+  --color-text: #0a0f4c;
+  --color-text-muted: #5a5f8a;
+  --color-lime: #c8dc6a; /* CTA pill fill — chartreuse */
+
+  /* luxury system primitives */
+  --content-max: 1280px;
+  --radius-card: 24px;
+  --radius-sm: 12px;
+  --shadow-soft: 0 24px 60px -20px rgba(37, 99, 235, 0.16);
+  --shadow-card: 0 18px 50px -24px rgba(10, 15, 76, 0.28);
+  --border-soft: 1px solid var(--color-blue-muted);
 }
 
+/* Expose tokens to Tailwind v4 utilities (bg-navy, text-muted, etc.) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--color-primary);
+  --color-navy: var(--color-navy);
+  --color-navy-deep: var(--color-navy-deep);
+  --color-blue-soft: var(--color-blue-soft);
+  --color-blue-muted: var(--color-blue-muted);
+  --color-bg: var(--color-bg);
+  --color-bg-alt: var(--color-bg-alt);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-lime: var(--color-lime);
+
+  --font-gotham: var(--font-gotham);
+  --font-inter: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Headings — Gotham. Tight tracking, geometric. */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-gotham), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Quiet-luxury helpers reused across drafts */
+.lux-shadow {
+  box-shadow: var(--shadow-soft);
+}
+.lux-card {
+  border-radius: var(--radius-card);
+  border: var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+/* SplitText masked-line reveals clip each line */
+.line-mask {
+  overflow: hidden;
+}
+
+/* ── Reveal safety ────────────────────────────────────────────
+   This lab is screenshot-driven — the resting state MUST be the
+   final, visible state. We do NOT pre-hide content with CSS.
+   gsap.from() hides each target at the JS level via immediateRender
+   (no visible flash) and animates it in; if JS never runs or a tween
+   throws, content stays fully visible. No blank heroes, ever.
+   ──────────────────────────────────────────────────────────── */
+
+/* ── Dark hero system (starfield) ─────────────────────────── */
+.hero-dark {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #1e3a8a 0%, rgba(30, 58, 138, 0) 55%),
+    linear-gradient(180deg, #0a0f4c 0%, #00053e 100%);
+}
+.hero-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+/* the cursor-following light */
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(37, 99, 235, 0.32) 0%,
+    rgba(37, 99, 235, 0.1) 35%,
+    rgba(37, 99, 235, 0) 70%
+  );
+  pointer-events: none;
+  will-change: transform;
+}
+/* faint blueprint grid over the navy */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(197, 200, 236, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(197, 200, 236, 0.045) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(80% 60% at 50% 40%, #000 0%, transparent 80%);
 }
