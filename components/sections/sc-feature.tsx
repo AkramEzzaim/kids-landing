@@ -613,7 +613,7 @@ export function ScFeature() {
   return (
     <section
       ref={root}
-      className="relative overflow-hidden rounded-b-[48px] bg-[#00053e] pt-[clamp(72px,10vw,130px)] pb-[clamp(120px,16vh,200px)] text-[#eaeefc]"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[#00053e] pt-[clamp(72px,10vw,130px)] pb-[clamp(120px,16vh,200px)] text-[#eaeefc]"
     >
       {/* soft glow for depth — the radial lift is masked by a top-anchored fade
           so S2's top edge is guaranteed pure #00053e (matching the hero's bottom,

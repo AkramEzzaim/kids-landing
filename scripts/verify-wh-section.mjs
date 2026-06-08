@@ -176,13 +176,13 @@ async function main() {
       msg: "pin already advanced before reveal test",
     });
   }
-  const revealProgress = await scrollToPinProgress(page, 0.42);
+  const revealProgress = await scrollToPinProgress(page, 0.44);
   const reveal = await measureIntro(page);
-  if (revealProgress < 0.35 || revealProgress > 0.52) {
+  if (revealProgress < 0.38 || revealProgress > 0.5) {
     failures.push({
       test: "intro-reveal-progress",
       pinProgress: revealProgress,
-      msg: "not in reveal hold window (expected ~0.38–0.48)",
+      msg: "not in reveal hold window (expected ~0.40–0.50)",
     });
   }
   if (reveal.maxWordBlur > 0.5) {
@@ -194,14 +194,15 @@ async function main() {
     });
   }
 
-  // ── Test 2: during intro fade — navy bg, timeline in (no outro yet) ──
+  // ── Test 2: after title fade — navy bloom, no outro yet ──
   await resetToPinStart(page);
-  const fadeProgress = await scrollToPinProgress(page, 0.56);
+  const fadeProgress = await scrollToPinProgress(page, 0.74);
   await page.waitForTimeout(200);
 
   const duringFade = await page.evaluate(() => {
     const bgTimeline = document.querySelector(".wh-bg-timeline");
     const bloomTimeline = document.querySelector(".wh-bg-bloom-timeline");
+    const introHead = document.querySelector(".wh-intro-head");
     const ctas = document.querySelector(".wh-outro-pin .wh-ctas");
     const bgOpacity = bgTimeline ? parseFloat(getComputedStyle(bgTimeline).opacity) : 0;
     const bloomOpacity = bloomTimeline ? parseFloat(getComputedStyle(bloomTimeline).opacity) : 0;
@@ -213,17 +214,25 @@ async function main() {
         if (m) bloomScale = parseFloat(m[1].split(",")[0]) || 0;
       }
     }
+    const headOpacity = introHead ? parseFloat(getComputedStyle(introHead).opacity) : 1;
     const ctasOpacity = ctas ? parseFloat(getComputedStyle(ctas).opacity) : 0;
     const navyVisible = bgOpacity > 0.5 || (bloomOpacity > 0.4 && bloomScale > 8);
 
-    return { bgOpacity, bloomOpacity, bloomScale, navyVisible, ctasOpacity };
+    return { bgOpacity, bloomOpacity, bloomScale, navyVisible, headOpacity, ctasOpacity };
   });
 
-  if (fadeProgress < 0.5 || fadeProgress > 0.64) {
+  if (fadeProgress < 0.66 || fadeProgress > 0.82) {
     failures.push({
       test: "intro-fade-progress",
       pinProgress: fadeProgress,
-      msg: "not in intro fade window",
+      msg: "not in intro bloom window",
+    });
+  }
+  if (duringFade.headOpacity > 0.25) {
+    failures.push({
+      test: "intro-head-gone-before-bloom",
+      headOpacity: duringFade.headOpacity,
+      msg: "title/tags still visible when navy bloom starts",
     });
   }
   if (!duringFade.navyVisible) {

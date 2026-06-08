@@ -24,9 +24,8 @@ export function Section({
   return (
     <section
       id={id}
+      className="relative overflow-hidden rounded-[var(--radius-section)]"
       style={{
-        position: "relative",
-        overflow: "hidden",
         background: bg[tone],
         color: tone === "dark" ? "#eaeefc" : "var(--color-text)",
         padding: "clamp(72px, 10vw, 130px) 0",

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { HeroDark } from "@/components/hero-dark";
+import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { useGSAP, heroReveal } from "@/lib/motion";
@@ -11,15 +12,13 @@ export function ScHero() {
 
   useGSAP(
     () => {
-      // H1 (two-tone, exempt from SplitText) + the CTA row keep the masked
-      // hero reveal; the text lines below run their own SplitText entrance.
-      heroReveal(scope.current!);
+      heroReveal(scope.current!, { h1: false });
     },
     { scope },
   );
 
   return (
-    <HeroDark minHeight={680}>
+    <HeroDark minHeight={680} bottomRounded>
       <div
         ref={scope}
         style={{
@@ -38,19 +37,17 @@ export function ScHero() {
           ADULTS SPEAKING CLUB
         </span>
 
-        <div className="hero-title-wrap">
-          <ScrollReveal
-            baseOpacity={0.1}
-            enableBlur
-            baseRotation={3}
-            blurStrength={4}
-            size="clamp(40px, 7vw, 76px)"
-            color="#f3f6ff"
-            textClassName="hero-title-text"
-          >
-            More speaking. More confidence.
-          </ScrollReveal>
-        </div>
+        <HedCursorEntry
+          className="hero-title-wrap"
+          as="h1"
+          align="center"
+          tone="dark"
+          immediate
+          lead="More speaking."
+          accent="More confidence."
+          size="clamp(40px, 7vw, 76px)"
+          style={{ lineHeight: 1.02, letterSpacing: "-0.03em", textWrap: "balance" }}
+        />
 
         <div className="hero-sub-wrap">
           <ScrollReveal
@@ -70,8 +67,8 @@ export function ScHero() {
           data-reveal
           style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, margin: "42px 0 0" }}
         >
-          <Button variant="primary" noLift>Enroll Now</Button>
-          <Button variant="ghost" dark noLift>
+          <Button variant="primary">Enroll Now</Button>
+          <Button variant="ghost" dark>
             Take Free Level Test
           </Button>
         </div>
@@ -149,14 +146,6 @@ export function ScHero() {
           .hero-badge::after, .hero-badge-dot { animation: none; }
         }
         .hero-title-wrap { max-width: 880px; margin-top: 30px; }
-        .hero-title-text {
-          font-family: var(--font-gotham), sans-serif !important;
-          font-weight: 700 !important;
-          line-height: 1.02 !important;
-          letter-spacing: -0.03em;
-          text-align: center;
-          text-wrap: balance;
-        }
         .hero-sub-wrap { max-width: 600px; margin-top: 26px; }
         .hero-sub-text { line-height: 1.6 !important; font-weight: 400 !important; text-align: center; }
         .hero-support-wrap { margin-top: 26px; }

@@ -1,0 +1,262 @@
+"use client";
+
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+
+registerGsap();
+
+const PLAYED_ATTR = "data-hce-played";
+
+function CharSpans({
+  text,
+  tone,
+  keyPrefix,
+}: {
+  text: string;
+  tone: "lead" | "accent";
+  keyPrefix: string;
+}) {
+  return (
+    <>
+      {[...text].map((char, i) => (
+        <span
+          key={`${keyPrefix}-${i}`}
+          className={`hce-char ${tone === "lead" ? "hce-char--lead" : "hce-char--accent"}`}
+          aria-hidden={char === " "}
+        >
+          {char === " " ? "\u00A0" : char}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Antigravity-style headline entry — characters reveal in sequence, then a
+ * large navy → blue gradient cursor blinks at the end.
+ */
+export function HedCursorEntry({
+  lead,
+  accent,
+  size = "clamp(28px, 4.2vw, 48px)",
+  as: As = "h2",
+  align = "left",
+  tone = "light",
+  immediate = false,
+  play,
+  className = "",
+  style,
+  onComplete,
+}: {
+  lead: ReactNode;
+  accent: ReactNode;
+  size?: string;
+  as?: "h1" | "h2" | "h3";
+  align?: "left" | "center";
+  /** `dark` for navy hero bands. */
+  tone?: "light" | "dark";
+  /** Play on mount (hero) instead of on scroll. */
+  immediate?: boolean;
+  /** Wait for `true`, then play once (finale / sequenced reveals). */
+  play?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  onComplete?: () => void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+  const leadText = typeof lead === "string" ? lead : "";
+  const accentText = typeof accent === "string" ? accent : "";
+  const isPlayMode = play !== undefined;
+
+  useGSAP(
+    () => {
+      const el = root.current;
+      if (!el || !leadText || !accentText) return;
+
+      const chars = gsap.utils.toArray<HTMLElement>(".hce-char", el);
+      const cursor = el.querySelector<HTMLElement>(".hce-cursor");
+      if (!chars.length || !cursor) return;
+
+      const showFinal = () => {
+        gsap.set(chars, { autoAlpha: 1 });
+        gsap.set(cursor, { autoAlpha: 1, scaleY: 1 });
+        cursor.classList.add("hce-cursor--blink");
+      };
+
+      const completeOnce = () => {
+        showFinal();
+        el.setAttribute(PLAYED_ATTR, "1");
+        onCompleteRef.current?.();
+      };
+
+      if (el.getAttribute(PLAYED_ATTR) === "1") {
+        showFinal();
+        return;
+      }
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        completeOnce();
+        return;
+      }
+
+      gsap.set(chars, { autoAlpha: 0 });
+      gsap.set(cursor, { autoAlpha: 0, scaleY: 0, transformOrigin: "bottom center" });
+
+      const tl = gsap.timeline({
+        paused: true,
+        onComplete: completeOnce,
+      });
+
+      tl.to(chars, {
+        autoAlpha: 1,
+        duration: 0.03,
+        stagger: 0.028,
+        ease: "none",
+      });
+
+      tl.to(
+        cursor,
+        {
+          autoAlpha: 1,
+          scaleY: 1,
+          duration: 0.22,
+          ease: "power2.out",
+        },
+        "-=0.08",
+      );
+
+      const run = () => {
+        if (el.getAttribute(PLAYED_ATTR) === "1") return;
+        tl.play(0);
+      };
+
+      if (immediate) {
+        run();
+        return () => {
+          tl.kill();
+        };
+      }
+
+      if (isPlayMode) {
+        if (!play) return () => tl.kill();
+        run();
+        return () => tl.kill();
+      }
+
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: "top 82%",
+        once: true,
+        onEnter: run,
+      });
+
+      if (st.isActive) run();
+
+      return () => {
+        st.kill();
+        tl.kill();
+      };
+    },
+    { scope: root, dependencies: [leadText, accentText, immediate, play] },
+  );
+
+  return (
+    <div
+      ref={root}
+      className={["hce-root", tone === "dark" && "hce-root--dark", className]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <As
+        className="hce-title"
+        style={{
+          fontFamily: "var(--font-gotham), sans-serif",
+          fontWeight: 700,
+          fontSize: size,
+          lineHeight: 1.08,
+          letterSpacing: "-0.02em",
+          margin: 0,
+          textAlign: align,
+          ...style,
+        }}
+      >
+        <span className="hce-line hce-line--lead">
+          <CharSpans text={leadText} tone="lead" keyPrefix="lead" />
+        </span>
+        <span className="hce-line hce-line--accent">
+          <CharSpans text={accentText} tone="accent" keyPrefix="accent" />
+          <span className="hce-cursor" aria-hidden />
+        </span>
+      </As>
+
+      <style>{`
+        .hce-line {
+          display: block;
+        }
+        .hce-line--accent {
+          margin-top: 0.06em;
+        }
+        .hce-char--lead {
+          color: var(--color-navy);
+        }
+        .hce-char--accent {
+          color: var(--color-primary);
+        }
+        .hce-root--dark .hce-char--lead {
+          color: #f3f6ff;
+        }
+        .hce-root--dark .hce-char--accent {
+          color: #8ea6ff;
+        }
+        .hce-cursor {
+          display: inline-block;
+          width: clamp(2px, 0.12em, 4px);
+          height: 0.92em;
+          margin-left: clamp(3px, 0.08em, 6px);
+          vertical-align: -0.06em;
+          border-radius: 2px;
+          background: linear-gradient(
+            180deg,
+            #0a0f4c 0%,
+            #1e3a8a 38%,
+            #2563eb 72%,
+            #60a5fa 100%
+          );
+          box-shadow: 0 0 28px rgba(37, 99, 235, 0.32);
+          transform-origin: bottom center;
+          will-change: transform, opacity;
+        }
+        .hce-root--dark .hce-cursor {
+          background: linear-gradient(
+            180deg,
+            #8ea6ff 0%,
+            #b4c4ff 38%,
+            #d9e4fc 72%,
+            #f3f6ff 100%
+          );
+          box-shadow:
+            0 0 24px rgba(180, 196, 255, 0.55),
+            0 0 10px rgba(243, 246, 255, 0.35);
+        }
+        .hce-cursor--blink {
+          animation: hce-cursor-blink 1.05s step-end infinite;
+        }
+        @keyframes hce-cursor-blink {
+          0%, 45% { opacity: 1; }
+          46%, 100% { opacity: 0.18; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hce-cursor--blink {
+            animation: none;
+            opacity: 1;
+          }
+        }
+      `}</style>
+    </div>
+  );
+}

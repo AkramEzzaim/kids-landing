@@ -1,16 +1,16 @@
 "use client";
 
-import { useRef, useMemo, type ReactNode, type RefObject } from "react";
-import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { useEffect, useRef, useMemo, type ReactNode, type RefObject } from "react";
+import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
 
+const PLAYED_ATTR = "data-sr-played";
+
 /**
- * ScrollReveal — scrub-driven word reveal. As the element scrolls through the
- * viewport, the block eases from a slight rotation to flat while each word
- * fades in (and de-blurs) one after another. Scrubbed, so scrolling back up
- * reverses it. Adapted to TypeScript + the project's single GSAP registration;
- * the original's CSS is inlined. Pass plain string children.
+ * ScrollReveal — word reveal with optional blur. Default: scrub-driven on scroll.
+ * Set `play` to run the same reveal once (e.g. chained after another animation).
+ * Pass plain string children.
  */
 export interface ScrollRevealProps {
   children: ReactNode;
@@ -26,6 +26,16 @@ export interface ScrollRevealProps {
   /** Font size of the text block (CSS length). */
   size?: string;
   color?: string;
+  /**
+   * When set, uses play-once mode instead of scroll scrub.
+   * Pass `true` to run the blur word reveal (e.g. after a prior animation).
+   */
+  play?: boolean;
+  /** Centre the rotate origin (for pinned / hero headlines). */
+  centered?: boolean;
+  /** Wrapper element — use `div` for body copy under an existing heading. */
+  as?: "h2" | "div";
+  onComplete?: () => void;
 }
 
 const ScrollReveal = ({
@@ -41,8 +51,20 @@ const ScrollReveal = ({
   wordAnimationEnd = "bottom bottom",
   size = "clamp(1.6rem, 4vw, 3rem)",
   color,
+  play,
+  centered = false,
+  as = "h2",
+  onComplete,
 }: ScrollRevealProps) => {
-  const containerRef = useRef<HTMLHeadingElement>(null);
+  const isPlayMode = play !== undefined;
+  const containerRef = useRef<HTMLElement>(null);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const origin = centered ? "50% 50%" : "0% 50%";
 
   const splitText = useMemo(() => {
     const text = typeof children === "string" ? children : "";
@@ -61,67 +83,132 @@ const ScrollReveal = ({
       const el = containerRef.current;
       if (!el) return;
 
+      const words = el.querySelectorAll(".sr-word");
+      const blurFrom = enableBlur ? `blur(${blurStrength}px)` : "blur(0px)";
+
+      const showFinal = () => {
+        gsap.set(el, { rotate: 0, transformOrigin: origin });
+        gsap.set(words, { opacity: 1, filter: "blur(0px)" });
+      };
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        showFinal();
+        return;
+      }
+
+      if (isPlayMode) {
+        if (el.getAttribute(PLAYED_ATTR) === "1") {
+          showFinal();
+          return;
+        }
+
+        gsap.set(el, { rotate: baseRotation, transformOrigin: origin });
+        gsap.set(words, {
+          opacity: baseOpacity,
+          filter: blurFrom,
+          willChange: "opacity, filter",
+        });
+
+        if (!play) return;
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            el.setAttribute(PLAYED_ATTR, "1");
+            onCompleteRef.current?.();
+          },
+        });
+
+        tl.to(el, { rotate: 0, duration: M.durFast, ease: M.easeOut }, 0);
+        tl.to(
+          words,
+          {
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: 0.5,
+            stagger: 0.045,
+            ease: M.easeOut,
+          },
+          0.06,
+        );
+
+        return;
+      }
+
       const scroller =
         scrollContainerRef && scrollContainerRef.current
           ? scrollContainerRef.current
           : undefined;
 
-      const words = el.querySelectorAll(".sr-word");
-
-      // Reduced motion → final state, no animation.
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.set(el, { rotate: 0 });
-        gsap.set(words, { opacity: 1, filter: "blur(0px)" });
-        return;
-      }
-
-      // Pure scrub over a CONSISTENT viewport-relative window (same for every
-      // element regardless of its height) so the per-word stagger always spreads
-      // across real scroll distance — short subtitles cascade word-by-word just
-      // like the big titles, instead of popping in all at once. Re-entrant:
-      // scroll up reverses, scroll down reveals again.
       const START = "top 85%";
       const END = "top 35%";
 
-      // single timeline so rotation + word fade + de-blur scrub together
       const tl = gsap.timeline({
         scrollTrigger: { trigger: el, scroller, start: START, end: END, scrub: true },
       });
 
       tl.fromTo(
         el,
-        { transformOrigin: "0% 50%", rotate: baseRotation },
+        { transformOrigin: origin, rotate: baseRotation },
         { rotate: 0, ease: "none", duration: 1 },
         0,
       );
       tl.fromTo(
         words,
-        { opacity: baseOpacity, filter: enableBlur ? `blur(${blurStrength}px)` : "blur(0px)", willChange: "opacity, filter" },
-        { opacity: 1, filter: "blur(0px)", ease: "none", duration: 0.6, stagger: { each: 0.18, from: "start" } },
+        {
+          opacity: baseOpacity,
+          filter: blurFrom,
+          willChange: "opacity, filter",
+        },
+        {
+          opacity: 1,
+          filter: "blur(0px)",
+          ease: "none",
+          duration: 0.6,
+          stagger: { each: 0.18, from: "start" },
+        },
         0,
       );
     },
     {
-      dependencies: [scrollContainerRef, enableBlur, baseRotation, baseOpacity, rotationEnd, wordAnimationEnd, blurStrength],
+      dependencies: [
+        isPlayMode,
+        play,
+        scrollContainerRef,
+        enableBlur,
+        baseRotation,
+        baseOpacity,
+        rotationEnd,
+        wordAnimationEnd,
+        blurStrength,
+        centered,
+        children,
+      ],
       scope: containerRef,
     },
   );
 
+  const Wrapper = as;
+
   return (
-    <h2 ref={containerRef} className={`sr-root ${containerClassName}`} style={{ margin: 0 }}>
+    <Wrapper
+      ref={containerRef as never}
+      className={`sr-root ${centered ? "sr-root--centered " : ""}${containerClassName}`}
+      style={{ margin: 0 }}
+    >
       <p
         className={`sr-text ${textClassName}`}
         style={{
           fontSize: size,
-          lineHeight: 1.5,
+          lineHeight: centered ? 1.15 : 1.5,
           fontWeight: 600,
           margin: 0,
           color: color ?? "inherit",
+          textAlign: centered ? "center" : undefined,
         }}
       >
         {splitText}
       </p>
-    </h2>
+    </Wrapper>
   );
 };
 

@@ -2,13 +2,13 @@
 
 import { useRef, type CSSProperties } from "react";
 import {
-  LuArrowUpRight,
   LuLayers,
   LuCalendarCheck,
   LuTarget,
   LuCompass,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
+import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 
@@ -24,51 +24,24 @@ registerGsap();
 
 type CardDef = {
   title: string;
-  body: string;
   icon: IconType;
-  tags: string[];
+  index: string;
   side: "left" | "right";
 };
 
 const CARDS: CardDef[] = [
-  {
-    title: "Groups by level",
-    body: "You're matched to a group that fits — not dropped into a random room.",
-    icon: LuLayers,
-    tags: ["Level-matched", "Right fit"],
-    side: "left",
-  },
-  {
-    title: "Monthly rhythm",
-    body: "4 sessions per month keep speaking regular and harder to abandon.",
-    icon: LuCalendarCheck,
-    tags: ["4 sessions", "Every month"],
-    side: "right",
-  },
-  {
-    title: "Clear purpose",
-    body: "The format exists to build speaking confidence — not to fill time.",
-    icon: LuTarget,
-    tags: ["Confidence", "Structure"],
-    side: "left",
-  },
-  {
-    title: "Guided environment",
-    body: "Intentional enough to feel worth showing up for, every session.",
-    icon: LuCompass,
-    tags: ["Intentional", "Worth showing up"],
-    side: "right",
-  },
+  { title: "Level-matched", icon: LuLayers, index: "01", side: "left" },
+  { title: "Monthly rhythm", icon: LuCalendarCheck, index: "02", side: "right" },
+  { title: "Clear purpose", icon: LuTarget, index: "03", side: "left" },
+  { title: "Guided format", icon: LuCompass, index: "04", side: "right" },
 ];
 
-const QUOTE_A = "The value is not simply more talking.";
-const QUOTE_B = "The value is better conditions for speaking to actually improve.";
+const INTRO_NODES = CARDS.map((c) => c.icon);
+
+const QUOTE_A = "Not just more talking.";
+const QUOTE_B = "Better conditions to improve.";
 
 const INTRO_TITLE = "What makes it different";
-const INTRO_SUB =
-  "More than a casual conversation group";
-const INTRO_BODY =
-  "Speaking Club is designed with enough structure to actually support confidence — not a loose, mixed-level room with no real purpose behind it.";
 
 function Words({ text, className, wordClass = "df-word" }: { text: string; className?: string; wordClass?: string }) {
   return (
@@ -92,9 +65,8 @@ const CARD_VARIANTS: CardVariant[] = ["white", "royal", "soft", "navy"];
 
 function FeatureCard({
   title,
-  body,
   icon: Icon,
-  tags,
+  index,
   variant = "white",
   className = "",
   style,
@@ -103,49 +75,38 @@ function FeatureCard({
   className?: string;
   style?: CSSProperties;
 }) {
+  const badgeTone =
+    variant === "white" || variant === "soft" ? "soft" : variant === "navy" ? "navy" : "blue";
+
   return (
     <article
       data-variant={variant}
       style={style}
-      className={`df-card group relative flex min-h-[clamp(300px,38vh,420px)] flex-col overflow-hidden rounded-[32px] border p-[clamp(28px,3vw,40px)] will-change-transform shadow-[0_28px_70px_-36px_rgba(10,15,76,0.18)] transition-[box-shadow,border-color] duration-500 max-md:min-h-0 max-md:max-h-[min(68svh,460px)] max-md:rounded-[22px] max-md:p-5 max-md:shadow-[0_18px_48px_-28px_rgba(10,15,76,0.28)] [&.is-lit]:border-[rgba(37,99,235,0.45)] [&.is-lit]:shadow-[0_36px_80px_-32px_rgba(37,99,235,0.32)] ${className}`}
+      className={`df-card group relative flex aspect-[4/5] min-h-[clamp(260px,34vh,380px)] flex-col overflow-hidden rounded-[32px] border p-[clamp(22px,2.5vw,32px)] will-change-transform shadow-[0_28px_70px_-36px_rgba(10,15,76,0.18)] transition-[box-shadow,border-color] duration-500 max-md:aspect-auto max-md:min-h-0 max-md:max-h-[min(62svh,400px)] max-md:rounded-[22px] max-md:p-5 max-md:shadow-[0_18px_48px_-28px_rgba(10,15,76,0.28)] [&.is-lit]:border-[rgba(37,99,235,0.45)] [&.is-lit]:shadow-[0_36px_80px_-32px_rgba(37,99,235,0.32)] ${className}`}
     >
-      {/* wave ripples — expand from icon circle on hover */}
       <span className="df-waves pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]" aria-hidden>
         <span className="df-wave" />
         <span className="df-wave" />
         <span className="df-wave" />
       </span>
 
-      <div className="df-content relative z-[1] flex min-h-0 flex-1 flex-col">
-        <span className="df-icon mb-5 grid h-11 w-11 place-content-center rounded-full transition-colors duration-500 md:mb-8 md:h-14 md:w-14">
-          <Icon size={26} strokeWidth={1.75} className="size-[22px] md:size-[26px]" />
-        </span>
+      <span
+        aria-hidden
+        className="df-index pointer-events-none absolute -right-1 -top-2 font-[var(--font-gotham),sans-serif] text-[clamp(72px,12vw,120px)] font-bold leading-none tracking-[-0.04em] transition-colors duration-500"
+      >
+        {index}
+      </span>
 
-        <h3 className="df-title font-[var(--font-gotham),sans-serif] text-[21px] font-bold leading-[1.12] tracking-[-0.025em] transition-colors duration-500 md:text-[clamp(22px,2.4vw,28px)] md:leading-[1.1]">
+      <div className="df-glow pointer-events-none absolute left-1/2 top-[38%] z-0 h-[min(55%,200px)] w-[min(72%,220px)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl transition-opacity duration-500 group-hover:opacity-90" aria-hidden />
+
+      <div className="df-content relative z-[1] flex min-h-0 flex-1 flex-col">
+        <div className="df-icon-wrap flex flex-1 items-center justify-center">
+          <IconBadge icon={Icon} size={72} tone={badgeTone} />
+        </div>
+
+        <h3 className="df-title mt-auto font-[var(--font-gotham),sans-serif] text-[clamp(20px,2.2vw,26px)] font-bold leading-[1.1] tracking-[-0.025em] transition-colors duration-500">
           {title}
         </h3>
-        <p className="df-body mt-3 flex-1 text-[14px] leading-[1.6] transition-colors duration-500 md:mt-4 md:text-[clamp(15px,1.5vw,17px)] md:leading-[1.65]">
-          {body}
-        </p>
-
-        <div className="mt-5 flex items-end justify-between gap-3 md:mt-8 md:items-center md:gap-4">
-          <div className="flex flex-wrap gap-x-2.5 gap-y-1 md:gap-x-3">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="df-tag font-[var(--font-inter),sans-serif] text-[12px] transition-colors duration-500 md:text-[13px]"
-              >
-                # {tag}
-              </span>
-            ))}
-          </div>
-          <span
-            aria-hidden
-            className="df-arrow grid h-10 w-10 shrink-0 place-content-center rounded-full border transition-all duration-500 group-hover:scale-[1.06] md:h-12 md:w-12"
-          >
-            <LuArrowUpRight size={20} strokeWidth={2} className="size-[18px] md:size-5" />
-          </span>
-        </div>
       </div>
     </article>
   );
@@ -168,7 +129,8 @@ export function ScDifferent() {
         const introLayer = scope.querySelector<HTMLElement>(".df-intro-layer");
         const introPill = scope.querySelector<HTMLElement>(".df-intro-pill");
         const introWords = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-intro-word"));
-        const introBody = scope.querySelector<HTMLElement>(".df-intro-body");
+        const introVisual = scope.querySelector<HTMLElement>(".df-intro-visual");
+        const introNodes = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-intro-node"));
         const cards = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-card"));
         const quoteAWords = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-quote-a-word"));
         const quoteBWords = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-quote-b-word"));
@@ -195,7 +157,8 @@ export function ScDifferent() {
         gsap.set(introLayer, { autoAlpha: 1 });
         gsap.set(introPill, { autoAlpha: 0, y: 20 });
         gsap.set(introWords, { opacity: 0.1, filter: "blur(8px)", y: 32 });
-        if (introBody) gsap.set(introBody, { opacity: 0.1, filter: "blur(8px)", y: 24 });
+        if (introVisual) gsap.set(introVisual, { autoAlpha: 0, scale: 0.92 });
+        gsap.set(introNodes, { autoAlpha: 0, scale: 0.6, y: 16 });
         cards.forEach((el, i) => {
           gsap.set(el, {
             autoAlpha: 0,
@@ -291,13 +254,25 @@ export function ScDifferent() {
           },
           0.02,
         );
-        if (introBody) {
+        if (introVisual) {
           tl.to(
-            introBody,
-            { opacity: 1, filter: "blur(0px)", y: 0, ease: "none", duration: INTRO_REVEAL * 0.45 },
-            INTRO_REVEAL * 0.5,
+            introVisual,
+            { autoAlpha: 1, scale: 1, ease: "none", duration: INTRO_REVEAL * 0.55 },
+            INTRO_REVEAL * 0.35,
           );
         }
+        tl.to(
+          introNodes,
+          {
+            autoAlpha: 1,
+            scale: 1,
+            y: 0,
+            ease: "none",
+            duration: INTRO_REVEAL * 0.5,
+            stagger: { each: 0.04, from: "center" },
+          },
+          INTRO_REVEAL * 0.42,
+        );
 
         // Phase 0b — hold (no tweens) then intro fades out
         tl.to(
@@ -312,13 +287,18 @@ export function ScDifferent() {
           },
           INTRO_HOLD,
         );
-        if (introBody) {
+        if (introVisual) {
           tl.to(
-            introBody,
-            { opacity: 0.1, filter: "blur(10px)", y: -24, ease: "none", duration: INTRO_OUT - INTRO_HOLD - 0.02 },
-            INTRO_HOLD + 0.02,
+            introVisual,
+            { autoAlpha: 0, scale: 0.94, ease: "none", duration: INTRO_OUT - INTRO_HOLD },
+            INTRO_HOLD,
           );
         }
+        tl.to(
+          introNodes,
+          { autoAlpha: 0, scale: 0.75, y: -20, ease: "none", duration: INTRO_OUT - INTRO_HOLD, stagger: 0.02 },
+          INTRO_HOLD,
+        );
         tl.to(introPill, { autoAlpha: 0, y: -16, ease: "none", duration: 0.06 }, INTRO_HOLD + 0.04);
         tl.to(introLayer, { autoAlpha: 0, ease: "none", duration: 0.05 }, INTRO_OUT - 0.02);
 
@@ -440,7 +420,7 @@ export function ScDifferent() {
   return (
     <section
       ref={root}
-      className="relative overflow-hidden bg-[#f7f9fe] pt-[clamp(96px,14vh,160px)] text-[var(--color-text)]"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[#f7f9fe] pt-[clamp(96px,14vh,160px)] text-[var(--color-text)]"
     >
       {/* ── pinned stage: intro → cards → quote ── */}
       <div ref={pinRef} className="relative z-[1] h-[100svh] w-full overflow-hidden">
@@ -464,20 +444,29 @@ export function ScDifferent() {
               wordClass="df-intro-word"
               className="font-[var(--font-gotham),sans-serif] text-[clamp(48px,11vw,120px)] font-bold leading-[0.98] tracking-[-0.035em] text-[var(--color-navy)]"
             />
-            <Words
-              text={INTRO_SUB}
-              wordClass="df-intro-word"
-              className="mt-[clamp(20px,3vw,32px)] font-[var(--font-gotham),sans-serif] text-[clamp(22px,3vw,34px)] font-bold leading-[1.22] tracking-[-0.02em] text-[var(--color-navy)]"
-            />
-            <p className="df-intro-body mt-5 max-w-[560px] text-[clamp(15px,1.6vw,17px)] leading-[1.72] text-[var(--color-text-muted)]">
-              {INTRO_BODY}
-            </p>
+            <div className="df-intro-visual relative mt-[clamp(28px,4vw,44px)] flex items-center justify-center">
+              <span className="df-intro-ring pointer-events-none absolute h-[min(220px,42vw)] w-[min(220px,42vw)] rounded-full border border-dashed border-[rgba(37,99,235,0.22)]" aria-hidden />
+              <span className="df-intro-hub pointer-events-none absolute h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.35)_0%,rgba(37,99,235,0)_70%)] blur-sm" aria-hidden />
+              <ul className="relative grid grid-cols-4 gap-[clamp(12px,3vw,28px)]">
+                {INTRO_NODES.map((NodeIcon, i) => (
+                  <li key={CARDS[i]?.index ?? i}>
+                    <span className="df-intro-node grid h-[clamp(52px,9vw,72px)] w-[clamp(52px,9vw,72px)] place-content-center rounded-full border border-[rgba(37,99,235,0.18)] bg-white shadow-[0_12px_32px_-16px_rgba(37,99,235,0.45)]">
+                      <NodeIcon size={28} strokeWidth={1.75} className="text-[var(--color-primary)]" />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
         {/* cards layer — mobile: stacked deck in one slot; desktop: 2×2 grid */}
         <div className="df-cards-layer absolute inset-0 z-[2] flex items-center justify-center px-4 sm:px-6 md:px-[clamp(24px,5vw,80px)]">
-          <div className="relative h-[min(68svh,460px)] w-full max-w-[1100px] md:h-auto md:grid md:grid-cols-2 md:gap-7">
+          <div
+            className="df-blueprint pointer-events-none absolute inset-[clamp(12px,4vw,48px)] rounded-[clamp(24px,4vw,40px)] border border-dashed border-[rgba(197,200,236,0.28)] max-md:hidden"
+            aria-hidden
+          />
+          <div className="relative h-[min(62svh,440px)] w-full max-w-[1100px] md:h-auto md:grid md:grid-cols-2 md:gap-6">
             {CARDS.map((c, i) => (
               <FeatureCard
                 key={c.title}
@@ -493,10 +482,14 @@ export function ScDifferent() {
         {/* overlay — quote + CTAs */}
         <div className="df-overlay pointer-events-none absolute inset-0 z-[3] flex items-center justify-center px-[clamp(24px,5vw,80px)] opacity-0">
           <div className="flex max-w-[960px] flex-col items-center gap-10 text-center">
-            <blockquote className="relative w-full min-h-[clamp(120px,18vw,200px)]">
+            <blockquote className="relative w-full min-h-[clamp(100px,14vw,160px)]">
               <span
                 aria-hidden
-                className="df-quote-mark pointer-events-none absolute -left-4 -top-10 font-[var(--font-gotham),sans-serif] text-[clamp(100px,18vw,180px)] font-bold leading-none text-[rgba(37,99,235,0.11)]"
+                className="df-quote-glow pointer-events-none absolute left-1/2 top-1/2 h-[min(280px,50vw)] w-[min(280px,50vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.14)_0%,rgba(37,99,235,0)_68%)]"
+              />
+              <span
+                aria-hidden
+                className="df-quote-mark pointer-events-none absolute -left-2 -top-8 font-[var(--font-gotham),sans-serif] text-[clamp(88px,16vw,150px)] font-bold leading-none text-[rgba(37,99,235,0.11)]"
               >
                 &ldquo;
               </span>
@@ -504,14 +497,14 @@ export function ScDifferent() {
                 <Words
                   text={QUOTE_A}
                   wordClass="df-quote-a-word"
-                  className="relative font-[var(--font-gotham),sans-serif] text-[clamp(44px,6.4vw,64px)] font-bold leading-[1.22] tracking-[-0.03em] text-[var(--color-navy)]"
+                  className="relative font-[var(--font-gotham),sans-serif] text-[clamp(36px,5.6vw,56px)] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--color-navy)]"
                 />
               </div>
               <div className="df-quote-b absolute inset-0 flex items-center justify-center">
                 <Words
                   text={QUOTE_B}
                   wordClass="df-quote-b-word"
-                  className="relative font-[var(--font-gotham),sans-serif] text-[clamp(44px,6.4vw,64px)] font-bold leading-[1.22] tracking-[-0.03em] text-[var(--color-primary)]"
+                  className="relative font-[var(--font-gotham),sans-serif] text-[clamp(36px,5.6vw,56px)] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--color-primary)]"
                 />
               </div>
             </blockquote>
@@ -530,10 +523,10 @@ export function ScDifferent() {
         /* ── wave hover fill (origin = icon circle) ── */
         .df-card .df-wave {
           position: absolute;
-          left: calc(clamp(28px, 3vw, 40px) + 28px);
-          top: calc(clamp(28px, 3vw, 40px) + 28px);
-          width: 56px;
-          height: 56px;
+          left: 50%;
+          top: 38%;
+          width: 72px;
+          height: 72px;
           transform: translate(-50%, -50%) scale(0);
           transition:
             transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
@@ -560,10 +553,9 @@ export function ScDifferent() {
         }
         @media (max-width: 767px) {
           .df-card .df-wave {
-            left: calc(20px + 22px);
-            top: calc(20px + 22px);
-            width: 44px;
-            height: 44px;
+            top: 36%;
+            width: 56px;
+            height: 56px;
           }
           .df-card:hover .df-wave {
             transform: translate(-50%, -50%) scale(24);
@@ -590,35 +582,21 @@ export function ScDifferent() {
         .df-card[data-variant="white"] .df-wave {
           background: var(--color-primary);
         }
+        .df-card[data-variant="white"] .df-glow {
+          background: rgba(37, 99, 235, 0.12);
+        }
+        .df-card[data-variant="white"] .df-index {
+          color: rgba(10, 15, 76, 0.06);
+        }
         .df-card[data-variant="white"] .df-title {
           color: var(--color-navy);
         }
-        .df-card[data-variant="white"] .df-body,
-        .df-card[data-variant="white"] .df-tag {
-          color: var(--color-text-muted);
-        }
-        .df-card[data-variant="white"] .df-icon {
-          background: rgba(10, 15, 76, 0.05);
-          color: var(--color-navy);
-        }
-        .df-card[data-variant="white"] .df-arrow {
-          border-color: rgba(10, 15, 76, 0.1);
-          background: var(--color-bg);
-          color: var(--color-navy);
-        }
         .df-card[data-variant="white"]:hover .df-title,
-        .df-card[data-variant="white"]:hover .df-body,
-        .df-card[data-variant="white"]:hover .df-tag,
-        .df-card[data-variant="white"]:hover .df-icon {
+        .df-card[data-variant="white"]:hover .df-index {
           color: #fff;
         }
-        .df-card[data-variant="white"]:hover .df-icon {
-          background: rgba(255, 255, 255, 0.18);
-        }
-        .df-card[data-variant="white"]:hover .df-arrow {
-          border-color: rgba(255, 255, 255, 0.55);
-          background: rgba(255, 255, 255, 0.14);
-          color: #fff;
+        .df-card[data-variant="white"]:hover .df-index {
+          opacity: 0.22;
         }
 
         /* ── royal blue ── */
@@ -627,36 +605,22 @@ export function ScDifferent() {
           border-color: rgba(255, 255, 255, 0.18);
         }
         .df-card[data-variant="royal"] .df-wave {
-          background: var(--color-navy);
+          background: rgba(255, 255, 255, 0.95);
         }
-        .df-card[data-variant="royal"] .df-title,
-        .df-card[data-variant="royal"] .df-body,
-        .df-card[data-variant="royal"] .df-tag,
-        .df-card[data-variant="royal"] .df-icon {
-          color: #fff;
-        }
-        .df-card[data-variant="royal"] .df-body,
-        .df-card[data-variant="royal"] .df-tag {
-          opacity: 0.88;
-        }
-        .df-card[data-variant="royal"] .df-icon {
+        .df-card[data-variant="royal"] .df-glow {
           background: rgba(255, 255, 255, 0.16);
         }
-        .df-card[data-variant="royal"] .df-arrow {
-          border-color: rgba(255, 255, 255, 0.45);
-          background: rgba(255, 255, 255, 0.12);
+        .df-card[data-variant="royal"] .df-index {
+          color: rgba(255, 255, 255, 0.1);
+        }
+        .df-card[data-variant="royal"] .df-title {
           color: #fff;
         }
-        .df-card[data-variant="royal"]:hover .df-body,
-        .df-card[data-variant="royal"]:hover .df-tag {
-          opacity: 0.82;
+        .df-card[data-variant="royal"]:hover .df-title {
+          color: var(--color-navy);
         }
-        .df-card[data-variant="royal"]:hover .df-icon {
-          background: rgba(255, 255, 255, 0.14);
-        }
-        .df-card[data-variant="royal"]:hover .df-arrow {
-          background: var(--color-primary);
-          border-color: rgba(255, 255, 255, 0.6);
+        .df-card[data-variant="royal"]:hover .df-index {
+          color: rgba(10, 15, 76, 0.12);
         }
 
         /* ── soft blue ── */
@@ -667,35 +631,21 @@ export function ScDifferent() {
         .df-card[data-variant="soft"] .df-wave {
           background: var(--color-primary);
         }
+        .df-card[data-variant="soft"] .df-glow {
+          background: rgba(37, 99, 235, 0.14);
+        }
+        .df-card[data-variant="soft"] .df-index {
+          color: rgba(37, 99, 235, 0.1);
+        }
         .df-card[data-variant="soft"] .df-title {
           color: var(--color-navy);
         }
-        .df-card[data-variant="soft"] .df-body,
-        .df-card[data-variant="soft"] .df-tag {
-          color: var(--color-text-muted);
-        }
-        .df-card[data-variant="soft"] .df-icon {
-          background: rgba(37, 99, 235, 0.12);
-          color: var(--color-primary);
-        }
-        .df-card[data-variant="soft"] .df-arrow {
-          border-color: rgba(37, 99, 235, 0.28);
-          background: rgba(255, 255, 255, 0.55);
-          color: var(--color-primary);
-        }
         .df-card[data-variant="soft"]:hover .df-title,
-        .df-card[data-variant="soft"]:hover .df-body,
-        .df-card[data-variant="soft"]:hover .df-tag,
-        .df-card[data-variant="soft"]:hover .df-icon {
+        .df-card[data-variant="soft"]:hover .df-index {
           color: #fff;
         }
-        .df-card[data-variant="soft"]:hover .df-icon {
-          background: rgba(255, 255, 255, 0.18);
-        }
-        .df-card[data-variant="soft"]:hover .df-arrow {
-          border-color: rgba(255, 255, 255, 0.55);
-          background: rgba(255, 255, 255, 0.14);
-          color: #fff;
+        .df-card[data-variant="soft"]:hover .df-index {
+          opacity: 0.24;
         }
 
         /* ── navy ── */
@@ -706,35 +656,21 @@ export function ScDifferent() {
         .df-card[data-variant="navy"] .df-wave {
           background: var(--color-primary);
         }
-        .df-card[data-variant="navy"] .df-title,
-        .df-card[data-variant="navy"] .df-icon {
-          color: #eef2ff;
+        .df-card[data-variant="navy"] .df-glow {
+          background: rgba(37, 99, 235, 0.22);
         }
-        .df-card[data-variant="navy"] .df-body,
-        .df-card[data-variant="navy"] .df-tag {
-          color: #aab2e0;
+        .df-card[data-variant="navy"] .df-index {
+          color: rgba(255, 255, 255, 0.08);
         }
-        .df-card[data-variant="navy"] .df-icon {
-          background: rgba(255, 255, 255, 0.1);
-        }
-        .df-card[data-variant="navy"] .df-arrow {
-          border-color: rgba(255, 255, 255, 0.35);
-          background: rgba(255, 255, 255, 0.08);
+        .df-card[data-variant="navy"] .df-title {
           color: #eef2ff;
         }
         .df-card[data-variant="navy"]:hover .df-title,
-        .df-card[data-variant="navy"]:hover .df-body,
-        .df-card[data-variant="navy"]:hover .df-tag,
-        .df-card[data-variant="navy"]:hover .df-icon {
+        .df-card[data-variant="navy"]:hover .df-index {
           color: #fff;
         }
-        .df-card[data-variant="navy"]:hover .df-icon {
-          background: rgba(255, 255, 255, 0.18);
-        }
-        .df-card[data-variant="navy"]:hover .df-arrow {
-          border-color: rgba(255, 255, 255, 0.55);
-          background: rgba(255, 255, 255, 0.14);
-          color: #fff;
+        .df-card[data-variant="navy"]:hover .df-index {
+          opacity: 0.2;
         }
       `}</style>
     </section>

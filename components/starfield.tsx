@@ -64,8 +64,8 @@ export function Starfield({
           r: (0.4 + Math.random() * 1.3) * depth,
           depth,
           tw: Math.random() * Math.PI * 2,
-          twSpeed: 0.6 + Math.random() * 1.4,
-          drift: (4 + Math.random() * 10) * depth,
+          twSpeed: 1.1 + Math.random() * 2.2,
+          drift: (9 + Math.random() * 18) * depth,
         };
       });
     };
@@ -101,13 +101,42 @@ export function Starfield({
         const twinkle = 0.55 + 0.45 * Math.sin(s.tw);
         const px = s.x + ox * s.depth;
         const py = s.y + oy * s.depth;
+        const alpha = (0.25 + 0.75 * s.depth) * twinkle;
+        const tint = `${214 + s.depth * 40}, 226, 255`;
 
+        // Soft glow halo — gives each star a luminous core rather than a flat dot.
+        const glowR = s.r * 4;
+        const glow = ctx.createRadialGradient(px, py, 0, px, py, glowR);
+        glow.addColorStop(0, `rgba(${tint}, ${alpha})`);
+        glow.addColorStop(0.35, `rgba(${tint}, ${alpha * 0.35})`);
+        glow.addColorStop(1, `rgba(${tint}, 0)`);
         ctx.beginPath();
-        ctx.arc(px, py, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${214 + s.depth * 40}, ${226}, 255, ${
-          (0.25 + 0.75 * s.depth) * twinkle
-        })`;
+        ctx.arc(px, py, glowR, 0, Math.PI * 2);
+        ctx.fillStyle = glow;
         ctx.fill();
+
+        // Bright pinpoint core.
+        ctx.beginPath();
+        ctx.arc(px, py, s.r * 0.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.fill();
+
+        // 4-point sparkle (diffraction spikes) for the nearer, brighter stars —
+        // this is what reads as "a real star" rather than a circle.
+        if (s.depth > 0.65) {
+          const spike = s.r * (3 + 2.5 * twinkle);
+          const spikeA = alpha * 0.6 * (s.depth - 0.65) / 0.35;
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${spikeA})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(px - spike, py);
+          ctx.lineTo(px + spike, py);
+          ctx.moveTo(px, py - spike);
+          ctx.lineTo(px, py + spike);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       raf = requestAnimationFrame(tick);

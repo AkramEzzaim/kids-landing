@@ -789,7 +789,7 @@ export function ScWho() {
     <section
       id="who"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#f3f6ff] text-[var(--color-text)]"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[#f3f6ff] text-[var(--color-text)]"
     >
       <div ref={root} className="wh-root relative">
         <div className="wh-bg pointer-events-none absolute inset-0 z-0 overflow-hidden [.wh-static_&]:hidden" aria-hidden>

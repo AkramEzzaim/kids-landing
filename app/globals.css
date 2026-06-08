@@ -20,6 +20,7 @@
   --content-max: 1280px;
   --radius-card: 24px;
   --radius-sm: 12px;
+  --radius-section: clamp(28px, 4vw, 48px);
   --shadow-soft: 0 24px 60px -20px rgba(37, 99, 235, 0.16);
   --shadow-card: 0 18px 50px -24px rgba(10, 15, 76, 0.28);
   --border-soft: 1px solid var(--color-blue-muted);
@@ -51,6 +52,20 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Vertical stack — gap reveals rounded section corners against the page field */
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.5vw, 16px);
+  padding: clamp(10px, 1.5vw, 16px);
+  background: var(--color-bg);
+  /* Full-bleed children (hero, footer, finale bg) use 100vw / negative margins
+     to reach the viewport edges. `clip` contains any sub-pixel / scrollbar
+     overshoot without creating a scroll container — so it won't break
+     ScrollTrigger pinning the way `overflow: hidden` would. */
+  overflow-x: clip;
 }
 
 /* Headings — Gotham. Tight tracking, geometric. */
@@ -94,6 +109,12 @@ h3,
     radial-gradient(120% 80% at 50% -10%, #1e3a8a 0%, rgba(30, 58, 138, 0) 55%),
     linear-gradient(180deg, #0a0f4c 0%, #00053e 100%);
 }
+/* Full-bleed hero: break out of .page-stack padding so it spans the viewport
+   edge-to-edge, with only the bottom corners rounded. */
+.hero-dark--rounded-bottom {
+  margin: calc(-1 * clamp(10px, 1.5vw, 16px)) calc(-1 * clamp(10px, 1.5vw, 16px)) 0;
+  border-radius: 0 0 var(--radius-section) var(--radius-section);
+}
 .hero-stars {
   position: absolute;
   inset: 0;
@@ -130,4 +151,137 @@ h3,
     linear-gradient(90deg, rgba(197, 200, 236, 0.045) 1px, transparent 1px);
   background-size: 60px 60px;
   mask-image: radial-gradient(80% 60% at 50% 40%, #000 0%, transparent 80%);
+}
+
+/* ── CTA button — circular filler hover ─────────────────────
+   Scoped to buttons with .button__filler so nav/chrome buttons
+   are unaffected. Primary = default; ghost = .b */
+button:has(> .button__filler) {
+  --baseColor: var(--color-primary);
+  --fillerColor: #ffffff;
+  --baseTextColor: #ffffff;
+  --hoverTextColor: var(--color-navy);
+
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--baseColor);
+  color: var(--baseTextColor);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: none;
+  box-shadow: 0 14px 30px -12px rgba(37, 99, 235, 0.5);
+}
+
+.button__text {
+  display: block;
+  position: relative;
+  z-index: 2;
+  transform: translate(0, 0);
+}
+
+.button__filler {
+  position: absolute;
+  z-index: 1;
+  top: -50%;
+  left: -25%;
+  width: 150%;
+  height: 200%;
+  border-radius: 50%;
+  background: var(--fillerColor);
+  transform: translate3d(0, 75%, 0);
+}
+
+button.b:has(> .button__filler) {
+  --baseColor: #ffffff;
+  --fillerColor: var(--color-primary);
+  --baseTextColor: var(--color-navy);
+  --hoverTextColor: #ffffff;
+  border: 1px solid var(--color-blue-muted);
+  box-shadow: none;
+}
+
+button.b.button--dark:has(> .button__filler) {
+  --baseColor: rgba(217, 228, 252, 0.1);
+  --fillerColor: var(--color-blue-soft);
+  --baseTextColor: #e8ecff;
+  --hoverTextColor: var(--color-navy);
+  border: 1px solid rgba(197, 200, 236, 0.45);
+  box-shadow: none;
+}
+
+button.b:has(> .button__filler) .button__filler {
+  background: var(--fillerColor);
+}
+
+button.hover-in:has(> .button__filler) .button__text {
+  animation: textHoverIn 0.3s forwards;
+}
+
+button.hover-in:has(> .button__filler) .button__filler {
+  animation: fillerHoverIn 0.3s forwards;
+}
+
+button.hover-out:has(> .button__filler) .button__text {
+  animation: textHoverOut 0.3s forwards;
+}
+
+button.hover-out:has(> .button__filler) .button__filler {
+  animation: fillerHoverOut 0.3s forwards;
+}
+
+@keyframes textHoverIn {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    transform: translate(0, -100%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0);
+    color: var(--hoverTextColor);
+  }
+}
+
+@keyframes textHoverOut {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    transform: translate(0, 100%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes fillerHoverIn {
+  0% {
+    transform: translate3d(0, 75%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fillerHoverOut {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -75%, 0);
+  }
 }

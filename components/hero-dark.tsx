@@ -21,12 +21,15 @@ export function HeroDark({
   minHeight = 760,
   header = true,
   bottomRounded = false,
+  fullViewport = false,
   children,
 }: {
   minHeight?: number;
   header?: boolean;
-  /** Round the bottom corners (clips the starfield/glow with overflow:hidden). */
+  /** Round all section corners (clips the starfield/glow with overflow:hidden). */
   bottomRounded?: boolean;
+  /** Lock hero to a fixed viewport height with top-aligned content. */
+  fullViewport?: boolean;
   children: React.ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -83,18 +86,25 @@ export function HeroDark({
   return (
     <div
       ref={root}
-      className="hero-dark"
-      style={{
-        minHeight,
-        borderBottomLeftRadius: bottomRounded ? "clamp(28px, 4vw, 56px)" : undefined,
-        borderBottomRightRadius: bottomRounded ? "clamp(28px, 4vw, 56px)" : undefined,
-      }}
+      className={[
+        "hero-dark",
+        fullViewport && "flex min-h-[110vh] h-[110vh] flex-col",
+        bottomRounded && "hero-dark--rounded-bottom",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      style={{ minHeight: fullViewport ? undefined : minHeight }}
     >
       <Starfield pointer={pointer} />
       <div ref={glowRef} className="hero-glow" />
       <div className="hero-grid" />
       {header && <SiteHeader />}
-      <div style={{ position: "relative", zIndex: 2 }}>{children}</div>
+      <div
+        className={fullViewport ? "relative z-[2] flex flex-1 flex-col justify-start" : undefined}
+        style={fullViewport ? undefined : { position: "relative", zIndex: 2 }}
+      >
+        {children}
+      </div>
     </div>
   );
 }

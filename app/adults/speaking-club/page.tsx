@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function SpeakingClubAdults() {
   return (
-    <main>
+    <main className="page-stack">
       <ScHero />
       <ScFeature />
       <ScDifferent />
