@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Inter } from "next/font/google";
 import { ButtonHoverInit } from "@/components/button-hover-init";
+import { BottomBlur } from "@/components/layout/bottom-blur";
 import SmoothScroll from "@/components/smooth-scroll";
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default function RootLayout({
         <ButtonHoverInit />
         <SmoothScroll />
         {children}
+        <BottomBlur />
       </body>
     </html>
   );

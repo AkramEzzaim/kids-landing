@@ -68,6 +68,10 @@ body {
   overflow-x: clip;
 }
 
+.page-stack--join-dark > :last-child {
+  margin-top: calc(-1 * clamp(10px, 1.5vw, 16px));
+}
+
 /* Headings — Gotham. Tight tracking, geometric. */
 h1,
 h2,

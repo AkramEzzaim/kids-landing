@@ -1,17 +1,15 @@
 "use client";
 
-import { useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { LuChevronDown, LuArrowRight } from "react-icons/lu";
-import { gsap, useGSAP } from "@/lib/motion";
 
 /**
  * Reusable glassmorphic nav dropdown. Two layouts:
  *  - "list"     → icon + title + subtitle rows (Courses, Resources)
  *  - "language" → compact code + native-name rows, hairline divided (EN)
  *
- * High-contrast frosted glass (clearly readable over the navy hero), GSAP
- * open/close, and obvious per-row hover. Opens on hover-intent with a close
- * delay so the pointer can cross into the panel. Drafts only — items inert.
+ * Opens on hover with a close delay so the pointer can cross into the panel.
+ * CSS-driven open/close — no GSAP, so React state never fights inline styles.
  */
 export type ListItem = {
   icon?: ComponentType<{ size?: number }>;
@@ -27,53 +25,13 @@ type Props =
 export function NavDropdown(props: Props) {
   const { label, variant, width, compactRight } = props;
   const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const tlRef = useRef<gsap.core.Timeline | null>(null);
   const closeTimer = useRef<number | null>(null);
 
-  // Build the open timeline ONCE (paused). Hover just plays/reverses it — this
-  // is reliable (no re-running effects, no frozen from-tweens).
-  useGSAP(
-    () => {
-      const p = panel.current;
-      if (!p) return;
-      const items = p.querySelectorAll("[data-item]");
-      gsap.set(p, { display: "none", autoAlpha: 0, y: -10, scale: 0.98 });
-      gsap.set(items, { autoAlpha: 0, y: 10 });
-
-      const tl = gsap
-        .timeline({
-          paused: true,
-          onReverseComplete: () => gsap.set(p, { display: "none" }),
-        })
-        .set(p, { display: "block" })
-        .to(p, { autoAlpha: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" })
-        .to(
-          items,
-          { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.07, ease: "power2.out" },
-          "-=0.25",
-        );
-      tlRef.current = tl;
-
-      // ?dd=<label> force-opens for static screenshots
-      if (new URLSearchParams(window.location.search).get("dd") === label) {
-        tl.progress(1).pause();
-      }
-    },
-    { scope: wrap },
-  );
-
-  // play / reverse on open change
-  useGSAP(
-    () => {
-      const tl = tlRef.current;
-      if (!tl) return;
-      if (open) tl.play();
-      else tl.reverse();
-    },
-    { dependencies: [open], scope: wrap },
-  );
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("dd") === label) {
+      setOpen(true);
+    }
+  }, [label]);
 
   const openNow = () => {
     if (closeTimer.current) {
@@ -82,6 +40,7 @@ export function NavDropdown(props: Props) {
     }
     setOpen(true);
   };
+
   const closeSoon = () => {
     closeTimer.current = window.setTimeout(() => setOpen(false), 160);
   };
@@ -90,219 +49,276 @@ export function NavDropdown(props: Props) {
 
   return (
     <div
-      ref={wrap}
-      style={{ position: "relative" }}
-      onPointerEnter={openNow}
-      onPointerLeave={closeSoon}
+      className="bw-nav-dropdown"
+      onMouseEnter={openNow}
+      onMouseLeave={closeSoon}
     >
       <button
+        type="button"
         className="bw-nav"
         aria-expanded={open}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: variant === "language" ? 5 : 6,
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          fontFamily: "var(--font-inter), sans-serif",
-          fontSize: 15.5,
-          fontWeight: 400,
-          color: open || variant === "language" ? "#ffffff" : "#dfe4ff",
-          padding: 0,
-          transition: "color 0.2s",
-        }}
       >
         {label}
         <LuChevronDown
           size={15}
-          style={{
-            opacity: 0.85,
-            marginTop: 1,
-            transform: open ? "rotate(180deg)" : "none",
-            transition: "transform 0.3s cubic-bezier(0.16,1,0.3,1)",
-          }}
+          className={`bw-nav-chevron ${open ? "is-open" : ""}`}
+          aria-hidden
         />
       </button>
 
-      {/* GSAP-animated positioning wrapper — NO backdrop-filter and NO `filter`
-          here. A `filter` on an ancestor (we used drop-shadow) re-roots the
-          backdrop of descendants in Chrome and silently KILLS their
-          backdrop-filter blur — that's why the panel looked transparent. The
-          drop-shadow now lives as a box-shadow on the glass surface itself. */}
       <div
-        ref={panel}
         role="menu"
+        aria-hidden={!open}
+        className={`bw-nav-panel ${open ? "is-open" : ""}`}
         style={{
-          position: "absolute",
-          top: "calc(100% + 16px)",
           ...(compactRight ? { right: 0 } : { left: "50%", marginLeft: -(w / 2) }),
           width: w,
-          zIndex: 30,
         }}
       >
-        {/* pointer notch */}
-        <span
-          style={{
-            position: "absolute",
-            top: -5,
-            ...(compactRight ? { right: 24 } : { left: "50%", marginLeft: -6 }),
-            width: 12,
-            height: 12,
-            transform: "rotate(45deg)",
-            background: "rgba(30,42,110,0.82)",
-            backdropFilter: "blur(28px) saturate(160%)",
-            WebkitBackdropFilter: "blur(28px) saturate(160%)",
-            borderLeft: "1px solid rgba(200,212,255,0.55)",
-            borderTop: "1px solid rgba(200,212,255,0.55)",
-            borderRadius: 2,
-          }}
-        />
+        <span className="bw-nav-notch" data-align={compactRight ? "right" : "center"} />
 
-        {/* the actual glass surface — frosted: a tinted navy fill opaque enough
-            that the headline behind no longer bleeds through, over a strong
-            backdrop blur that turns the starfield into soft glass. The big soft
-            shadow lifts it off the hero. */}
-        <div
-          className="bw-glass"
-          style={{
-            position: "relative",
-            padding: variant === "language" ? 10 : 12,
-            borderRadius: 20,
-            background:
-              "linear-gradient(165deg, rgba(30,42,110,0.78) 0%, rgba(16,24,78,0.72) 100%)",
-            border: "1px solid rgba(200,212,255,0.5)",
-            boxShadow:
-              "0 28px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22)",
-            backdropFilter: "blur(28px) saturate(160%)",
-            WebkitBackdropFilter: "blur(28px) saturate(160%)",
-            overflow: "hidden",
-          }}
-        >
-
-        {variant === "list"
-          ? props.items.map((c) => {
-              const Icon = c.icon;
-              return (
-                <button key={c.title} data-item className="bw-row" role="menuitem" style={rowBase}>
-                  {Icon && (
-                    <span className="bw-row-ico" style={icoBox}>
-                      <Icon size={21} />
+        <div className="bw-glass">
+          {variant === "list"
+            ? props.items.map((c, i) => {
+                const Icon = c.icon;
+                return (
+                  <button
+                    key={c.title}
+                    className="bw-row"
+                    role="menuitem"
+                    style={{ transitionDelay: open ? `${0.06 + i * 0.05}s` : "0s" }}
+                  >
+                    {Icon && (
+                      <span className="bw-row-ico">
+                        <Icon size={21} />
+                      </span>
+                    )}
+                    <span className="bw-row-copy">
+                      <span className="bw-row-title">{c.title}</span>
+                      {c.sub && <span className="bw-row-sub">{c.sub}</span>}
                     </span>
-                  )}
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={rowTitle}>{c.title}</span>
-                    {c.sub && <span style={rowSub}>{c.sub}</span>}
-                  </span>
-                  <LuArrowRight className="bw-row-arrow" size={18} style={rowArrow} />
-                </button>
-              );
-            })
-          : props.items.map((l, i) => (
-              <div key={l.code}>
-                {i > 0 && <span style={langDivider} />}
-                <button data-item className="bw-row" role="menuitem" style={langRow}>
-                  <span style={langCode}>{l.code}</span>
-                  <span style={langName}>{l.name}</span>
-                </button>
-              </div>
-            ))}
-
-        <style>{`
-          .bw-row { position: relative; }
-          .bw-row:hover { background: rgba(150,166,235,0.18) !important; }
-          .bw-row:hover .bw-row-ico {
-            background: var(--color-primary) !important;
-            border-color: var(--color-primary) !important;
-            transform: scale(1.04);
-          }
-          .bw-row:hover .bw-row-arrow { opacity: 1 !important; transform: translateX(0) !important; }
-        `}</style>
+                    <LuArrowRight className="bw-row-arrow" size={18} />
+                  </button>
+                );
+              })
+            : props.items.map((l, i) => (
+                <div key={l.code}>
+                  {i > 0 && <span className="bw-lang-divider" />}
+                  <button
+                    className="bw-row bw-row--lang"
+                    role="menuitem"
+                    style={{ transitionDelay: open ? `${0.06 + i * 0.05}s` : "0s" }}
+                  >
+                    <span className="bw-lang-code">{l.code}</span>
+                    <span className="bw-lang-name">{l.name}</span>
+                  </button>
+                </div>
+              ))}
         </div>
       </div>
+
+      <style>{`
+        .bw-nav-dropdown {
+          position: relative;
+        }
+        .bw-nav-dropdown::after {
+          content: "";
+          position: absolute;
+          left: -16px;
+          right: -16px;
+          top: 100%;
+          height: 22px;
+          display: none;
+        }
+        .bw-nav-dropdown:has(.bw-nav-panel.is-open)::after {
+          display: block;
+        }
+
+        .bw-nav {
+          display: inline-flex;
+          align-items: center;
+          gap: ${variant === "language" ? "5px" : "6px"};
+          background: none;
+          border: none;
+          cursor: pointer;
+          font-family: var(--font-inter), sans-serif;
+          font-size: 15.5px;
+          font-weight: 400;
+          color: ${open || variant === "language" ? "#ffffff" : "#dfe4ff"};
+          padding: 0;
+          transition: color 0.2s;
+        }
+        .bw-nav:hover { color: #ffffff; }
+
+        .bw-nav-chevron {
+          opacity: 0.85;
+          margin-top: 1px;
+          transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bw-nav-chevron.is-open {
+          transform: rotate(180deg);
+        }
+
+        .bw-nav-panel {
+          position: absolute;
+          top: calc(100% + 16px);
+          z-index: 100;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transform: translateY(-10px) scale(0.98);
+          transition:
+            opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+            visibility 0.35s;
+        }
+        .bw-nav-panel.is-open {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
+          transform: translateY(0) scale(1);
+        }
+
+        .bw-nav-notch {
+          position: absolute;
+          top: -5px;
+          width: 12px;
+          height: 12px;
+          transform: rotate(45deg);
+          background: rgba(30, 42, 110, 0.82);
+          backdrop-filter: blur(28px) saturate(160%);
+          -webkit-backdrop-filter: blur(28px) saturate(160%);
+          border-left: 1px solid rgba(200, 212, 255, 0.55);
+          border-top: 1px solid rgba(200, 212, 255, 0.55);
+          border-radius: 2px;
+        }
+        .bw-nav-notch[data-align="center"] {
+          left: 50%;
+          margin-left: -6px;
+        }
+        .bw-nav-notch[data-align="right"] {
+          right: 24px;
+        }
+
+        .bw-glass {
+          position: relative;
+          padding: ${variant === "language" ? "10px" : "12px"};
+          border-radius: 20px;
+          background: linear-gradient(165deg, rgba(30, 42, 110, 0.78) 0%, rgba(16, 24, 78, 0.72) 100%);
+          border: 1px solid rgba(200, 212, 255, 0.5);
+          box-shadow:
+            0 28px 50px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.22);
+          backdrop-filter: blur(28px) saturate(160%);
+          -webkit-backdrop-filter: blur(28px) saturate(160%);
+          overflow: hidden;
+        }
+
+        .bw-row {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+          width: 100%;
+          text-align: left;
+          background: transparent;
+          border: none;
+          cursor: pointer;
+          border-radius: 14px;
+          padding: 13px 14px;
+          transition: background 0.2s, opacity 0.3s, transform 0.3s;
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        .bw-nav-panel.is-open .bw-row {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        .bw-row:hover { background: rgba(150, 166, 235, 0.18); }
+        .bw-row:hover .bw-row-ico {
+          background: var(--color-primary);
+          border-color: var(--color-primary);
+          transform: scale(1.04);
+        }
+        .bw-row:hover .bw-row-arrow {
+          opacity: 1;
+          transform: translateX(0);
+        }
+
+        .bw-row-ico {
+          flex-shrink: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
+          background: rgba(150, 166, 235, 0.16);
+          border: 1px solid rgba(150, 166, 235, 0.3);
+          color: #ffffff;
+          transition: background 0.2s, border-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bw-row-copy { flex: 1; min-width: 0; }
+        .bw-row-title {
+          display: block;
+          font-family: var(--font-gotham), sans-serif;
+          font-weight: 700;
+          font-size: 16.5px;
+          color: #ffffff;
+          letter-spacing: -0.01em;
+        }
+        .bw-row-sub {
+          display: block;
+          font-family: var(--font-inter), sans-serif;
+          font-size: 13px;
+          line-height: 1.4;
+          color: rgba(202, 210, 250, 0.82);
+          margin-top: 2px;
+        }
+        .bw-row-arrow {
+          flex-shrink: 0;
+          color: #ffffff;
+          opacity: 0;
+          transform: translateX(-6px);
+          transition: opacity 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .bw-row--lang {
+          display: block;
+          border-radius: 12px;
+          padding: 11px 14px;
+        }
+        .bw-lang-code {
+          display: block;
+          font-family: var(--font-gotham), sans-serif;
+          font-weight: 700;
+          font-size: 17px;
+          color: #ffffff;
+          letter-spacing: 0.01em;
+        }
+        .bw-lang-name {
+          display: block;
+          font-family: var(--font-inter), sans-serif;
+          font-size: 13.5px;
+          color: rgba(202, 210, 250, 0.82);
+          margin-top: 2px;
+        }
+        .bw-lang-divider {
+          display: block;
+          height: 1px;
+          margin: 4px 14px;
+          background: rgba(150, 166, 235, 0.22);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .bw-nav-panel,
+          .bw-row,
+          .bw-nav-chevron {
+            transition: none;
+          }
+          .bw-nav-panel { opacity: 1; visibility: visible; transform: none; }
+          .bw-row { opacity: 1; transform: none; }
+        }
+      `}</style>
     </div>
   );
 }
-
-/* ── shared styles ── */
-const rowBase: React.CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: 15,
-  width: "100%",
-  textAlign: "left",
-  background: "transparent",
-  border: "none",
-  cursor: "pointer",
-  borderRadius: 14,
-  padding: "13px 14px",
-  transition: "background 0.2s",
-};
-const icoBox: React.CSSProperties = {
-  flexShrink: 0,
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: 44,
-  height: 44,
-  borderRadius: 12,
-  background: "rgba(150,166,235,0.16)",
-  border: "1px solid rgba(150,166,235,0.3)",
-  color: "#ffffff",
-  transition: "background 0.2s, border-color 0.2s, transform 0.2s cubic-bezier(0.16,1,0.3,1)",
-};
-const rowTitle: React.CSSProperties = {
-  display: "block",
-  fontFamily: "var(--font-gotham), sans-serif",
-  fontWeight: 700,
-  fontSize: 16.5,
-  color: "#ffffff",
-  letterSpacing: "-0.01em",
-};
-const rowSub: React.CSSProperties = {
-  display: "block",
-  fontFamily: "var(--font-inter), sans-serif",
-  fontSize: 13,
-  lineHeight: 1.4,
-  color: "rgba(202,210,250,0.82)",
-  marginTop: 2,
-};
-const rowArrow: React.CSSProperties = {
-  flexShrink: 0,
-  color: "#ffffff",
-  opacity: 0,
-  transform: "translateX(-6px)",
-  transition: "opacity 0.2s, transform 0.2s cubic-bezier(0.16,1,0.3,1)",
-};
-const langRow: React.CSSProperties = {
-  display: "block",
-  width: "100%",
-  textAlign: "left",
-  background: "transparent",
-  border: "none",
-  cursor: "pointer",
-  borderRadius: 12,
-  padding: "11px 14px",
-  transition: "background 0.2s",
-};
-const langCode: React.CSSProperties = {
-  display: "block",
-  fontFamily: "var(--font-gotham), sans-serif",
-  fontWeight: 700,
-  fontSize: 17,
-  color: "#ffffff",
-  letterSpacing: "0.01em",
-};
-const langName: React.CSSProperties = {
-  display: "block",
-  fontFamily: "var(--font-inter), sans-serif",
-  fontSize: 13.5,
-  color: "rgba(202,210,250,0.82)",
-  marginTop: 2,
-};
-const langDivider: React.CSSProperties = {
-  display: "block",
-  height: 1,
-  margin: "4px 14px",
-  background: "rgba(150,166,235,0.22)",
-};

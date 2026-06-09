@@ -39,9 +39,10 @@ const PANEL_EXIT_Y = -24;
 const NAV_ACTIVE_SCALE = 1.14;
 const NAV_IDLE_SCALE = 0.88;
 const NAV_IDLE_OPACITY = 0.38;
-const PANEL_CROSSFADE_BLUR = 16;
+const PANEL_CROSSFADE_BLUR = 14;
 const PANEL_ACTIVE_SCALE = 1;
-const PANEL_IDLE_SCALE = 0.94;
+const PANEL_ENTER_SCALE = 0.82;
+const PANEL_EXIT_SCALE = 0.82;
 
 function splitFinaleWords(text: string, keyPrefix: string) {
   return text.split(/(\s+)/).map((part, i) =>
@@ -150,6 +151,8 @@ function appendCinematicFinale(
   transitionStart: number,
   transitionSpan: number,
   finaleSpan: number,
+  bgSoft?: HTMLElement | null,
+  bgNavy?: HTMLElement | null,
 ) {
   const overlay = pinEl.querySelector<HTMLElement>(".wp-cinematic-overlay");
   const catalyst = pinEl.querySelector<HTMLElement>(".wp-catalyst");
@@ -265,6 +268,20 @@ function appendCinematicFinale(
     { opacity: 1, ease: "power1.inOut", duration: dotDur * 0.7 },
     dotAt + dotDur * 0.05,
   );
+  if (bgSoft) {
+    tl.to(
+      bgSoft,
+      { autoAlpha: 0, ease: "power2.inOut", duration: dotDur * 0.55 },
+      dotAt,
+    );
+  }
+  if (bgNavy) {
+    tl.to(
+      bgNavy,
+      { autoAlpha: 1, ease: "power1.inOut", duration: dotDur * 0.6 },
+      dotAt + dotDur * 0.04,
+    );
+  }
   tl.to(
     catalyst,
     { autoAlpha: 0, ease: "power2.in", duration: dotDur * 0.25 },
@@ -460,30 +477,96 @@ type GlowBlob = {
 
 const GLOW_VARIANTS: GlowBlob[][] = [
   [
-    { pos: "-left-[10%] -top-[24%] h-[80%] w-[62%]", color: "rgba(37,99,235,0.68)", blur: "blur-[72px]" },
-    { pos: "left-[20%] -top-[8%] h-[45%] w-[80%]", color: "rgba(59,130,246,0.4)", blur: "blur-[58px]", shape: "rounded-[42%]" },
-    { pos: "-right-[12%] bottom-[-20%] h-[70%] w-[58%]", color: "rgba(10,15,76,0.58)", blur: "blur-[66px]" },
-    { pos: "right-[5%] top-[40%] h-[35%] w-[30%]", color: "rgba(197,200,236,0.38)", blur: "blur-[48px]" },
+    { pos: "-left-[10%] -top-[24%] h-[80%] w-[62%]", color: "rgba(37,99,235,0.78)", blur: "blur-[80px]" },
+    { pos: "left-[20%] -top-[8%] h-[45%] w-[80%]", color: "rgba(59,130,246,0.52)", blur: "blur-[64px]", shape: "rounded-[42%]" },
+    { pos: "-right-[12%] bottom-[-20%] h-[70%] w-[58%]", color: "rgba(10,15,76,0.62)", blur: "blur-[72px]" },
+    { pos: "right-[5%] top-[40%] h-[35%] w-[30%]", color: "rgba(197,200,236,0.48)", blur: "blur-[54px]" },
   ],
   [
-    { pos: "-right-[14%] -top-[10%] h-[95%] w-[48%]", color: "rgba(37,99,235,0.62)", blur: "blur-[70px]", shape: "rounded-[38%]" },
-    { pos: "right-[8%] top-[15%] h-[50%] w-[55%]", color: "rgba(59,130,246,0.45)", blur: "blur-[64px]" },
-    { pos: "-left-[8%] bottom-[-16%] h-[55%] w-[70%]", color: "rgba(10,15,76,0.52)", blur: "blur-[62px]" },
-    { pos: "left-[5%] top-[55%] h-[30%] w-[40%]", color: "rgba(96,165,250,0.35)", blur: "blur-[52px]", shape: "rounded-[45%]" },
+    { pos: "-right-[14%] -top-[10%] h-[95%] w-[48%]", color: "rgba(251,191,36,0.32)", blur: "blur-[74px]", shape: "rounded-[38%]" },
+    { pos: "right-[8%] top-[15%] h-[50%] w-[55%]", color: "rgba(59,130,246,0.52)", blur: "blur-[68px]" },
+    { pos: "-left-[8%] bottom-[-16%] h-[55%] w-[70%]", color: "rgba(10,15,76,0.56)", blur: "blur-[66px]" },
+    { pos: "left-[5%] top-[55%] h-[30%] w-[40%]", color: "rgba(96,165,250,0.42)", blur: "blur-[56px]", shape: "rounded-[45%]" },
   ],
   [
-    { pos: "left-[5%] -top-[18%] h-[50%] w-[95%]", color: "rgba(59,130,246,0.5)", blur: "blur-[68px]", shape: "rounded-[35%]" },
-    { pos: "-left-[12%] top-[30%] h-[65%] w-[50%]", color: "rgba(10,15,76,0.6)", blur: "blur-[74px]" },
-    { pos: "right-[0%] bottom-[-12%] h-[48%] w-[65%]", color: "rgba(37,99,235,0.48)", blur: "blur-[60px]" },
-    { pos: "left-[45%] bottom-[10%] h-[38%] w-[42%]", color: "rgba(197,200,236,0.32)", blur: "blur-[54px]" },
+    { pos: "left-[5%] -top-[18%] h-[50%] w-[95%]", color: "rgba(59,130,246,0.58)", blur: "blur-[72px]", shape: "rounded-[35%]" },
+    { pos: "-left-[12%] top-[30%] h-[65%] w-[50%]", color: "rgba(10,15,76,0.64)", blur: "blur-[78px]" },
+    { pos: "right-[0%] bottom-[-12%] h-[48%] w-[65%]", color: "rgba(37,99,235,0.55)", blur: "blur-[66px]" },
+    { pos: "left-[45%] bottom-[10%] h-[38%] w-[42%]", color: "rgba(197,200,236,0.4)", blur: "blur-[58px]" },
   ],
   [
-    { pos: "-right-[6%] -top-[22%] h-[68%] w-[72%]", color: "rgba(37,99,235,0.64)", blur: "blur-[70px]", shape: "rounded-[40%]" },
-    { pos: "left-[25%] top-[5%] h-[40%] w-[55%]", color: "rgba(147,197,253,0.42)", blur: "blur-[56px]" },
-    { pos: "-left-[10%] bottom-[-18%] h-[72%] w-[54%]", color: "rgba(10,15,76,0.56)", blur: "blur-[68px]" },
-    { pos: "right-[10%] bottom-[5%] h-[45%] w-[38%]", color: "rgba(37,99,235,0.38)", blur: "blur-[58px]", shape: "rounded-[48%]" },
+    { pos: "-right-[6%] -top-[22%] h-[68%] w-[72%]", color: "rgba(37,99,235,0.72)", blur: "blur-[76px]", shape: "rounded-[40%]" },
+    { pos: "left-[25%] top-[5%] h-[40%] w-[55%]", color: "rgba(147,197,253,0.52)", blur: "blur-[62px]" },
+    { pos: "-left-[10%] bottom-[-18%] h-[72%] w-[54%]", color: "rgba(10,15,76,0.62)", blur: "blur-[72px]" },
+    { pos: "right-[10%] bottom-[5%] h-[45%] w-[38%]", color: "rgba(96,165,250,0.45)", blur: "blur-[64px]", shape: "rounded-[48%]" },
   ],
 ];
+
+/** Section field per panel — alternates mood as cards switch during the pin */
+const PANEL_SECTION_BG = [
+  {
+    base: "bg-[linear-gradient(180deg,#eef1f6_0%,#e6eaf2_48%,#e9edf4_100%)]",
+    glow: "bg-[radial-gradient(90%_60%_at_100%_0%,rgba(217,228,252,0.75)_0%,transparent_55%)]",
+    accent: "bg-[radial-gradient(70%_50%_at_0%_100%,rgba(37,99,235,0.1)_0%,transparent_65%)]",
+    orbA:
+      "left-[72%] top-[-8%] h-[min(480px,55vw)] w-[min(480px,55vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.26)_0%,transparent_68%)] blur-[84px]",
+    orbB:
+      "left-[8%] bottom-[-12%] h-[min(360px,42vw)] w-[min(360px,42vw)] rounded-full bg-[radial-gradient(circle,rgba(197,200,236,0.4)_0%,transparent_70%)] blur-[72px]",
+    dark: false,
+  },
+  {
+    base: "bg-[linear-gradient(180deg,#faf9f6_0%,#f3f0ea_50%,#ebe6de_100%)]",
+    glow: "bg-[radial-gradient(62%_48%_at_88%_8%,rgba(251,191,36,0.16)_0%,transparent_62%)]",
+    accent: "bg-[radial-gradient(58%_52%_at_4%_92%,rgba(37,99,235,0.12)_0%,transparent_68%)]",
+    orbA:
+      "left-[85%] top-[5%] h-[min(420px,50vw)] w-[min(420px,50vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.22)_0%,transparent_65%)] blur-[78px]",
+    orbB:
+      "left-[5%] bottom-[0%] h-[min(340px,40vw)] w-[min(340px,40vw)] rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.24)_0%,transparent_68%)] blur-[70px]",
+    dark: false,
+  },
+  {
+    base: "bg-[linear-gradient(155deg,#dbe4ff_0%,#c5d4fb_42%,#d9e4fc_100%)]",
+    glow: "bg-[radial-gradient(78%_58%_at_50%_112%,rgba(37,99,235,0.32)_0%,transparent_60%)]",
+    accent: "bg-[radial-gradient(48%_38%_at_96%_8%,rgba(255,255,255,0.58)_0%,transparent_72%)]",
+    orbA:
+      "left-[50%] bottom-[-15%] h-[min(520px,60vw)] w-[min(520px,60vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.36)_0%,transparent_62%)] blur-[92px]",
+    orbB:
+      "left-[92%] top-[-5%] h-[min(300px,35vw)] w-[min(300px,35vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(147,197,253,0.42)_0%,transparent_70%)] blur-[68px]",
+    dark: false,
+  },
+  {
+    base: "bg-[linear-gradient(180deg,#0a0f4c_0%,#060d3a_48%,#00053e_100%)]",
+    glow: "bg-[radial-gradient(78%_58%_at_50%_112%,rgba(37,99,235,0.58)_0%,transparent_58%)]",
+    accent: "bg-[radial-gradient(42%_34%_at_92%_6%,rgba(147,197,253,0.24)_0%,transparent_72%)]",
+    orbA:
+      "left-[68%] top-[38%] h-[min(560px,65vw)] w-[min(560px,65vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.52)_0%,transparent_65%)] blur-[104px]",
+    orbB:
+      "left-[18%] top-[62%] h-[min(400px,48vw)] w-[min(400px,48vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.36)_0%,transparent_68%)] blur-[88px]",
+    dark: true,
+  },
+] as const;
+
+function PanelSectionBgLayers() {
+  return (
+    <>
+      {PANEL_SECTION_BG.map((bg, i) => (
+        <div
+          key={i}
+          className="wp-panel-bg absolute inset-0 will-change-[opacity,transform]"
+          data-panel-bg={i}
+          style={{ opacity: i === 0 ? 1 : 0 }}
+          aria-hidden
+        >
+          <div className={`absolute inset-0 ${bg.base}`} />
+          <div className={`absolute inset-0 ${bg.glow}`} />
+          <div className={`absolute inset-0 ${bg.accent}`} />
+          <div className={`pointer-events-none absolute ${bg.orbA}`} aria-hidden />
+          <div className={`pointer-events-none absolute ${bg.orbB}`} aria-hidden />
+        </div>
+      ))}
+    </>
+  );
+}
 
 const GLOW_DUR = 2;
 
@@ -547,14 +630,14 @@ function PanelGlowMesh({
           gsap.fromTo(
             outer,
             {
-              "--wp-glow-opacity": 0.4,
+              "--wp-glow-opacity": 0.48,
               "--wp-glow-shift-x": "0px",
               "--wp-glow-shift-y": "0px",
             },
             {
-              "--wp-glow-opacity": 0.78,
-              "--wp-glow-shift-x": "28px",
-              "--wp-glow-shift-y": "-22px",
+              "--wp-glow-opacity": 0.92,
+              "--wp-glow-shift-x": "32px",
+              "--wp-glow-shift-y": "-26px",
               duration: GLOW_DUR,
               repeat: -1,
               yoyo: true,
@@ -630,7 +713,7 @@ function PanelFrame({
       style={{
         ["--wp-glow-rotate" as string]: "0deg",
         ["--wp-glow-scale" as string]: "1",
-        ["--wp-glow-opacity" as string]: "0.5",
+        ["--wp-glow-opacity" as string]: "0.62",
         ["--wp-glow-shift-x" as string]: "0px",
         ["--wp-glow-shift-y" as string]: "0px",
       }}
@@ -654,12 +737,12 @@ function PanelFrame({
           will-change: transform, opacity;
         }
         .wp-panel-glow-wrap::before {
-          inset: -36px;
+          inset: -40px;
           z-index: 0;
           background: conic-gradient(
             from 200deg at 50% 50%,
-            rgba(37, 99, 235, 0.5) 0deg,
-            rgba(10, 15, 76, 0.58) 120deg,
+            rgba(37, 99, 235, 0.62) 0deg,
+            rgba(10, 15, 76, 0.65) 120deg,
             rgba(59, 130, 246, 0.42) 220deg,
             rgba(37, 99, 235, 0.48) 360deg
           );
@@ -686,18 +769,18 @@ function PanelFrame({
         }
         .wp-panel-glow-wrap[data-glow-variant="1"]::after {
           background:
-            radial-gradient(ellipse 52% 78% at 88% 18%, rgba(37, 99, 235, 0.5), transparent 66%),
-            radial-gradient(ellipse 72% 48% at 12% 82%, rgba(10, 15, 76, 0.46), transparent 62%);
+            radial-gradient(ellipse 52% 78% at 88% 18%, rgba(251, 191, 36, 0.28), transparent 66%),
+            radial-gradient(ellipse 72% 48% at 12% 82%, rgba(37, 99, 235, 0.48), transparent 62%);
         }
         .wp-panel-glow-wrap[data-glow-variant="2"]::after {
           background:
-            radial-gradient(ellipse 90% 42% at 50% 0%, rgba(59, 130, 246, 0.44), transparent 68%),
-            radial-gradient(ellipse 55% 65% at 8% 72%, rgba(10, 15, 76, 0.5), transparent 64%);
+            radial-gradient(ellipse 90% 42% at 50% 0%, rgba(59, 130, 246, 0.52), transparent 68%),
+            radial-gradient(ellipse 55% 65% at 8% 72%, rgba(10, 15, 76, 0.54), transparent 64%);
         }
         .wp-panel-glow-wrap[data-glow-variant="3"]::after {
           background:
-            radial-gradient(ellipse 70% 60% at 92% 8%, rgba(37, 99, 235, 0.5), transparent 66%),
-            radial-gradient(ellipse 62% 70% at 6% 92%, rgba(10, 15, 76, 0.48), transparent 62%);
+            radial-gradient(ellipse 70% 60% at 92% 8%, rgba(96, 165, 250, 0.55), transparent 66%),
+            radial-gradient(ellipse 62% 70% at 6% 92%, rgba(37, 99, 235, 0.52), transparent 62%);
         }
         @media (prefers-reduced-motion: reduce) {
           .wp-panel-glow-wrap::before,
@@ -865,6 +948,7 @@ export function ScPlacement() {
   const pinRef = useRef<HTMLDivElement>(null);
   const pinStageRef = useRef<HTMLDivElement>(null);
   const bgSoftRef = useRef<HTMLDivElement>(null);
+  const bgNavyRef = useRef<HTMLDivElement>(null);
   const subtitleTriggered = useRef(false);
   const [subtitlePlay, setSubtitlePlay] = useState(false);
 
@@ -899,6 +983,7 @@ export function ScPlacement() {
         const navDots = gsap.utils.toArray<HTMLElement>(".wp-nav-dot", pinEl);
         const navLabels = gsap.utils.toArray<HTMLElement>(".wp-nav-label", pinEl);
         const glows = gsap.utils.toArray<HTMLElement>(".wp-panel-glow", pinEl);
+        const panelBgs = gsap.utils.toArray<HTMLElement>(".wp-panel-bg", section);
         if (!panels.length || !navItems.length) return;
 
         const refresh = () => ScrollTrigger.refresh();
@@ -933,14 +1018,23 @@ export function ScPlacement() {
             autoAlpha: i === 0 ? 1 : 0,
             x: i === 0 ? 0 : PANEL_ENTER_X,
             y: i === 0 ? 0 : PANEL_ENTER_Y,
-            scale: i === 0 ? PANEL_ACTIVE_SCALE : PANEL_IDLE_SCALE,
+            scale: i === 0 ? PANEL_ACTIVE_SCALE : PANEL_ENTER_SCALE,
             filter: "blur(0px)",
-            transformOrigin: "50% 42%",
+            transformOrigin: "50% 46%",
+            force3D: true,
           });
         });
         glows.forEach((glow, i) => {
-          gsap.set(glow, { autoAlpha: i === 0 ? 1 : 0 });
+          gsap.set(glow, { autoAlpha: i === 0 ? 1 : 0, scale: 1, transformOrigin: "50% 50%" });
         });
+        panelBgs.forEach((bg, i) => {
+          gsap.set(bg, {
+            autoAlpha: i === 0 ? 1 : 0,
+            scale: 1,
+            transformOrigin: "50% 42%",
+          });
+        });
+        section.dataset.wpActivePanel = "0";
         setNavState(0);
 
         const pinStage = pinStageRef.current;
@@ -960,7 +1054,7 @@ export function ScPlacement() {
         const FINALE_SPAN = SCROLL_FINALE / TOTAL_SCROLL;
 
         const SEGMENT = PANEL_PHASE / PANEL_COUNT;
-        const PANEL_CROSSFADE = SEGMENT * 0.58;
+        const PANEL_CROSSFADE = SEGMENT * 0.62;
         const NAV_CROSSFADE = SEGMENT * 0.28;
 
         const diffPanel = panels[DIFFERENCE_PANEL_INDEX];
@@ -1006,6 +1100,7 @@ export function ScPlacement() {
                 Math.floor((self.progress / PANEL_PHASE) * PANEL_COUNT + 0.001),
               );
               setNavActiveClass(active);
+              section.dataset.wpActivePanel = String(active);
 
               const showDiffLoop = active === DIFFERENCE_PANEL_INDEX;
               if (showDiffLoop && !diffLoopRunning) {
@@ -1025,6 +1120,8 @@ export function ScPlacement() {
           const next = panels[i];
           const prevGlow = glows[i - 1];
           const nextGlow = glows[i];
+          const prevBg = panelBgs[i - 1];
+          const nextBg = panelBgs[i];
           const prevDot = navDots[i - 1];
           const nextDot = navDots[i];
           const prevLabel = navLabels[i - 1];
@@ -1032,16 +1129,25 @@ export function ScPlacement() {
           const panelT = at - PANEL_CROSSFADE * 0.42;
           const navT = at - NAV_CROSSFADE * 0.4;
 
-          tl.to(
+          tl.fromTo(
             prev,
             {
+              autoAlpha: 1,
+              scale: PANEL_ACTIVE_SCALE,
+              filter: "blur(0px)",
+              x: 0,
+              y: 0,
+              force3D: true,
+            },
+            {
               autoAlpha: 0,
-              scale: PANEL_IDLE_SCALE,
+              scale: PANEL_EXIT_SCALE,
               filter: `blur(${PANEL_CROSSFADE_BLUR}px)`,
               x: PANEL_EXIT_X,
               y: PANEL_EXIT_Y,
               ease: "power2.inOut",
               duration: PANEL_CROSSFADE,
+              force3D: true,
             },
             panelT,
           );
@@ -1049,10 +1155,11 @@ export function ScPlacement() {
             next,
             {
               autoAlpha: 0,
-              scale: PANEL_IDLE_SCALE,
+              scale: PANEL_ENTER_SCALE,
               filter: `blur(${PANEL_CROSSFADE_BLUR}px)`,
               x: PANEL_ENTER_X,
               y: PANEL_ENTER_Y,
+              force3D: true,
             },
             {
               autoAlpha: 1,
@@ -1062,6 +1169,7 @@ export function ScPlacement() {
               y: 0,
               ease: "power2.inOut",
               duration: PANEL_CROSSFADE,
+              force3D: true,
             },
             panelT,
           );
@@ -1069,15 +1177,51 @@ export function ScPlacement() {
           if (prevGlow) {
             tl.to(
               prevGlow,
-              { autoAlpha: 0, ease: "power1.inOut", duration: PANEL_CROSSFADE },
+              {
+                autoAlpha: 0,
+                scale: 0.94,
+                ease: "power2.inOut",
+                duration: PANEL_CROSSFADE,
+              },
               panelT,
             );
           }
           if (nextGlow) {
             tl.fromTo(
               nextGlow,
-              { autoAlpha: 0 },
-              { autoAlpha: 1, ease: "power2.out", duration: PANEL_CROSSFADE * 1.05 },
+              { autoAlpha: 0, scale: 0.9 },
+              {
+                autoAlpha: 1,
+                scale: 1,
+                ease: "power2.out",
+                duration: PANEL_CROSSFADE * 1.05,
+              },
+              panelT,
+            );
+          }
+
+          if (prevBg) {
+            tl.to(
+              prevBg,
+              {
+                autoAlpha: 0,
+                scale: 1.04,
+                ease: "power2.inOut",
+                duration: PANEL_CROSSFADE,
+              },
+              panelT,
+            );
+          }
+          if (nextBg) {
+            tl.fromTo(
+              nextBg,
+              { autoAlpha: 0, scale: 1.06 },
+              {
+                autoAlpha: 1,
+                scale: 1,
+                ease: "power2.out",
+                duration: PANEL_CROSSFADE * 1.08,
+              },
               panelT,
             );
           }
@@ -1128,6 +1272,8 @@ export function ScPlacement() {
         }
 
         const cameraRig = pinEl.querySelector<HTMLElement>(".wp-camera-rig");
+        const bgSoft = bgSoftRef.current;
+        const bgNavy = bgNavyRef.current;
         if (cameraRig) {
           appendCinematicFinale(
             tl,
@@ -1140,6 +1286,8 @@ export function ScPlacement() {
             TRANSITION_START,
             TRANSITION_SPAN,
             FINALE_SPAN,
+            bgSoft,
+            bgNavy,
           );
         }
 
@@ -1167,6 +1315,8 @@ export function ScPlacement() {
         if (cinematicBg) gsap.set(cinematicBg, { opacity: 1 });
         gsap.set([glowA, glowB].filter(Boolean), { scale: 1, opacity: 0.7 });
         gsap.set(words, { opacity: 1, filter: "blur(0px)", scale: 1 });
+        if (bgSoftRef.current) gsap.set(bgSoftRef.current, { autoAlpha: 0 });
+        if (bgNavyRef.current) gsap.set(bgNavyRef.current, { autoAlpha: 1 });
       });
 
       mm.add("(max-width: 899px) and (prefers-reduced-motion: no-preference)", () => {
@@ -1245,18 +1395,22 @@ export function ScPlacement() {
     <section
       id="why-placement"
       ref={root}
-      className="relative py-[clamp(160px,20vw,280px)] text-[var(--color-text)]"
+      data-wp-active-panel="0"
+      className="relative overflow-hidden rounded-[var(--radius-section)] pt-[clamp(160px,20vw,280px)] pb-0 text-[var(--color-text)]"
     >
-      {/* Light soft field — keeps the inset, rounded-section look for the
-          intro + cards. The dark finale fill below escapes this clip to go
-          full-bleed (edge-to-edge of the viewport). */}
+      {/* Navy field — persists after the pin releases so the section ends on brand navy */}
+      <div
+        ref={bgNavyRef}
+        className="wp-section-navy-base pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 bg-[linear-gradient(180deg,#0a0f4c_0%,#060d3a_48%,#00053e_100%)] opacity-0 motion-reduce:opacity-100"
+        aria-hidden
+      />
+      {/* Light field — alternates per panel during the pin */}
       <div
         ref={bgSoftRef}
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[var(--radius-section)]"
+        className="pointer-events-none absolute inset-0 z-[1] overflow-hidden motion-reduce:opacity-0"
         aria-hidden
       >
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#eef1f6_0%,#e6eaf2_48%,#e9edf4_100%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_100%_0%,rgba(217,228,252,0.65)_0%,transparent_55%)]" />
+        <PanelSectionBgLayers />
       </div>
       <PageRail className="relative z-[1]">
         <header className="wp-intro w-full">
@@ -1309,6 +1463,15 @@ export function ScPlacement() {
         .wp-focal-dot {
           isolation: isolate;
           transform: translate3d(0, 0, 0);
+        }
+        #why-placement[data-wp-active-panel="3"] .wp-nav-label {
+          color: #eef2ff;
+        }
+        #why-placement[data-wp-active-panel="3"] .wp-nav-item:not(.is-active) .wp-nav-label {
+          color: rgba(238, 242, 255, 0.38);
+        }
+        #why-placement[data-wp-active-panel="3"] .wp-nav-dot {
+          box-shadow: 0 0 14px rgba(96, 165, 250, 0.85);
         }
       `}</style>
 

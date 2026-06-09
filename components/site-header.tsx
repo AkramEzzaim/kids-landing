@@ -32,7 +32,7 @@ const LANGS: LangItem[] = [
 ];
 
 const headerShell =
-  "relative z-50 mx-[clamp(12px,3vw,28px)] mt-[clamp(12px,3vw,28px)] flex h-[60px] items-center justify-between gap-3 rounded-[20px] border border-[rgba(197,200,236,0.16)] bg-[linear-gradient(180deg,rgba(13,22,90,0.82)_0%,rgba(10,15,76,0.68)_100%)] px-[clamp(14px,3vw,28px)] backdrop-blur-[10px] md:h-[74px] md:rounded-[26px]";
+  "relative z-50 mx-[clamp(12px,3vw,28px)] mt-[clamp(12px,3vw,28px)] flex h-[60px] items-center justify-between gap-3 overflow-visible rounded-[20px] border border-[rgba(197,200,236,0.16)] bg-[linear-gradient(180deg,rgba(13,22,90,0.82)_0%,rgba(10,15,76,0.68)_100%)] px-[clamp(14px,3vw,28px)] backdrop-blur-[10px] md:h-[74px] md:rounded-[26px]";
 
 /**
  * Bridgeway site header — desktop nav + mobile drawer.
@@ -73,7 +73,7 @@ export function SiteHeader() {
           <Logo height={30} />
         </span>
 
-        <nav className="hidden items-center gap-8 xl:gap-10 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-8 overflow-visible xl:gap-10 lg:flex" aria-label="Main">
           <NavDropdown label="English Courses" variant="list" items={COURSES} />
           <PlainNav label="Why us?" />
           <NavDropdown label="Resources" variant="list" items={RESOURCES} width={420} />

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { AgHero } from "@/components/sections/ag-hero";
 import { ScPlacement } from "@/components/sections/sc-placement";
+import { ScStartingSplit } from "@/components/sections/sc-starting-split";
+import { ScGroupLearning } from "@/components/sections/sc-group-learning";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
@@ -11,9 +13,11 @@ export const metadata: Metadata = {
 
 export default function AdultsLevelsGroups() {
   return (
-    <main className="page-stack">
+    <main className="page-stack page-stack--join-dark">
       <AgHero />
       <ScPlacement />
+      <ScStartingSplit />
+      <ScGroupLearning />
       <SiteFooter />
     </main>
   );

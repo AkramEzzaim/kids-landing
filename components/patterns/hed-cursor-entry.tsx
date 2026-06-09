@@ -46,6 +46,7 @@ export function HedCursorEntry({
   play,
   className = "",
   style,
+  id,
   onComplete,
 }: {
   lead: ReactNode;
@@ -61,6 +62,7 @@ export function HedCursorEntry({
   play?: boolean;
   className?: string;
   style?: CSSProperties;
+  id?: string;
   onComplete?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -173,6 +175,7 @@ export function HedCursorEntry({
         .join(" ")}
     >
       <As
+        id={id}
         className="hce-title"
         style={{
           fontFamily: "var(--font-gotham), sans-serif",

@@ -98,7 +98,7 @@ export function HeroDark({
       <Starfield pointer={pointer} />
       <div ref={glowRef} className="hero-glow" />
       <div className="hero-grid" />
-      {header && <SiteHeader />}
+      {header && <div className="relative z-50 shrink-0"><SiteHeader /></div>}
       <div
         className={fullViewport ? "relative z-[2] flex flex-1 flex-col justify-start" : undefined}
         style={fullViewport ? undefined : { position: "relative", zIndex: 2 }}
