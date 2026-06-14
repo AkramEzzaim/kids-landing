@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function IntensiveEnglishCourseForAdults() {
   return (
-    <main className="page-stack page-stack--join-dark">
+    <main className="page-stack">
       <IeHero />
       <IeIsThisYou />
       <IeIntensiveMeans />
