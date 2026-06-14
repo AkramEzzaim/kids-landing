@@ -91,12 +91,12 @@ export function IeHowItWorks() {
   });
 
   return (
-    <section className="sticky-cols w-screen h-dvh overflow-hidden bg-[#181717] lg:mb-20">
-      <div className="sticky-cols-wrapper relative w-full h-screen">
+    <section className="sticky-cols relative w-full h-dvh overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)]">
+      <div className="sticky-cols-wrapper relative w-full h-full">
         <div className="col col-1">
           <div className="col-content">
             <div className="col-content-wrapper">
-              <h1 className="text-2xl text-[#b1a696] font-bold leading-auto">
+              <h1 className="text-2xl text-[#d9e4fc] font-bold leading-auto">
                 Enjoy the view
                 <br />
                 through—the wide
@@ -107,8 +107,8 @@ export function IeHowItWorks() {
               </h1>
               <div className="col-content-para flex items-center gap-4 justify-between">
                 <div className="flex items-center gap-0 justify-center">
-                  <h3 className="border-1 px-3 py-1 rounded-full text-[#aaa091]">1</h3>
-                  <h3 className="border-1 px-3 py-1 rounded-full text-[#524e4b]">3</h3>
+                  <h3 className="border-1 px-3 py-1 rounded-full text-[#d9e4fc]">1</h3>
+                  <h3 className="border-1 px-3 py-1 rounded-full text-[rgba(217,228,252,0.35)]">3</h3>
                 </div>
                 <p className={`text-[12px] font-medium ${!reveal ? "mr-6" : "mr-0"}`}>
                   Get closer to the desert nature than ever before
@@ -148,10 +148,10 @@ export function IeHowItWorks() {
               }`}
             >
               <div className="flex items-center gap-0 justify-center">
-                <h3 className="border-1 px-3 py-1 rounded-full text-[#aaa091]">
+                <h3 className="border-1 px-3 py-1 rounded-full text-[#d9e4fc]">
                   {reveal ? "3" : "2"}
                 </h3>
-                <h3 className="border-1 px-3 py-1 rounded-full text-[#524e4b]">3</h3>
+                <h3 className="border-1 px-3 py-1 rounded-full text-[rgba(217,228,252,0.35)]">3</h3>
               </div>
               <p className="text-[12px] font-medium">
                 Get closer to the desert nature than ever before
@@ -198,8 +198,8 @@ export function IeHowItWorks() {
           height: 100%;
           will-change: transform;
         }
-        .sticky-cols .col h1 { color: #b1a696; width: 60%; }
-        .sticky-cols .col p { color: #b1a696; width: auto; }
+        .sticky-cols .col h1 { color: #eef2ff; width: 60%; }
+        .sticky-cols .col p { color: #aab2e0; width: auto; }
         .sticky-cols .col-2 { scale: 1; transform: translateX(100%); }
         .sticky-cols .col .col-img img,
         .sticky-cols .col .col-img .media-slot {
@@ -227,7 +227,8 @@ export function IeHowItWorks() {
           position: relative;
           width: 100%;
           height: 100%;
-          background-color: #2a2725;
+          background-color: rgba(217,228,252,0.05);
+          border: 1px solid rgba(160,178,255,0.16);
           border-radius: 3rem;
           overflow: hidden;
         }
