@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { BridgeLine } from "@/components/patterns/bridge-line";
+import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
@@ -20,7 +21,16 @@ export function IeFinalCta() {
 
   return (
     <section className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(110px,14vw,180px)] text-[#eaeefc]">
+      {/* full-bleed media backdrop + navy scrim for legibility */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <MediaSlot
+          label="Final CTA backdrop"
+          ratio="21/9"
+          tone="dark"
+          rounded={0}
+          className="absolute inset-0 h-full w-full opacity-40"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,15,76,0.82)_0%,rgba(0,5,62,0.92)_100%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_120%,rgba(37,99,235,0.4)_0%,transparent_60%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_-10%,#1e3a8a_0%,rgba(30,58,138,0)_55%)]" />
       </div>

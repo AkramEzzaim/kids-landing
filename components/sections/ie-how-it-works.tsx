@@ -4,6 +4,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { BridgeLine } from "@/components/patterns/bridge-line";
+import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { useScrollReveal } from "@/lib/motion";
@@ -39,12 +40,19 @@ export function IeHowItWorks() {
             <li
               key={step.num}
               data-reveal
-              className="flex flex-col rounded-[24px] border border-[rgba(160,178,255,0.16)] bg-[rgba(217,228,252,0.05)] p-7 backdrop-blur-sm sm:p-8"
+              className="flex flex-col overflow-hidden rounded-[24px] border border-[rgba(160,178,255,0.16)] bg-[rgba(217,228,252,0.05)] p-5 backdrop-blur-sm sm:p-6"
             >
-              <span className="ie-step-num font-[family-name:var(--font-gotham)] text-[clamp(34px,5vw,48px)] font-black leading-none text-[#7da0ff]">
+              <MediaSlot
+                label={`Step ${step.num} — ${step.title}`}
+                ratio="16/10"
+                tone="blue"
+                rounded={14}
+                className="w-full"
+              />
+              <span className="ie-step-num mt-5 font-[family-name:var(--font-gotham)] text-[clamp(34px,5vw,48px)] font-black leading-none text-[#7da0ff]">
                 {step.num}
               </span>
-              <h3 className="mt-4 font-[family-name:var(--font-gotham)] text-[clamp(18px,1.9vw,22px)] font-bold leading-tight text-[#eef2ff]">
+              <h3 className="mt-3 font-[family-name:var(--font-gotham)] text-[clamp(18px,1.9vw,22px)] font-bold leading-tight text-[#eef2ff]">
                 {step.title}
               </h3>
               <p className="mt-3 font-[family-name:var(--font-inter)] text-[clamp(15px,1.5vw,16px)] leading-[1.6] text-[#aab2e0]">

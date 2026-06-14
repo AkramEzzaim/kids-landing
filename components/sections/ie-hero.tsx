@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { CountUp } from "@/components/patterns/count-up";
 import { BridgeLine } from "@/components/patterns/bridge-line";
+import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { INTENSIVE_SNAPSHOT } from "@/components/sections/_intensive-data";
@@ -97,7 +98,17 @@ export function IeHero() {
         <BridgeLine
           shape="arc"
           on="dark"
-          className="mt-[clamp(36px,5vw,64px)] h-[64px] w-full max-w-[760px]"
+          className="mt-[clamp(32px,4vw,52px)] h-[56px] w-full max-w-[760px]"
+        />
+
+        {/* hero showcase image */}
+        <MediaSlot
+          label="Hero — adult learner in a live class"
+          ratio="21/8"
+          tone="blue"
+          rounded={22}
+          priority
+          className="mt-[clamp(28px,4vw,44px)] w-full max-w-[980px] border border-[rgba(160,178,255,0.22)] shadow-[0_40px_90px_-50px_rgba(0,0,0,0.6)]"
         />
       </PageRail>
 

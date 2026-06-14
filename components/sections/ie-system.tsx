@@ -6,6 +6,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { BridgeLine } from "@/components/patterns/bridge-line";
+import { MediaSlot } from "@/components/patterns/media-slot";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
 import { SYSTEM_STEPS } from "@/components/sections/_intensive-data";
 
@@ -156,27 +157,35 @@ export function IeSystem() {
                 })}
               </ul>
 
-              {/* right: swapping glass stat card */}
-              <div className="relative min-h-[260px]">
+              {/* right: swapping glass stat card (image + stat) */}
+              <div className="relative min-h-[420px]">
                 {SYSTEM_STEPS.map((step, i) => (
                   <div
                     key={step.term}
-                    className={`absolute inset-0 flex flex-col justify-center rounded-[28px] border border-[rgba(10,15,76,0.08)] bg-white/85 p-9 shadow-[0_24px_70px_-34px_rgba(10,15,76,0.28)] backdrop-blur-md transition-all duration-500 ${
+                    className={`absolute inset-0 flex flex-col overflow-hidden rounded-[28px] border border-[rgba(10,15,76,0.08)] bg-white/85 p-5 shadow-[0_24px_70px_-34px_rgba(10,15,76,0.28)] backdrop-blur-md transition-all duration-500 sm:p-6 ${
                       i === active
                         ? "opacity-100 translate-y-0"
                         : "pointer-events-none translate-y-3 opacity-0"
                     }`}
                   >
-                    <IconBadge icon={step.icon} size={56} tone={i === 3 ? "navy" : "soft"} />
-                    <span className="mt-6 font-[family-name:var(--font-inter)] text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-                      {step.statLabel}
-                    </span>
-                    <p className="mt-1 font-[family-name:var(--font-gotham)] text-[clamp(22px,2.6vw,32px)] font-bold leading-tight text-navy">
-                      {step.statValue}
-                    </p>
-                    <p className="mt-3 font-[family-name:var(--font-inter)] text-[15px] leading-[1.6] text-[var(--color-text-muted)]">
-                      {step.detail}
-                    </p>
+                    <MediaSlot
+                      label={`${step.term} — visual`}
+                      ratio="16/9"
+                      tone={i === 3 ? "dark" : "blue"}
+                      rounded={16}
+                      className="w-full"
+                    />
+                    <div className="mt-auto flex items-center gap-4 pt-6">
+                      <IconBadge icon={step.icon} size={48} tone={i === 3 ? "navy" : "soft"} />
+                      <div>
+                        <span className="font-[family-name:var(--font-inter)] text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+                          {step.statLabel}
+                        </span>
+                        <p className="mt-0.5 font-[family-name:var(--font-gotham)] text-[clamp(20px,2.4vw,28px)] font-bold leading-tight text-navy">
+                          {step.statValue}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
