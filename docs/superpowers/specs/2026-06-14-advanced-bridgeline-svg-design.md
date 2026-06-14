@@ -42,6 +42,16 @@ scope here.
 - Rebuild all five `BridgeLine` shapes into advanced, multi-layer SVG artwork that
   meets the brief's "advanced" bar (layers + gradients + depth + filters + masks +
   stroke craft + texture).
+
+> **HARD RULE — no simple drawing.** A single stroked path is a failure for *every*
+> shape, including `land` and `waveform`. Each shape MUST combine **at least four**
+> of: (1) multiple layered `<g>` depth groups, (2) gradient fills/strokes
+> (`linearGradient` + `radialGradient`), (3) a glow filter (`feGaussianBlur` +
+> `feMerge`), (4) a mask or clipPath, (5) variable stroke widths / dashed accents
+> (not a uniform hairline), (6) repeated texture (ties/nodes/ticks via `<pattern>`
+> or explicit geometry). The current 2px uniform line is the baseline we are
+> replacing — it must not survive in any shape. Implementation review checks this
+> per shape before the work is called done.
 - Keep the **single shared component**, the **same props** (`shape`, `on`,
   `className`), and the **same five call sites** — zero edits in the section files.
 - Animate on scroll with the official, now-free GSAP SVG plugins (DrawSVG,
@@ -139,17 +149,26 @@ ingredients.
    *Animate:* DrawSVG the cables, then `.traveler` follows `#route` via MotionPath
    across the span (the playbook's "traveler crossing").
 
-4. **`waveform` (how-it-works) — calm 5-beat pulse.**
-   Clean baseline + exactly **5 peaks** (5 classes/week), subtle per-peak glow.
-   Provide both a flat baseline `#wave-flat` and the `#wave-active` waveform as a
-   MorphSVG pair (comparable point counts).
-   *Animate:* MorphSVG `#wave-flat → #wave-active`; peaks glow in on a small
+4. **`waveform` (how-it-works) — calm 5-beat pulse.** *(no-simple-drawing applies)*
+   Layered: a soft `#blg-halo` band behind, a faint **secondary echo** wave
+   (`#blg-cab-soft`, low opacity) for depth, the primary **gradient** waveform
+   (`#blg-cab`) under `#blg-glow`, a dashed/ticked **baseline** (variable weight,
+   not a hairline), and **5 beat-`.node`s** seated on the peaks. Provide both a
+   flat baseline `#wave-flat` and the `#wave-active` waveform as a MorphSVG pair
+   (comparable point counts). → uses gradients + glow + depth layers + texture
+   (nodes/ticks) = clears the four-ingredient bar.
+   *Animate:* MorphSVG `#wave-flat → #wave-active`; peaks/nodes glow in on a small
    stagger. (DrawSVG fallback if morph unavailable.)
 
-5. **`land` (final CTA) — descent into anchor.**
-   Descending line `.draw` into a soft **anchor `.node`** with a `#blg-halo` glow,
-   closing the bridge.
-   *Animate:* DrawSVG the descent; anchor node + halo fade/scale in at the end.
+5. **`land` (final CTA) — descent into anchor.** *(no-simple-drawing applies)*
+   Layered: `#blg-halo` glow pool at the anchor, a **gradient** descent cable
+   (`#blg-cab`) under `#blg-glow` with **variable stroke width** thickening toward
+   the anchor, a faint parallel **guy-line** accent (dashed) for depth, **suspender
+   ties** fading out as the deck ends (`#blg-ties`), and a soft **anchor `.node`**
+   (concentric ring + core). → gradients + glow + depth + texture/dashes = clears
+   the bar; never a lone descending line.
+   *Animate:* DrawSVG the descent + guy-line; anchor node, ring, and halo
+   fade/scale in at the end.
 
 ## 5. Animation wiring
 
@@ -191,12 +210,15 @@ show the full artwork with no animation. This preserves the CLAUDE.md
 ## 7. Testing / verification
 
 GSAP's rAF ticker is unreliable in headless Chrome here (CLAUDE.md), so:
-1. `npm run build` / typecheck clean (no plugin/type regressions).
-2. Resting layout (JS off / reduced-motion): every shape looks intentional and
+1. **No-simple-drawing gate (per shape).** Confirm each of the five shapes combines
+   ≥4 advanced ingredients (§2 hard rule) and that **no shape is a single uniform
+   stroke**. If any shape reduces to one hairline path, it fails review.
+2. `npm run build` / typecheck clean (no plugin/type regressions).
+3. Resting layout (JS off / reduced-motion): every shape looks intentional and
    complete, no clipped glyphs/paths.
-3. Real-browser scrub pass: each section's draw / morph / traveler / node-pulse
+4. Real-browser scrub pass: each section's draw / morph / traveler / node-pulse
    fires and reverses smoothly; `on="dark"` vs `on="light"` palettes correct.
-4. No console errors (missing-plugin warnings resolved by registration).
+5. No console errors (missing-plugin warnings resolved by registration).
 
 ## 8. Out of scope
 
