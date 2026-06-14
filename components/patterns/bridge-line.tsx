@@ -15,12 +15,12 @@ registerGsap();
    repeated texture (ties / nodes), then animates on scroll with
    DrawSVG / MorphSVG / MotionPath.
 
-   Render model: a STRETCHED connector SVG (preserveAspectRatio
-   "none", carries cables/deck/ties full-bleed) + a NON-STRETCHED
-   overlay SVG (xMidYMid, carries round detail — nodes, tower caps,
-   traveler dot — so circles never smear). Color inverts per
-   background (on="dark" → light-blue, on="light" → royal). Whole
-   thing is decorative + aria-hidden; resting state = final state.
+   Render model: ONE STRETCHED SVG (preserveAspectRatio="none",
+   full-bleed). Round detail (nodes, tower caps, traveler dot) uses
+   ellipses with rx≈0.55·ry to counter the horizontal stretch and
+   read visually round. Color inverts per background (on="dark" →
+   light-blue, on="light" → royal). Whole thing is decorative +
+   aria-hidden; resting state = final state.
    ============================================================ */
 
 type Shape = "arc" | "climb" | "span" | "waveform" | "land";
@@ -94,24 +94,15 @@ function Defs({ uid, on }: { uid: string; on: On }) {
   );
 }
 
-/** A glowing milestone/anchor node: outer ring + core, both true circles. */
-function Node({
-  cx,
-  cy,
-  uid,
-  color,
-  r = 5,
-}: {
-  cx: number;
-  cy: number;
-  uid: string;
-  color: string;
-  r?: number;
-}) {
+/** A glowing milestone/anchor node. Drawn in the STRETCHED connector SVG, so it
+ *  uses ellipses (rx ≈ 0.55·ry) to counter the horizontal stretch and read round.
+ *  RX_K is tuned to the call sites' wide-short aspect (~13:1–22:1 box vs 10:1 vB). */
+const RX_K = 0.55;
+function Node({ cx, cy, uid, color, r = 5 }: { cx: number; cy: number; uid: string; color: string; r?: number }) {
   return (
-    <g className="bl-node" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
-      <circle cx={cx} cy={cy} r={r + 4} fill="none" stroke={color} strokeWidth="1.5" opacity="0.5" />
-      <circle cx={cx} cy={cy} r={r} fill={color} filter={`url(#${uid}-o-glow)`} />
+    <g className="bl-node transform-fill origin-center">
+      <ellipse cx={cx} cy={cy} rx={(r + 4) * RX_K} ry={r + 4} fill="none" stroke={color} strokeWidth="1.5" opacity="0.5" vectorEffect="non-scaling-stroke" />
+      <ellipse cx={cx} cy={cy} rx={r * RX_K} ry={r} fill={color} filter={`url(#${uid}-glow)`} />
     </g>
   );
 }
@@ -160,11 +151,11 @@ function shapeArt(shape: Shape, uid: string, on: On): ShapeArt {
         ),
         overlay: (
           <g className="bl-struct-o" opacity="0">
-            {/* tower verticals (variable width) + caps as true circles */}
-            <line x1="240" y1="36" x2="240" y2="100" stroke={palette(on).cabA} strokeWidth="4" strokeLinecap="round" />
-            <line x1="960" y1="36" x2="960" y2="100" stroke={palette(on).cabA} strokeWidth="4" strokeLinecap="round" />
-            <Node cx={240} cy={36} uid={uid} color={palette(on).glow} r={3.5} />
-            <Node cx={960} cy={36} uid={uid} color={palette(on).glow} r={3.5} />
+            {/* tower verticals (variable width) + caps as ellipse-corrected nodes */}
+            <line x1="240" y1="36" x2="240" y2="100" stroke={p.cabA} strokeWidth="4" strokeLinecap="round" />
+            <line x1="960" y1="36" x2="960" y2="100" stroke={p.cabA} strokeWidth="4" strokeLinecap="round" />
+            <Node cx={240} cy={36} uid={uid} color={p.glow} r={3.5} />
+            <Node cx={960} cy={36} uid={uid} color={p.glow} r={3.5} />
           </g>
         ),
         anim: {
@@ -205,9 +196,9 @@ function shapeArt(shape: Shape, uid: string, on: On): ShapeArt {
         ),
         overlay: (
           <>
-            <Node cx={300} cy={92} uid={uid} color={palette(on).glow} r={4} />
-            <Node cx={620} cy={44} uid={uid} color={palette(on).glow} r={4.5} />
-            <Node cx={1080} cy={44} uid={uid} color={palette(on).glow} r={4} />
+            <Node cx={300} cy={100} uid={uid} color={p.glow} r={4} />
+            <Node cx={620} cy={44} uid={uid} color={p.glow} r={4.5} />
+            <Node cx={1080} cy={44} uid={uid} color={p.glow} r={4} />
           </>
         ),
         anim: { draw: [".bl-climb"], nodes: [".bl-node"] },
@@ -253,12 +244,11 @@ function shapeArt(shape: Shape, uid: string, on: On): ShapeArt {
           // Rests at the route's final point (1200,60) so the static state reads
           // as "crossing complete". MotionPath overrides this during scrub.
           <g
-            className="bl-traveler"
+            className="bl-traveler transform-fill origin-center"
             transform="translate(1200 60)"
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
           >
-            <circle cx="0" cy="0" r="9" fill={palette(on).glow} opacity="0.25" filter={`url(#${uid}-o-glow)`} />
-            <circle cx="0" cy="0" r="4.5" fill={palette(on).cabA} />
+            <ellipse cx="0" cy="0" rx={9 * 0.55} ry="9" fill={p.glow} opacity="0.25" filter={`url(#${uid}-glow)`} />
+            <ellipse cx="0" cy="0" rx={4.5 * 0.55} ry="4.5" fill={p.cabA} />
           </g>
         ),
         anim: {
@@ -302,11 +292,11 @@ function shapeArt(shape: Shape, uid: string, on: On): ShapeArt {
         ),
         overlay: (
           <>
-            <Node cx={180} cy={18} uid={uid} color={palette(on).glow} r={3.5} />
-            <Node cx={420} cy={18} uid={uid} color={palette(on).glow} r={3.5} />
-            <Node cx={660} cy={18} uid={uid} color={palette(on).glow} r={3.5} />
-            <Node cx={900} cy={18} uid={uid} color={palette(on).glow} r={3.5} />
-            <Node cx={1140} cy={18} uid={uid} color={palette(on).glow} r={3.5} />
+            <Node cx={180} cy={18} uid={uid} color={p.glow} r={3.5} />
+            <Node cx={420} cy={18} uid={uid} color={p.glow} r={3.5} />
+            <Node cx={660} cy={18} uid={uid} color={p.glow} r={3.5} />
+            <Node cx={900} cy={18} uid={uid} color={p.glow} r={3.5} />
+            <Node cx={1140} cy={18} uid={uid} color={p.glow} r={3.5} />
           </>
         ),
         anim: {
@@ -353,10 +343,10 @@ function shapeArt(shape: Shape, uid: string, on: On): ShapeArt {
           </>
         ),
         overlay: (
-          <g>
-            <circle cx="1120" cy="96" r="14" fill="none" stroke={palette(on).glow} strokeWidth="1.5" opacity="0.4" />
-            <Node cx={1120} cy={96} uid={uid} color={palette(on).glow} r={5} />
-          </g>
+          <>
+            <ellipse cx="1120" cy="96" rx={14 * 0.55} ry="14" fill="none" stroke={p.glow} strokeWidth="1.5" opacity="0.4" />
+            <Node cx={1120} cy={96} uid={uid} color={p.glow} r={5} />
+          </>
         ),
         anim: { draw: [".bl-land-guy", ".bl-land"], nodes: [".bl-node"] },
       };
@@ -398,18 +388,8 @@ export function BridgeLine({
       >
         <Defs uid={uid} on={on} />
         {art.connector}
+        {art.overlay}
       </svg>
-      {art.overlay ? (
-        <svg
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="xMidYMid meet"
-          fill="none"
-          className="pointer-events-none absolute inset-0 block h-full w-full overflow-visible"
-        >
-          <Defs uid={`${uid}-o`} on={on} />
-          {art.overlay}
-        </svg>
-      ) : null}
     </div>
   );
 }
