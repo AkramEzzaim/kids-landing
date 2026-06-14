@@ -1,0 +1,68 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import ScrollReveal from "@/components/ui/scroll-reveal";
+
+/* ============================================================
+   Final CTA — navy, accent-flooded. Caret headline + blur subline +
+   CTAs + foot line. Phase 1 reveal-safe (caret on enter, blur scrubbed).
+   Phase 2: magnetic button + accent sweep.
+   ============================================================ */
+
+export function IeFinalCta() {
+  const scope = useRef<HTMLDivElement>(null);
+  const [subPlay, setSubPlay] = useState(false);
+
+  return (
+    <section className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(110px,14vw,180px)] text-[#eaeefc]">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_120%,rgba(37,99,235,0.4)_0%,transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_-10%,#1e3a8a_0%,rgba(30,58,138,0)_55%)]" />
+      </div>
+
+      <PageRail ref={scope} className="relative z-[1] flex flex-col items-center text-center">
+        <HedCursorEntry
+          as="h2"
+          align="center"
+          tone="dark"
+          lead="Ready for"
+          accent="the faster route?"
+          size="clamp(32px, 5vw, 60px)"
+          style={{ lineHeight: 1.06, letterSpacing: "-0.03em", textWrap: "balance" }}
+          onComplete={() => setSubPlay(true)}
+        />
+
+        <div className="mx-auto mt-6 max-w-[560px]">
+          <ScrollReveal
+            play={subPlay}
+            as="div"
+            enableBlur
+            baseOpacity={0.1}
+            baseRotation={3}
+            blurStrength={4}
+            size="clamp(16px, 1.8vw, 19px)"
+            color="#aab2e0"
+            containerClassName="w-full"
+            textClassName="!font-normal !leading-[1.58] text-center"
+          >
+            If the rhythm fits, this is where momentum starts.
+          </ScrollReveal>
+        </div>
+
+        <div className="mt-[clamp(32px,4vw,44px)] flex flex-wrap justify-center gap-3.5">
+          <Button variant="primary">Enroll Now</Button>
+          <Button variant="ghost" dark>
+            Take Free Level Test
+          </Button>
+        </div>
+
+        <p className="mt-[clamp(28px,3vw,40px)] font-[family-name:var(--font-inter)] text-[13.5px] tracking-[0.04em] text-[#7d85b8]">
+          5 weeks · 5 classes/week · groups of 5–8 · 4490 MDL
+        </p>
+      </PageRail>
+    </section>
+  );
+}

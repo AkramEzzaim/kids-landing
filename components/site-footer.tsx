@@ -130,7 +130,7 @@ function SocialIconRow({
  */
 export function SiteFooter() {
   return (
-    <footer className="relative -mx-[clamp(10px,1.5vw,16px)] -mb-[clamp(10px,1.5vw,16px)] overflow-hidden rounded-t-[var(--radius-section)] bg-[#0a0f4c] pb-0 text-white">
+    <footer className="relative flex min-h-[100svh] flex-col justify-end -mx-[clamp(10px,1.5vw,16px)] -mb-[clamp(10px,1.5vw,16px)] overflow-hidden rounded-t-[var(--radius-section)] bg-[#0a0f4c] pb-0 text-white">
       {/* gradient + bottom glow behind wordmark */}
       <div
         className="pointer-events-none absolute inset-0"

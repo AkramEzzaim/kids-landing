@@ -87,21 +87,31 @@ export function HeroDark({
     <div
       ref={root}
       className={[
-        "hero-dark",
-        fullViewport && "flex min-h-[110vh] h-[110vh] flex-col",
+        "hero-dark flex flex-col",
+        fullViewport && "min-h-[110vh] h-[110vh]",
         bottomRounded && "hero-dark--rounded-bottom",
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{ minHeight: fullViewport ? undefined : minHeight }}
+      style={{
+        // Non-fullViewport heroes: at least a full viewport tall (house rule),
+        // but never shorter than their content floor. 100svh avoids mobile
+        // URL-bar height jumps. fullViewport heroes own their height via class.
+        minHeight: fullViewport ? undefined : `max(${minHeight}px, 100svh)`,
+      }}
     >
       <Starfield pointer={pointer} />
       <div ref={glowRef} className="hero-glow" />
       <div className="hero-grid" />
       {header && <div className="relative z-50 shrink-0"><SiteHeader /></div>}
       <div
-        className={fullViewport ? "relative z-[2] flex flex-1 flex-col justify-start" : undefined}
-        style={fullViewport ? undefined : { position: "relative", zIndex: 2 }}
+        className={
+          fullViewport
+            ? "relative z-[2] flex flex-1 flex-col justify-start"
+            : // Non-fullViewport heroes are now ≥100svh; center content vertically
+              // in the remaining space so it doesn't hug the top with a gap below.
+              "relative z-[2] flex flex-1 flex-col justify-center"
+        }
       >
         {children}
       </div>
