@@ -17,6 +17,8 @@ import { gsap } from "@/lib/motion";
    Reveal-safety: the rendered DOM is ALL characters visible with the caret
    blinking. Hiding only happens once a caller invokes driveCaretReveal() with
    p < 1 — so no-JS / reduced-motion / pre-mount all show the full headline.
+
+   See: docs/superpowers/specs/2026-06-14-unify-titles-cursor-reveal-design.md
    ============================================================ */
 
 export type CaretTone = "light" | "dark";
