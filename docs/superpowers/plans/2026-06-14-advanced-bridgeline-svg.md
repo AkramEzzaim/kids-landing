@@ -1071,8 +1071,8 @@ git commit -m "bridge-line: single stretched SVG + ellipse-corrected nodes (fix 
 
 ## Self-review notes (author)
 
-- **Spec coverage:** §2 hard rule → enforced in T3 step 4, T10. §3 two-SVG render → T2/T4/T5. §4 five shapes → T3 (connector) + T4 (overlay). §5 plugins+timeline → T1, T6. §5 degradation → T6 matchMedia gate + T7 step 4 + T8. §6 round-node risk → T4 overlay (xMidYMid). §7 gates → mapped to G1–G4 throughout.
-- **Locked decisions:** MotionPath traveler → T4 step 4 + T6 route step. Two-SVG overlay → T2 render + T4.
+- **Spec coverage:** §2 hard rule → enforced in T3 step 4, T10. §3 render → T2 + **Task 4b** (single stretched SVG, post-review). §4 five shapes → T3 (connector) + T4 (overlay geometry). §5 plugins+timeline → T1, T6. §5 degradation → T6 matchMedia gate + T7 step 4 + T8. §6 round-node risk → **Task 4b** (ellipse-corrected nodes in the stretched SVG; the original xMidYMid overlay was abandoned). §7 gates → mapped to G1–G4 throughout.
+- **Locked decisions:** MotionPath traveler → T4 step 4 + T6 route step. Single stretched SVG + ellipse nodes → **Task 4b** (revised from the original two-SVG overlay after code review).
 - **Type consistency:** `ShapeArt`/`anim` shape defined in T2 (incl. `morphFromFlat`) is the exact shape consumed in T6; `uid` is SSR-safe via `useId()` (T2) and `${uid}-o` overlay namespacing is consistent T2↔T4↔T5; class hooks (`.bl-draw`, `.bl-node`, `.bl-traveler`, `.bl-struct`, `.bl-struct-o`, `.bl-wave`) defined in T3/T4 and consumed in T6.
 - **Resting-state fixes (resting = final):** waveform visible path rests ACTIVE and morphs flat→active via `morphFromFlat` (T2 type, T3 geometry, T6 step 2a); span traveler rests at route end via `transform="translate(1200 60)"` (T4). Both verified in T7 step 5.
 - **Hydration safety:** `uid` uses `useId()` (not a module counter), so server/client render produce identical gradient/filter ids — no hydration mismatch.
