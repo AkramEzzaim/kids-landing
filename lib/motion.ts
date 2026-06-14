@@ -15,6 +15,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 
 let registered = false;
@@ -22,7 +25,15 @@ let registered = false;
 /** Register every plugin once, and define the signature "lux" ease. */
 export function registerGsap() {
   if (registered || typeof window === "undefined") return;
-  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, useGSAP);
+  gsap.registerPlugin(
+    ScrollTrigger,
+    SplitText,
+    CustomEase,
+    DrawSVGPlugin,
+    MorphSVGPlugin,
+    MotionPathPlugin,
+    useGSAP,
+  );
 
   // Signature reveal curve — a calm, weighted ease-out with a long tail.
   // Confident settle, no overshoot. Used for headline + hero reveals.
@@ -154,4 +165,13 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
   return ref;
 }
 
-export { gsap, ScrollTrigger, SplitText, CustomEase, useGSAP };
+export {
+  gsap,
+  ScrollTrigger,
+  SplitText,
+  CustomEase,
+  DrawSVGPlugin,
+  MorphSVGPlugin,
+  MotionPathPlugin,
+  useGSAP,
+};
