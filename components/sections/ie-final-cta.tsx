@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { MagneticButton } from "@/components/patterns/magnetic-button";
+import { BridgeLine } from "@/components/patterns/bridge-line";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
@@ -52,14 +54,23 @@ export function IeFinalCta() {
           </ScrollReveal>
         </div>
 
-        <div className="mt-[clamp(32px,4vw,44px)] flex flex-wrap justify-center gap-3.5">
-          <Button variant="primary">Enroll Now</Button>
+        <div className="mt-[clamp(32px,4vw,44px)] flex flex-wrap items-center justify-center gap-3.5">
+          <MagneticButton variant="primary" strength={0.5}>
+            Enroll Now
+          </MagneticButton>
           <Button variant="ghost" dark>
             Take Free Level Test
           </Button>
         </div>
 
-        <p className="mt-[clamp(28px,3vw,40px)] font-[family-name:var(--font-inter)] text-[13.5px] tracking-[0.04em] text-[#7d85b8]">
+        {/* bridge lands here */}
+        <BridgeLine
+          shape="land"
+          on="dark"
+          className="mt-[clamp(28px,4vw,48px)] h-[56px] w-full max-w-[720px]"
+        />
+
+        <p className="mt-[clamp(20px,2.5vw,32px)] font-[family-name:var(--font-inter)] text-[13.5px] tracking-[0.04em] text-[#7d85b8]">
           5 weeks · 5 classes/week · groups of 5–8 · 4490 MDL
         </p>
       </PageRail>

@@ -4,6 +4,9 @@ import { useRef, useState } from "react";
 import { HeroDark } from "@/components/hero-dark";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
+import { MagneticButton } from "@/components/patterns/magnetic-button";
+import { CountUp } from "@/components/patterns/count-up";
+import { BridgeLine } from "@/components/patterns/bridge-line";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { INTENSIVE_SNAPSHOT } from "@/components/sections/_intensive-data";
@@ -69,9 +72,10 @@ export function IeHero() {
               className="ie-stat inline-flex items-center gap-2 rounded-full border border-[rgba(160,178,255,0.32)] bg-[rgba(217,228,252,0.08)] px-4 py-2 backdrop-blur-sm"
             >
               <chip.icon className="size-[15px] text-[#7da0ff]" aria-hidden />
-              <span className="font-[family-name:var(--font-gotham)] text-[15px] font-bold text-[#eaeefc]">
-                {chip.value}
-              </span>
+              <CountUp
+                value={chip.value}
+                className="font-[family-name:var(--font-gotham)] text-[15px] font-bold text-[#eaeefc]"
+              />
               <span className="font-[family-name:var(--font-inter)] text-[12.5px] text-[#9aa0d8]">
                 {chip.label}
               </span>
@@ -82,12 +86,19 @@ export function IeHero() {
           pay in 2 instalments
         </p>
 
-        <div className="mt-[clamp(30px,4vw,44px)] flex flex-wrap justify-center gap-3.5">
-          <Button variant="primary">Enroll Now</Button>
+        <div className="mt-[clamp(30px,4vw,44px)] flex flex-wrap items-center justify-center gap-3.5">
+          <MagneticButton variant="primary">Enroll Now</MagneticButton>
           <Button variant="ghost" dark>
             Take Free Level Test
           </Button>
         </div>
+
+        {/* bridge starts here — the arc/swoosh */}
+        <BridgeLine
+          shape="arc"
+          on="dark"
+          className="mt-[clamp(36px,5vw,64px)] h-[64px] w-full max-w-[760px]"
+        />
       </PageRail>
 
       <style>{`

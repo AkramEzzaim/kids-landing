@@ -2,6 +2,8 @@
 
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Button } from "@/components/ui/button";
+import { MagneticButton } from "@/components/patterns/magnetic-button";
+import { BridgeLine } from "@/components/patterns/bridge-line";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { useScrollReveal } from "@/lib/motion";
@@ -52,12 +54,15 @@ export function IeHowItWorks() {
           ))}
         </ol>
 
-        <div data-reveal className="mt-[clamp(36px,4vw,52px)] flex flex-wrap gap-3.5">
-          <Button variant="primary">Enroll Now</Button>
+        <div data-reveal className="mt-[clamp(36px,4vw,52px)] flex flex-wrap items-center gap-3.5">
+          <MagneticButton variant="primary">Enroll Now</MagneticButton>
           <Button variant="ghost" dark>
             Take Free Level Test
           </Button>
         </div>
+
+        {/* bridge: a 5-beat rhythm waveform (5 classes a week) */}
+        <BridgeLine shape="waveform" on="dark" className="mt-[clamp(32px,4vw,52px)] h-[52px] w-full" />
       </PageRail>
     </section>
   );

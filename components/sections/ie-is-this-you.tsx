@@ -3,7 +3,8 @@
 import { LuCheck, LuMinus } from "react-icons/lu";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import { CaretScrub } from "@/components/patterns/caret-scrub";
+import { BridgeLine } from "@/components/patterns/bridge-line";
 import { useScrollReveal } from "@/lib/motion";
 import { IS_THIS_YOU_RIGHT, IS_THIS_YOU_NOT_YET } from "@/components/sections/_intensive-data";
 
@@ -31,7 +32,7 @@ export function IeIsThisYou() {
             <div className="mb-4">
               <Eyebrow tick={false}>The right rhythm</Eyebrow>
             </div>
-            <HedCursorEntry
+            <CaretScrub
               lead="Intensive isn't"
               accent="for everyone."
               size="clamp(28px, 4vw, 46px)"
@@ -100,6 +101,13 @@ export function IeIsThisYou() {
             looks harder.
           </p>
         </div>
+
+        {/* bridge continues — climb that levels off ("the right level") */}
+        <BridgeLine
+          shape="climb"
+          on="light"
+          className="mt-[clamp(28px,4vw,48px)] h-[48px] w-full"
+        />
       </PageRail>
     </section>
   );
