@@ -5,6 +5,7 @@ import { LuPlay, LuCalendarDays, LuLayers, LuWallet, LuRadio } from "react-icons
 import type { IconType } from "react-icons";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import ScrollReveal from "@/components/ui/scroll-reveal";
+import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
@@ -633,17 +634,17 @@ export function ScFeature() {
             <Eyebrow dark>Feature</Eyebrow>
           </div>
           <div className="max-w-[1100px]">
-            <ScrollReveal
-              baseOpacity={0.1}
-              enableBlur
-              baseRotation={3}
-              blurStrength={4}
+            <CaretScrub
+              lead="More than a casual"
+              accent="conversation group"
+              tone="dark"
               size="clamp(48px, 11vw, 120px)"
-              color="#f3f6ff"
-              textClassName="ft-title-text !font-[var(--font-gotham),sans-serif] !font-bold !leading-[0.98] tracking-[-0.035em] uppercase"
-            >
-              More than a casual conversation group
-            </ScrollReveal>
+              style={{
+                lineHeight: 0.98,
+                letterSpacing: "-0.035em",
+                textTransform: "uppercase",
+              }}
+            />
           </div>
 
           {/* supporting copy — bottom-right, below the title (scrub word reveal) */}

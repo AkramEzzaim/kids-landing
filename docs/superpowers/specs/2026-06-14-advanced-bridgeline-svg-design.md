@@ -92,14 +92,21 @@ components/patterns/bridge-line.tsx
 ```
 
 **viewBox & scaling.** Keep `viewBox="0 0 1200 120"` so existing `className`
-sizing/placement at each call site is unchanged. Render **two stacked SVGs in the
-same box**: a *connector* SVG with `preserveAspectRatio="none"` (cables/deck/ties
-stretch full-bleed, as today), and a non-stretched *overlay* SVG (default
-`xMidYMid`) carrying round detail — nodes, tower caps, the traveler dot — so
-circles never smear (see §6). Stroke detail also uses
-`vectorEffect="non-scaling-stroke"`. No transforms are baked into path point data
-(so MorphSVG point-for-point morphs stay valid). Shapes with no round detail
-(`waveform`) may render a single connector SVG only.
+sizing/placement at each call site is unchanged. Render **a single connector SVG**
+with `preserveAspectRatio="none"` (cables/deck/ties stretch full-bleed, as today).
+ALL detail — cables, ties, AND round detail (nodes, tower caps, traveler dot) —
+lives in this one stretched SVG so node x-positions align EXACTLY with the cable
+they sit on. Stroke detail uses `vectorEffect="non-scaling-stroke"` to keep stroke
+widths uniform under the horizontal stretch. No transforms are baked into path
+point data (so MorphSVG point-for-point morphs stay valid).
+
+> **Revised 2026-06-14 (post code-review).** An earlier draft used a SECOND,
+> non-stretched overlay SVG (`xMidYMid meet`) for round detail. That misaligns
+> nodes from cables by ~200–300px on a wide-short box (`meet` uniformly scales the
+> 1200-wide viewBox down to fit the ~50px height, then centers it — the connector
+> uses the full width). x-alignment matters far more than perfectly round dots, so
+> we use **one stretched SVG** and counter the horizontal stretch on the round
+> elements (see §6) instead.
 
 **Theming.** `on="dark"` → light-blue artwork on navy; `on="light"` → royal-blue
 on light. Driven by the existing tokens (`#7da0ff`, `#2563eb`, navy family) — no
@@ -199,13 +206,17 @@ show the full artwork with no animation. This preserves the CLAUDE.md
 - No raster/base64, no 3D, no backend. Inline SVG grows modestly per section
   (hand-optimized, 2–3 decimal precision) — acceptable.
 - One real bug class to watch: `preserveAspectRatio="none"` stretches geometry, so
-  round nodes/towers drawn in user space appear elliptical. **Decision:** node and
-  tower-cap detail is rendered in a **separate, non-stretched overlay SVG** layered
-  over the stretched connector (same `className` box, `preserveAspectRatio` left at
-  default `xMidYMid`), so circles stay circular while the cable still spans
-  full-bleed. The stretched connector SVG carries only the cables/deck/ties; the
-  overlay carries nodes, tower caps, traveler dot, and glyph-true detail. Validate
-  visually that the two layers register.
+  round nodes/towers drawn as true circles in user space render elliptical
+  (horizontally stretched, since the box is wide-short ≈ 13:1 to 22:1 vs the 10:1
+  viewBox). **Decision (revised post code-review):** draw nodes/towers/traveler in
+  the SAME stretched connector SVG (so x-positions align exactly with the cable),
+  and counter the horizontal stretch by drawing each node as an **`<ellipse>` with
+  `rx ≈ 0.55·ry`** instead of a circle — it reads as a round dot across the call
+  sites' aspect range, and the soft glow halo hides any residual ovalness. The
+  earlier two-SVG-overlay idea is abandoned because `meet` scaling misaligned the
+  overlay from the cable by ~200–300px (x-alignment matters more than perfect
+  roundness for ~5px decorative dots). Validate visually that nodes sit ON their
+  cable and read as round.
 
 ## 7. Testing / verification
 

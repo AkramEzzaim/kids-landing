@@ -10,6 +10,7 @@ import {
 import type { IconType } from "react-icons";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
+import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 
 registerGsap();
@@ -128,7 +129,7 @@ export function ScDifferent() {
         const ctas = scope.querySelector<HTMLElement>(".df-ctas");
         const introLayer = scope.querySelector<HTMLElement>(".df-intro-layer");
         const introPill = scope.querySelector<HTMLElement>(".df-intro-pill");
-        const introWords = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-intro-word"));
+        const introTitle = scope.querySelector<HTMLElement>(".df-intro-title");
         const introVisual = scope.querySelector<HTMLElement>(".df-intro-visual");
         const introNodes = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-intro-node"));
         const cards = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".df-card"));
@@ -156,7 +157,8 @@ export function ScDifferent() {
 
         gsap.set(introLayer, { autoAlpha: 1 });
         gsap.set(introPill, { autoAlpha: 0, y: 20 });
-        gsap.set(introWords, { opacity: 0.1, filter: "blur(8px)", y: 32 });
+        // Title reveals via the antigravity cursor, driven by this pinned timeline.
+        driveCaretReveal(introTitle, 0);
         if (introVisual) gsap.set(introVisual, { autoAlpha: 0, scale: 0.92 });
         gsap.set(introNodes, { autoAlpha: 0, scale: 0.6, y: 16 });
         cards.forEach((el, i) => {
@@ -240,17 +242,18 @@ export function ScDifferent() {
           });
         };
 
-        // Phase 0 — intro pill + title/subtitle word reveal
+        // Phase 0 — intro pill + cursor title reveal
         tl.to(introPill, { autoAlpha: 1, y: 0, ease: "none", duration: INTRO_REVEAL * 0.4 }, 0);
+        // Type the title in char-by-char with the caret riding the frontier,
+        // over the same window the word reveal used.
+        const introTitleP = { p: 0 };
         tl.to(
-          introWords,
+          introTitleP,
           {
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
+            p: 1,
             ease: "none",
             duration: INTRO_REVEAL * 0.85,
-            stagger: { each: 0.012, from: "start" },
+            onUpdate: () => driveCaretReveal(introTitle, introTitleP.p),
           },
           0.02,
         );
@@ -276,14 +279,13 @@ export function ScDifferent() {
 
         // Phase 0b — hold (no tweens) then intro fades out
         tl.to(
-          introWords,
+          introTitle,
           {
             opacity: 0.1,
             filter: "blur(10px)",
             y: -36,
             ease: "none",
             duration: INTRO_OUT - INTRO_HOLD,
-            stagger: { each: 0.012, from: "end" },
           },
           INTRO_HOLD,
         );
@@ -439,11 +441,9 @@ export function ScDifferent() {
             <span className="df-intro-pill mb-8 inline-flex rounded-full bg-[rgba(37,99,235,0.09)] px-5 py-2 font-[var(--font-inter),sans-serif] text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--color-primary)]">
               What makes it different
             </span>
-            <Words
-              text={INTRO_TITLE}
-              wordClass="df-intro-word"
-              className="font-[var(--font-gotham),sans-serif] text-[clamp(48px,11vw,120px)] font-bold leading-[0.98] tracking-[-0.035em] text-[var(--color-navy)]"
-            />
+            <p className="df-intro-title m-0 font-[var(--font-gotham),sans-serif] text-[clamp(48px,11vw,120px)] font-bold leading-[0.98] tracking-[-0.035em] text-[var(--color-navy)]">
+              <CaretRevealText lead={INTRO_TITLE} />
+            </p>
             <div className="df-intro-visual relative mt-[clamp(28px,4vw,44px)] flex items-center justify-center">
               <span className="df-intro-ring pointer-events-none absolute h-[min(220px,42vw)] w-[min(220px,42vw)] rounded-full border border-dashed border-[rgba(37,99,235,0.22)]" aria-hidden />
               <span className="df-intro-hub pointer-events-none absolute h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.35)_0%,rgba(37,99,235,0)_70%)] blur-sm" aria-hidden />

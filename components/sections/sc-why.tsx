@@ -2,7 +2,7 @@
 
 import { Section, Container } from "@/components/ui/section";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { HedTwoTone } from "@/components/patterns/hed-two-tone";
+import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { Button } from "@/components/ui/button";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { registerGsap, useScrollReveal } from "@/lib/motion";
@@ -34,9 +34,10 @@ export function ScWhy() {
             <Eyebrow>Why speaking practice matters</Eyebrow>
           </div>
           <div data-reveal>
-            <HedTwoTone
+            <CaretScrub
               lead="Speaking practice matters because confidence does not grow from"
-              accent="recognition alone"
+              accent="recognition alone."
+              size="clamp(30px, 5vw, 56px)"
               style={{ maxWidth: 900 }}
             />
           </div>

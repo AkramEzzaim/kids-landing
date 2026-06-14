@@ -8,6 +8,9 @@ import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
+import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+
+registerGsap();
 
 /* ============================================================
    Final CTA — navy, accent-flooded. Caret headline + blur subline +
@@ -16,11 +19,55 @@ import ScrollReveal from "@/components/ui/scroll-reveal";
    ============================================================ */
 
 export function IeFinalCta() {
+  const sectionRef = useRef<HTMLElement>(null);
   const scope = useRef<HTMLDivElement>(null);
   const [subPlay, setSubPlay] = useState(false);
 
+  // Scrubbed scale: the section grows in toward full as it reaches center,
+  // then shrinks back down as it leaves the viewport. Subtle (0.92 → 1 → 0.92),
+  // transforms-only. Resting/SSR state stays scale:1, so content is always
+  // visible; reduced-motion/touch get no scrub at all.
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+          .fromTo(
+            section,
+            { scale: 0.92, transformOrigin: "center center", force3D: true },
+            { scale: 1 },
+          )
+          .to(section, { scale: 0.92 });
+
+        return () => {
+          tl.scrollTrigger?.kill();
+          tl.kill();
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
   return (
-    <section className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(110px,14vw,180px)] text-[#eaeefc]">
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(110px,14vw,180px)] text-[#eaeefc] will-change-transform"
+    >
       {/* full-bleed media backdrop + navy scrim for legibility */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <MediaSlot

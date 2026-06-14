@@ -554,7 +554,16 @@ git commit -m "bridge-line: layered connector geometry for all 5 shapes"
 
 ## Task 4: Overlay geometry (round detail — nodes, tower caps, traveler)
 
-Add the NON-stretched overlay per shape: milestone nodes, anchor node, tower caps (true circles), and the `span` traveler dot. These render in the `xMidYMid` overlay SVG so circles stay round under `preserveAspectRatio="none"`. Overlay node x-positions are in the same `0..1200` user space, but because the overlay is `meet` (not stretched), a node at x=600 sits at the box's horizontal center — acceptable for these centered/struct positions; the connector cable underneath is the load-bearing alignment, nodes are accents that sit near it.
+> **⚠ REVISED 2026-06-14 (post code-review) — the two-SVG overlay below was
+> superseded.** Code review found the `xMidYMid meet` overlay misaligns nodes from
+> the cable by ~200–300px on a wide-short box. **New approach:** there is NO
+> separate overlay SVG. Nodes/tower-caps/traveler render in the SAME stretched
+> connector SVG (perfect x-alignment), and `Node` draws an `<ellipse rx≈0.55·ry>`
+> (not a circle) to counter the horizontal stretch so it still reads round. See
+> spec §3/§6 (revised) and the "Overlay-fix" task appended after Task 10. The Node
+> helper and per-shape node coordinates below are still correct; only the SVG they
+> live in and circle→ellipse change. The historical two-SVG steps are kept for
+> provenance.
 
 **Files:**
 - Modify: `components/patterns/bridge-line.tsx` (add `overlay` to climb/span/waveform/land/arc cases)
@@ -982,6 +991,80 @@ climb: gradient route + echo + 3 milestone nodes
 span: layered cables + MotionPath traveler
 waveform: flat→active morph + echo + ticks + 5 beat nodes
 land: descent + guy-line + ties + anchor ring/node" || echo "nothing to commit"
+```
+
+---
+
+## Task 4b: Overlay-fix — single stretched SVG + ellipse-corrected nodes (post-review)
+
+Collapse the two-SVG render to one stretched connector SVG and make round detail align with the cable. Also fold in valid code-review nits. Touches ONLY `components/patterns/bridge-line.tsx`.
+
+- [ ] **Step 1: Remove the second (overlay) SVG; render everything in the connector SVG.**
+
+In `BridgeLine`'s returned JSX, delete the entire conditional overlay `<svg preserveAspectRatio="xMidYMid meet">...</svg>` block (and its `<Defs uid={`${uid}-o`} .../>`). Render `art.overlay` INSIDE the single connector `<svg preserveAspectRatio="none">`, after `{art.connector}`:
+
+```tsx
+      <svg
+        viewBox="0 0 1200 120"
+        preserveAspectRatio="none"
+        fill="none"
+        className="block h-full w-full overflow-visible"
+      >
+        <Defs uid={uid} on={on} />
+        {art.connector}
+        {art.overlay}
+      </svg>
+```
+
+Since there is now one `<Defs>` (namespace `${uid}`), the `Node`/traveler glow must reference `${uid}-glow` (NOT `${uid}-o-glow`).
+
+- [ ] **Step 2: Rewrite `Node` as an ellipse-corrected, Tailwind-styled node.**
+
+Replace the `Node` helper with:
+
+```tsx
+/** A glowing milestone/anchor node. Drawn in the STRETCHED connector SVG, so it
+ *  uses ellipses (rx ≈ 0.55·ry) to counter the horizontal stretch and read round.
+ *  RX_K is tuned to the call sites' wide-short aspect (~13:1–22:1 box vs 10:1 vB). */
+const RX_K = 0.55;
+function Node({ cx, cy, uid, color, r = 5 }: { cx: number; cy: number; uid: string; color: string; r?: number }) {
+  return (
+    <g className="bl-node [transform-box:fill-box] origin-center">
+      <ellipse cx={cx} cy={cy} rx={(r + 4) * RX_K} ry={r + 4} fill="none" stroke={color} strokeWidth="1.5" opacity="0.5" vectorEffect="non-scaling-stroke" />
+      <ellipse cx={cx} cy={cy} rx={r * RX_K} ry={r} fill={color} filter={`url(#${uid}-glow)`} />
+    </g>
+  );
+}
+```
+
+- [ ] **Step 3: Fix the span traveler — ellipse circles, `${uid}-glow`, Tailwind style.**
+
+In the `span` overlay, the traveler group's two `<circle>`s become ellipses and reference `${uid}-glow`:
+
+```tsx
+          <g
+            className="bl-traveler [transform-box:fill-box] origin-center"
+            transform="translate(1200 60)"
+          >
+            <ellipse cx="0" cy="0" rx={9 * 0.55} ry="9" fill={p.glow} opacity="0.25" filter={`url(#${uid}-glow)`} />
+            <ellipse cx="0" cy="0" rx={4.5 * 0.55} ry="4.5" fill={p.cabA} />
+          </g>
+```
+
+- [ ] **Step 4: Fix arc tower caps + land anchor ring to ellipses; use `p.*` not `palette(on).*`.**
+
+- arc overlay: the two tower `<line>`s stay (vertical lines don't smear); the two `<Node>`s stay (now ellipse-based). Replace `palette(on).cabA`/`palette(on).glow` with `p.cabA`/`p.glow`.
+- land overlay: the outer ring `<circle ... r="14">` becomes `<ellipse cx="1120" cy="96" rx={14*0.55} ry="14" .../>`; remove the redundant wrapping `<g>` (return the ring + `<Node>` in a fragment); use `p.glow`.
+- climb/waveform overlays: replace any `palette(on).X` with `p.X`. Fix the climb node that sits off the curve: change `<Node cx={300} cy={92} .../>` to `cy={100}` (on the `M0 104 C300 104...` curve near its start).
+
+- [ ] **Step 5: Typecheck.** `npx tsc --noEmit` → PASS.
+
+- [ ] **Step 6: Visual gate (real browser, the controller may do this).** Load the page; confirm every node/traveler/tower sits ON its cable (no horizontal gap) and reads as a round dot; `span` traveler rests at the right end on the cable.
+
+- [ ] **Step 7: Commit.**
+```bash
+git add components/patterns/bridge-line.tsx
+git commit -m "bridge-line: single stretched SVG + ellipse-corrected nodes (fix overlay misalignment)"
 ```
 
 ---

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { registerGsap, gsap, useGSAP, M, ScrollTrigger } from "@/lib/motion";
+import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { LuCheck, LuCircleCheck, LuTriangleAlert } from "react-icons/lu";
 
 registerGsap();
@@ -188,7 +189,7 @@ function DesktopIntro() {
             className="wh-title-solid m-0 font-[var(--font-gotham),sans-serif] text-[clamp(52px,9vw,120px)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--color-navy)]"
             style={{ transformOrigin: "0% 0%" }}
           >
-            <RevealWords text={TITLE_SOLID} />
+            <CaretRevealText lead={TITLE_SOLID} />
           </h2>
           <p
             aria-hidden
@@ -232,9 +233,6 @@ export function ScWho() {
         const tags = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".wh-desktop .wh-tag"));
         const titleSolid = scope.querySelector<HTMLElement>(".wh-title-solid");
         const titleGhost = scope.querySelector<HTMLElement>(".wh-title-ghost");
-        const solidWords = gsap.utils.toArray<HTMLElement>(
-          scope.querySelectorAll(".wh-title-solid .wh-word"),
-        );
         const bodyCopy = scope.querySelector<HTMLElement>(".wh-body-copy");
         const bodyWords = gsap.utils.toArray<HTMLElement>(
           scope.querySelectorAll(".wh-body-copy .wh-word"),
@@ -263,7 +261,9 @@ export function ScWho() {
 
         gsap.set(tags, { autoAlpha: 0, y: 14 });
         gsap.set(titleSolid, { rotate: SR.rotation, transformOrigin: "0% 50%" });
-        gsap.set(solidWords, { opacity: SR.opacity, filter: `blur(${SR.blur}px)`, y: 18 });
+        // Title now reveals via the antigravity cursor (char-by-char + caret),
+        // driven by this same pinned timeline — no separate ScrollTrigger.
+        driveCaretReveal(titleSolid, 0);
         gsap.set(titleGhost, { autoAlpha: 0, y: 24 });
         gsap.set(bodyCopy, { rotate: SR.rotation, transformOrigin: "0% 50%" });
         gsap.set(bodyWords, { opacity: SR.opacity, filter: `blur(${SR.blur}px)`, y: 12 });
@@ -294,7 +294,6 @@ export function ScWho() {
         gsap.set(timelineEl, { autoAlpha: 0 });
         gsap.set(dots, { scale: 0, transformOrigin: "50% 50%" });
 
-        const allWords = [...solidWords, ...bodyWords];
         const lastDot = dots[dots.length - 1];
 
         let introActive = true;
@@ -412,7 +411,8 @@ export function ScWho() {
         };
 
         const lockRevealComplete = () => {
-          gsap.set(allWords, { opacity: 1, filter: "blur(0px)", y: 0, rotate: 0 });
+          gsap.set(bodyWords, { opacity: 1, filter: "blur(0px)", y: 0, rotate: 0 });
+          driveCaretReveal(titleSolid, 1);
           gsap.set([titleSolid, bodyCopy], { rotate: 0 });
           gsap.set(titleGhost, { autoAlpha: 1, y: 0 });
           gsap.set(tags, { autoAlpha: 1, y: 0 });
@@ -598,10 +598,17 @@ export function ScWho() {
           { rotate: 0, ease: "none", duration: 0.12 },
           0.04,
         );
-        introTl.fromTo(
-          solidWords,
-          { opacity: SR.opacity, filter: `blur(${SR.blur}px)`, y: 18 },
-          { opacity: 1, filter: "blur(0px)", y: 0, ease: "none", duration: 0.14, stagger: 0.04 },
+        // Cursor reveal: type the title in char-by-char with the caret riding
+        // the frontier, mapped onto the same window the word-reveal used.
+        const titleP = { p: 0 };
+        introTl.to(
+          titleP,
+          {
+            p: 1,
+            ease: "none",
+            duration: 0.14,
+            onUpdate: () => driveCaretReveal(titleSolid, titleP.p),
+          },
           0.04,
         );
         introTl.to(titleGhost, { autoAlpha: 1, y: 0, ease: "none", duration: 0.08 }, 0.14);

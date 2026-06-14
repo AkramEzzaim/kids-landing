@@ -1,260 +1,245 @@
 "use client";
 
-import { useState } from "react";
-import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
+import { useEffect, useRef, useState } from "react";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { PageRail } from "@/components/ui/page-rail";
 import { MediaSlot } from "@/components/patterns/media-slot";
+import { registerGsap, gsap, SplitText, useGSAP, useScrollReveal } from "@/lib/motion";
+import { HOW_IT_WORKS } from "@/components/sections/_intensive-data";
 
 registerGsap();
 
 /* ============================================================
-   "How it works" — sticky-cols panoramic reveal, ported from the
-   capsule project's StickyCols section (applied as-is). A pinned,
-   scrubbed timeline slides the dark text panel in, wipes the image
-   via clip-path, then swaps the panel content (1 → 2 → 3). Images
-   are MediaSlot placeholders (real photos drop in later).
+   "How it works" — navy. Capsule's StickyCols content-swap, rebuilt to
+   Bridgeway standards: a pinned, scrubbed stage where the text panel swaps
+   01 → 02 → 03 (SplitText line rolls) beside a clip-path image wipe.
+
+   Reveal-safe: mount-gate + matchMedia, scoped GSAP, distinct `hiw-` hooks
+   (no global `.col` selectors → no collision with other pinned sections).
+   Touch / reduced-motion / no-JS get the readable numbered-step stack below.
+   Image is a MediaSlot placeholder (asset handoff).
    ============================================================ */
 
-function ColImagePlaceholder({ label, tone = "blue" }: { label: string; tone?: "dark" | "blue" }) {
-  // Fills its absolutely-positioned .col-img-wrapper box (capsule used a
-  // full-bleed <img>); MediaSlot stretches to the wrapper via inset-0.
+const STEPS = HOW_IT_WORKS;
+
+function Header() {
   return (
-    <div className="absolute inset-0">
-      <MediaSlot label={label} ratio="1/1" tone={tone} rounded={0} className="!absolute !inset-0 size-full" />
+    <div data-reveal className="max-w-[720px]">
+      <div className="mb-4">
+        <Eyebrow dark tick={false}>
+          How it works
+        </Eyebrow>
+      </div>
+      <h2 className="font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] font-bold leading-[1.08] tracking-[-0.02em] text-[#f3f6ff]">
+        Three steps in,{" "}
+        <span className="text-[#7da0ff]">you&apos;re moving.</span>
+      </h2>
     </div>
   );
 }
 
+function StepBlock({ step }: { step: (typeof STEPS)[number] }) {
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <span className="font-[family-name:var(--font-gotham)] text-[clamp(14px,1.4vw,16px)] font-bold tracking-[0.18em] text-[#8ea6ff]">
+          {step.num}
+        </span>
+        <span className="h-px w-10 bg-[rgba(160,178,255,0.4)]" />
+      </div>
+      <h3 className="hiw-line mt-5 font-[family-name:var(--font-gotham)] text-[clamp(26px,3.4vw,44px)] font-bold leading-[1.04] tracking-[-0.02em] text-[#f3f6ff]">
+        {step.title}
+      </h3>
+      <p className="hiw-line mt-4 max-w-[34ch] font-[family-name:var(--font-inter)] text-[clamp(16px,1.7vw,20px)] leading-[1.55] text-[#c5cdf2]">
+        {step.body}
+      </p>
+    </>
+  );
+}
+
 export function IeHowItWorks() {
-  const [reveal, setReveal] = useState(false);
+  const revealRef = useScrollReveal<HTMLElement>();
+  const pinRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(() => {
-    // Split text lines once DOM ready
-    const textElements = document.querySelectorAll<HTMLElement>(".col-3 h1, .col-3 p");
-    const splits: SplitText[] = [];
-    textElements.forEach((element) => {
-      const split = new SplitText(element, { type: "lines", linesClass: "line" });
-      split.lines.forEach((line) => {
-        line.innerHTML = `<span>${line.textContent}</span>`;
-      });
-      splits.push(split);
-    });
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-    ScrollTrigger.refresh();
+  useGSAP(
+    () => {
+      const pin = pinRef.current;
+      const stage = stageRef.current;
+      if (!pin || !stage) return;
 
-    // Initial state
-    gsap.set(".col-3 .col-content-wrapper .line span", { yPercent: 0 });
-    gsap.set(".col-3 .col-content-wrapper-2 .line span", { yPercent: -125 });
+      const mm = gsap.matchMedia();
+      mm.add(
+        "(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const slides = gsap.utils.toArray<HTMLElement>(".hiw-slide", stage);
+          const images = gsap.utils.toArray<HTMLElement>(".hiw-image", stage);
+          if (slides.length < 2) return;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".sticky-cols",
-        start: "top 20%",
-        end: "+=90%",
-        pin: true,
-        scrub: 1,
-      },
-    });
-    tl.add(() => setReveal(false));
-    // PHASE 1: reveal col-2, hide col-1
-    tl.to(".col-1", { opacity: 0, scale: 0.8, duration: 0.8 })
-      .to(".col-2", { x: "0%", duration: 0.8 }, "<")
-      .to(".col-3", { y: "0%", duration: 0.8 }, "<")
-      .to(".col-img-1 img, .col-img-1 .media-slot", { scale: 1, duration: 0.8 }, "<")
-      .to(
-        ".col-img-2",
-        { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: 0.8 },
-        "<",
-      )
-      .to(".col-img-2 img, .col-img-2 .media-slot", { scale: 1.6, duration: 0.8 }, "<");
+          // SplitText each slide's lines into masks so they roll on swap.
+          const splits: SplitText[] = [];
+          slides.forEach((slide) => {
+            slide.querySelectorAll<HTMLElement>(".hiw-line").forEach((el) => {
+              splits.push(
+                new SplitText(el, { type: "lines", linesClass: "hiw-split-line" }),
+              );
+            });
+          });
+          stage.querySelectorAll<HTMLElement>(".hiw-split-line").forEach((line) => {
+            line.style.overflow = "hidden";
+            line.innerHTML = `<span class="hiw-split-inner inline-block">${line.innerHTML}</span>`;
+          });
 
-    tl.add(() => setReveal(false));
-    tl.add(() => setReveal(true));
-    // PHASE 2: switch col-2 -> col-3 content
-    tl.to(".col-2", { opacity: 0, scale: 0.8, duration: 0.8 }).to(
-      ".col-3 .col-content-wrapper .line span",
-      { yPercent: -125, duration: 0.8 },
-      "<",
-    );
-    tl.to(".col-3", { x: "0%", duration: 0.8 }, "-=0.8")
-      .to(".col-4", { y: "0%", duration: 0.8 }, "<")
-      .to(
-        ".col-3 .col-content-wrapper-2 .line span",
-        { yPercent: 0, delay: 0.4, duration: 0.8 },
-        "<",
+          // Initial: slide 1 visible; the rest stacked, lines hidden below masks.
+          gsap.set(slides, { autoAlpha: 0 });
+          gsap.set(slides[0], { autoAlpha: 1 });
+          slides.slice(1).forEach((slide) => {
+            gsap.set(slide.querySelectorAll(".hiw-split-inner"), { yPercent: 110 });
+          });
+          // Images: first shown, rest clip-wiped closed (collapsed on the right).
+          gsap.set(images, { clipPath: "inset(0% 0% 0% 100%)" });
+          gsap.set(images[0], { clipPath: "inset(0% 0% 0% 0%)" });
+
+          const STEP = 1;
+          const tl = gsap.timeline({
+            defaults: { ease: "power2.inOut" },
+            scrollTrigger: {
+              trigger: pin,
+              start: "top top",
+              end: () => `+=${(slides.length - 1) * 90}%`,
+              pin: true,
+              scrub: 1,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          for (let i = 1; i < slides.length; i++) {
+            const prev = slides[i - 1];
+            const next = slides[i];
+            const label = `swap-${i}`;
+            tl.addLabel(label);
+            // prev text rolls up + fades; next rolls in.
+            tl.to(prev, { autoAlpha: 0, duration: STEP }, label)
+              .to(
+                prev.querySelectorAll(".hiw-split-inner"),
+                { yPercent: -110, stagger: 0.06, duration: STEP },
+                label,
+              )
+              .to(next, { autoAlpha: 1, duration: STEP }, label)
+              .to(
+                next.querySelectorAll(".hiw-split-inner"),
+                { yPercent: 0, stagger: 0.08, duration: STEP },
+                `${label}+=${STEP * 0.15}`,
+              );
+            // image wipe: prev closes left→right, next opens (Capsule clip wipe).
+            tl.to(
+              images[i - 1],
+              { clipPath: "inset(0% 100% 0% 0%)", duration: STEP },
+              label,
+            ).to(
+              images[i],
+              { clipPath: "inset(0% 0% 0% 0%)", duration: STEP },
+              label,
+            );
+          }
+
+          return () => {
+            tl.scrollTrigger?.kill();
+            tl.kill();
+            splits.forEach((s) => s.revert());
+          };
+        },
       );
-
-    return () => {
-      ScrollTrigger.getAll().forEach((st) => st.kill());
-      splits.forEach((s) => s.revert());
-      tl.kill();
-    };
-  });
+      return () => mm.revert();
+    },
+    { scope: pinRef, dependencies: [mounted] },
+  );
 
   return (
-    <section className="sticky-cols relative w-full h-dvh overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)]">
-      <div className="sticky-cols-wrapper relative w-full h-full">
-        <div className="col col-1">
-          <div className="col-content">
-            <div className="col-content-wrapper">
-              <h1 className="text-2xl text-[#d9e4fc] font-bold leading-auto">
-                Enjoy the view
-                <br />
-                through—the wide
-                <br />
-                panoramic glass
-                <br />
-                window
-              </h1>
-              <div className="col-content-para flex items-center gap-4 justify-between">
-                <div className="flex items-center gap-0 justify-center">
-                  <h3 className="border-1 px-3 py-1 rounded-full text-[#d9e4fc]">1</h3>
-                  <h3 className="border-1 px-3 py-1 rounded-full text-[rgba(217,228,252,0.35)]">3</h3>
-                </div>
-                <p className={`text-[12px] font-medium ${!reveal ? "mr-6" : "mr-0"}`}>
-                  Get closer to the desert nature than ever before
-                  <br />
-                  and admire this unique, breathtaking landscape.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="col col-2">
-          <div className="col-img col-img-1">
-            <div className="col-img-wrapper">
-              <ColImagePlaceholder label="Capsule — exterior at dusk" tone="dark" />
-            </div>
-          </div>
-          <div className="col col-img-2 p-2">
-            <div className="col-img-wrapper">
-              <ColImagePlaceholder label="Panoramic window — interior" tone="blue" />
-            </div>
-          </div>
-        </div>
-        <div className="col col-3">
-          <div className="col-content-wrapper">
-            <h1 className="text-2xl font-bold leading-auto">
-              Enjoy the view
-              <br />
-              through—the wide
-              <br />
-              panoramic glass
-              <br />
-              window
-            </h1>
-            <div
-              className={`col-content-para flex items-center gap-4 justify-between ${
-                reveal ? "ml-0" : "ml-6"
-              }`}
-            >
-              <div className="flex items-center gap-0 justify-center">
-                <h3 className="border-1 px-3 py-1 rounded-full text-[#d9e4fc]">
-                  {reveal ? "3" : "2"}
-                </h3>
-                <h3 className="border-1 px-3 py-1 rounded-full text-[rgba(217,228,252,0.35)]">3</h3>
-              </div>
-              <p className="text-[12px] font-medium">
-                Get closer to the desert nature than ever before
-                <br />
-                and admire this unique, breathtaking landscape.
-              </p>
-            </div>
-          </div>
-          <div className="col-content-wrapper-2">
-            <h1 className="text-2xl font-bold leading-auto">
-              Enjoy the view
-              <br />
-              through—the wide
-              <br />
-              panoramic glass
-              <br />
-              window
-            </h1>
-            <div className="col-content-para flex items-center gap-4 justify-between">
-              <div className="flex items-center gap-0 justify-center" />
-              <p className={`text-[12px] font-medium ${!reveal ? "mr-0" : "mr-6"}`}>
-                Get closer to the desert nature than ever before
-                <br />
-                and admire this unique, breathtaking landscape.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="col col-4">
-          <div className="col-img col-img-1">
-            <div className="col-img-wrapper">
-              <ColImagePlaceholder label="Capsule — exterior at dusk" tone="dark" />
-            </div>
-          </div>
-        </div>
+    <section
+      ref={revealRef}
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] text-[#eaeefc]"
+    >
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_-10%,#1e3a8a_0%,rgba(30,58,138,0)_55%)]" />
       </div>
 
-      {/* Ported styles from the capsule project's index.css (.sticky-cols block) */}
-      <style>{`
-        .sticky-cols { padding: 0rem; }
-        .sticky-cols .col {
-          position: absolute;
-          width: 50%;
-          height: 100%;
-          will-change: transform;
-        }
-        .sticky-cols .col h1 { color: #eef2ff; width: 60%; }
-        .sticky-cols .col p { color: #aab2e0; width: auto; }
-        .sticky-cols .col-2 { scale: 1; transform: translateX(100%); }
-        .sticky-cols .col .col-img img,
-        .sticky-cols .col .col-img .media-slot {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-        .sticky-cols .col-content,
-        .sticky-cols .col-img {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          padding: 0.5rem;
-        }
-        .sticky-cols .col-3 { transform: translateX(100%) translateY(100%); padding: 0.5rem; }
-        .sticky-cols .col-4 { transform: translateX(100%) translateY(100%); }
-        .sticky-cols .col-content-wrapper {
-          padding: 1.5rem;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-        }
-        .sticky-cols .col-content-wrapper,
-        .sticky-cols .col-img-wrapper {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          background-color: rgba(217,228,252,0.05);
-          border: 1px solid rgba(160,178,255,0.16);
-          border-radius: 3rem;
-          overflow: hidden;
-        }
-        .sticky-cols .col-content-wrapper-2 {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          padding: 2.5rem;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-        }
-        .sticky-cols .col-img-1,
-        .sticky-cols .col-img-2 {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-        }
-        .sticky-cols .col-img-2 { clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%); transform: scale(1); }
-        .sticky-cols .line { overflow: hidden; }
-        .sticky-cols .line span { display: block; will-change: transform; }
-      `}</style>
+      {/* ── Desktop pinned swap (mounted + fine pointer only) ── */}
+      {mounted && (
+        <div
+          ref={pinRef}
+          className="relative z-[1] hidden min-h-[100svh] flex-col justify-center overflow-hidden py-[clamp(48px,6vw,80px)] min-[900px]:flex"
+        >
+          <PageRail>
+            <Header />
+
+            <div
+              ref={stageRef}
+              className="mt-[clamp(40px,5vw,64px)] grid grid-cols-[1fr_1.05fr] items-center gap-[clamp(32px,5vw,72px)]"
+            >
+              {/* left: swapping text panel (slides layered) */}
+              <div className="relative min-h-[clamp(280px,34vh,360px)]">
+                {STEPS.map((step) => (
+                  <div key={step.num} className="hiw-slide absolute inset-0 flex flex-col justify-center">
+                    <StepBlock step={step} />
+                  </div>
+                ))}
+              </div>
+
+              {/* right: clip-wiping image stack (placeholders) */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[clamp(24px,2.6vw,40px)]">
+                {STEPS.map((step) => (
+                  <div key={step.num} className="hiw-image absolute inset-0">
+                    <MediaSlot
+                      label={`Step ${step.num} — ${step.title}`}
+                      ratio="4/3"
+                      tone="blue"
+                      rounded={0}
+                      className="!absolute !inset-0 size-full"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </PageRail>
+        </div>
+      )}
+
+      {/* ── Readable fallback: numbered-step stack (mobile + no-JS + reduced motion) ── */}
+      <div
+        className={`relative z-[1] min-h-[100svh] flex-col justify-center py-[clamp(96px,12vw,150px)] ${
+          mounted ? "flex min-[900px]:hidden" : "flex"
+        }`}
+      >
+        <PageRail>
+          <Header />
+          <ol className="mt-[clamp(40px,5vw,64px)] m-0 flex list-none flex-col gap-px overflow-hidden rounded-[24px] border border-[rgba(160,178,255,0.16)] p-0">
+            {STEPS.map((step) => (
+              <li
+                key={step.num}
+                data-reveal
+                className="flex items-start gap-5 bg-[rgba(217,228,252,0.04)] p-[clamp(20px,4vw,32px)]"
+              >
+                <span className="font-[family-name:var(--font-gotham)] text-[clamp(15px,3.5vw,18px)] font-bold tracking-[0.12em] text-[#8ea6ff]">
+                  {step.num}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-[family-name:var(--font-gotham)] text-[clamp(19px,4.5vw,24px)] font-bold leading-tight text-[#f3f6ff]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 font-[family-name:var(--font-inter)] text-[clamp(15px,3.5vw,17px)] leading-[1.55] text-[#c5cdf2]">
+                    {step.body}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </PageRail>
+      </div>
     </section>
   );
 }

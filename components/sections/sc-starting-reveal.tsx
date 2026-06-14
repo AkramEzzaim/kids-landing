@@ -7,6 +7,7 @@ import {
   STARTING_STEPS,
   STARTING_FINALE,
 } from "@/components/sections/_starting-point-data";
+import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 
 registerGsap();
@@ -308,11 +309,7 @@ export function ScStartingReveal() {
         />
         <div className="wp-reveal-finale pointer-events-none absolute inset-0 z-[30] flex items-center justify-center px-[clamp(20px,5vw,80px)] opacity-0">
           <h2 className="mx-auto max-w-[min(900px,92vw)] text-center font-[family-name:var(--font-gotham)] text-[clamp(28px,4.4vw,52px)] font-bold leading-[1.12] tracking-[-0.02em] text-[#f3f6ff]">
-            {STARTING_FINALE.split(" ").map((word, i) => (
-              <span key={i} className="wp-reveal-word mr-[0.28em] inline-block will-change-[transform,opacity,filter]">
-                {word}
-              </span>
-            ))}
+            <CaretRevealText lead={STARTING_FINALE} tone="dark" />
           </h2>
         </div>
       </div>
