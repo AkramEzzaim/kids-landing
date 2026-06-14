@@ -1,105 +1,167 @@
 "use client";
 
-import { useRef } from "react";
-import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { useId, useRef } from "react";
+import type { ReactNode } from "react";
+import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 
 registerGsap();
 
 /* ============================================================
-   BridgeLine — a thin accent-blue SVG segment that DRAWS itself
-   (stroke-dashoffset) as its section scrolls past. Each section owns one
-   segment; together they read as one continuous "bridge" threading the page.
-   Shape vocabulary ties the drawing to the content:
-     arc       — hero swoosh (start of the bridge)
-     climb     — a route that rises then plateaus ("the right level")
-     span      — the suspension span (the peak / "the system")
-     waveform  — a 5-beat pulse ("5 classes a week")
-     land      — a descending line that anchors the final CTA
+   BridgeLine — advanced, layered SVG artwork that threads the
+   Intensive-Adults page as one continuous "bridge". Each section
+   owns one shape; together they read as arc → climb → span →
+   waveform → land. NOT a single stroke: every shape combines
+   layered <g> depth groups, gradients, a glow filter, masks, and
+   repeated texture (ties / nodes), then animates on scroll with
+   DrawSVG / MorphSVG / MotionPath.
 
-   Color inverts per background (navy sections vs light). Decorative +
-   aria-hidden, so it never affects reveal-safety or readability.
+   Render model: a STRETCHED connector SVG (preserveAspectRatio
+   "none", carries cables/deck/ties full-bleed) + a NON-STRETCHED
+   overlay SVG (xMidYMid, carries round detail — nodes, tower caps,
+   traveler dot — so circles never smear). Color inverts per
+   background (on="dark" → light-blue, on="light" → royal). Whole
+   thing is decorative + aria-hidden; resting state = final state.
    ============================================================ */
 
 type Shape = "arc" | "climb" | "span" | "waveform" | "land";
+type On = "light" | "dark";
 
-const PATHS: Record<Shape, string> = {
-  // viewBox 0 0 1200 120
-  arc: "M 0 96 Q 600 8 1200 72",
-  climb: "M 0 104 C 320 104 360 40 640 40 L 1200 40",
-  span: "M 0 60 L 240 60 L 360 20 L 600 86 L 840 20 L 960 60 L 1200 60",
-  waveform: "M 0 60 L 120 60 L 180 18 L 240 102 L 360 60 L 420 18 L 480 102 L 600 60 L 660 18 L 720 102 L 840 60 L 900 18 L 960 102 L 1080 60 L 1200 60",
-  land: "M 0 30 Q 600 30 1200 104",
+/** What a shape contributes + how to animate it. */
+type ShapeArt = {
+  /** Stretched layer (preserveAspectRatio="none"). */
+  connector: ReactNode;
+  /** Non-stretched overlay (round detail). Optional. */
+  overlay?: ReactNode;
+  anim: {
+    /** Selectors DrawSVG-drawn in order (each gets a timeline segment). */
+    draw?: string[];
+    /** [fromSelector, toSelector] for a MorphSVG morph (visible el → hidden target). */
+    morph?: [string, string];
+    /**
+     * Morph the VISIBLE path from a flat `d` to its own (active) `d` on scrub,
+     * while its resting `d` stays active. `{ el, flatD }`: el = visible path
+     * selector, flatD = the flat morph-source path `d`. Used by waveform so the
+     * static resting state is the finished wave, not a flat line.
+     */
+    morphFromFlat?: { el: string; flatD: string };
+    /** Path id for a MotionPath traveler + the traveler selector. */
+    route?: { path: string; traveler: string };
+    /** Node selectors that pulse (scale + glow) on reveal. */
+    nodes?: string[];
+  };
 };
+
+/** Palette per background. */
+function palette(on: On) {
+  return on === "dark"
+    ? { cabA: "#7da0ff", cabB: "#2d5bff", ink: "#0a0f4c", glow: "#4d7cff", soft: "#3a5bd0" }
+    : { cabA: "#2563eb", cabB: "#1d3fd6", ink: "#0a0f4c", glow: "#2d5bff", soft: "#7da0ff" };
+}
+
+/** Shared <defs>. `uid` namespaces ids so multiple instances never collide. */
+function Defs({ uid, on }: { uid: string; on: On }) {
+  const p = palette(on);
+  return (
+    <defs>
+      <linearGradient id={`${uid}-cab`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={p.cabA} />
+        <stop offset="1" stopColor={p.cabB} />
+      </linearGradient>
+      <linearGradient id={`${uid}-cab-soft`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={p.soft} stopOpacity="0.55" />
+        <stop offset="1" stopColor={p.cabB} stopOpacity="0.2" />
+      </linearGradient>
+      <radialGradient id={`${uid}-halo`} cx="50%" cy="50%" r="50%">
+        <stop offset="0" stopColor={p.glow} stopOpacity="0.35" />
+        <stop offset="1" stopColor={p.glow} stopOpacity="0" />
+      </radialGradient>
+      <filter id={`${uid}-glow`} x="-30%" y="-60%" width="160%" height="220%">
+        <feGaussianBlur stdDeviation="3.2" result="b" />
+        <feMerge>
+          <feMergeNode in="b" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <pattern
+        id={`${uid}-ties`}
+        width="34"
+        height="120"
+        patternUnits="userSpaceOnUse"
+      >
+        <line x1="17" y1="0" x2="17" y2="120" stroke={p.cabB} strokeWidth="1.2" opacity="0.4" />
+      </pattern>
+    </defs>
+  );
+}
+
+/** Geometry registry — filled in Tasks 3 & 4. */
+function shapeArt(shape: Shape, uid: string, on: On): ShapeArt {
+  const p = palette(on);
+  void p; // used by entries added in T3/T4
+  switch (shape) {
+    default:
+      // Placeholder until T3/T4 — a visible cable so the component never blanks.
+      return {
+        connector: (
+          <path
+            className="bl-draw"
+            d="M0 96 Q600 8 1200 72"
+            fill="none"
+            stroke={`url(#${uid}-cab)`}
+            strokeWidth="3"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        ),
+        anim: { draw: [".bl-draw"] },
+      };
+  }
+}
 
 export function BridgeLine({
   shape = "arc",
-  /** Stroke color logic: `dark` section → light-blue line; `light` → royal. */
   on = "light",
   className = "",
 }: {
   shape?: Shape;
-  on?: "light" | "dark";
+  on?: On;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const stroke = on === "dark" ? "#7da0ff" : "#2563eb";
+  // Stable per-instance id namespace. useId() is SSR-safe and unique per
+  // instance, so the same shape+on rendering twice (climb appears twice) never
+  // collides on gradient/filter/path ids. Sanitize the ":" React puts in ids
+  // since they'd break url(#...) references.
+  const rawId = useId();
+  const uid = `bl-${rawId.replace(/:/g, "")}`;
+  const art = shapeArt(shape, uid, on);
 
-  useGSAP(
-    () => {
-      const root = ref.current;
-      if (!root) return;
-      const path = root.querySelector<SVGPathElement>(".bridge-path");
-      if (!path) return;
-
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const len = path.getTotalLength();
-        gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
-        const tween = gsap.to(path, {
-          strokeDashoffset: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: root,
-            start: "top 90%",
-            end: "bottom 55%",
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        });
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-          gsap.set(path, { clearProps: "strokeDasharray,strokeDashoffset" });
-        };
-      });
-      return () => mm.revert();
-    },
-    { scope: ref },
-  );
+  useGSAP(() => {
+    // Timeline wired in Task 6.
+  }, { scope: ref });
 
   return (
-    <div
-      ref={ref}
-      className={`pointer-events-none ${className}`}
-      aria-hidden
-    >
+    <div ref={ref} className={`pointer-events-none relative ${className}`} aria-hidden>
       <svg
         viewBox="0 0 1200 120"
         preserveAspectRatio="none"
         fill="none"
         className="block h-full w-full overflow-visible"
       >
-        <path
-          className="bridge-path"
-          d={PATHS[shape]}
-          stroke={stroke}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-          opacity="0.7"
-        />
+        <Defs uid={uid} on={on} />
+        {art.connector}
       </svg>
+      {art.overlay ? (
+        <svg
+          viewBox="0 0 1200 120"
+          preserveAspectRatio="xMidYMid meet"
+          fill="none"
+          className="pointer-events-none absolute inset-0 block h-full w-full overflow-visible"
+        >
+          <Defs uid={`${uid}-o`} on={on} />
+          {art.overlay}
+        </svg>
+      ) : null}
     </div>
   );
 }
