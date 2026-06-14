@@ -7,6 +7,7 @@ import {
   STARTING_STEPS,
   STARTING_FINALE,
 } from "@/components/sections/_starting-point-data";
+import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 
 registerGsap();
@@ -143,12 +144,9 @@ export function ScStartingReveal() {
         gsap.set(wave, { autoAlpha: 0, scale: 1, force3D: true });
         gsap.set(navy, { opacity: 0 });
         gsap.set(finale, { autoAlpha: 0 });
-        gsap.set(gsap.utils.toArray<HTMLElement>(".wp-reveal-word", finale), {
-          autoAlpha: 0,
-          y: 18,
-          filter: "blur(12px)",
-          force3D: true,
-        });
+        // Finale headline reveals via the antigravity cursor, driven by this
+        // pinned master timeline at stage 4 — no separate ScrollTrigger.
+        driveCaretReveal(finale, 0);
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -209,9 +207,16 @@ export function ScStartingReveal() {
         tl.to(rig, { autoAlpha: 0, ease: "power2.in", duration: waveDur * 0.4 }, waveAt + waveDur * 0.2);
         tl.to(wave, { autoAlpha: 0, ease: "power2.in", duration: waveDur * 0.3 }, waveAt + waveDur * 0.7);
         tl.set(finale, { autoAlpha: 1 }, waveAt + waveDur * 0.6);
+        // Type the finale in char-by-char with the caret riding the frontier.
+        const finaleP = { p: 0 };
         tl.to(
-          gsap.utils.toArray<HTMLElement>(".wp-reveal-word", finale),
-          { autoAlpha: 1, y: 0, filter: "blur(0px)", stagger: 0.04, ease: "power3.out", duration: finaleSpan * 0.4 },
+          finaleP,
+          {
+            p: 1,
+            ease: "power3.out",
+            duration: finaleSpan * 0.4,
+            onUpdate: () => driveCaretReveal(finale, finaleP.p),
+          },
           waveAt + waveDur * 0.65,
         );
 
@@ -226,7 +231,10 @@ export function ScStartingReveal() {
         const finale = pinEl.querySelector<HTMLElement>(".wp-reveal-finale");
         const rig = pinEl.querySelector<HTMLElement>(".camera-rig");
         if (navy) gsap.set(navy, { opacity: 1 });
-        if (finale) gsap.set(finale, { autoAlpha: 1 });
+        if (finale) {
+          gsap.set(finale, { autoAlpha: 1 });
+          driveCaretReveal(finale, 1);
+        }
         if (rig) gsap.set(rig, { autoAlpha: 0 });
       });
 
@@ -308,11 +316,7 @@ export function ScStartingReveal() {
         />
         <div className="wp-reveal-finale pointer-events-none absolute inset-0 z-[30] flex items-center justify-center px-[clamp(20px,5vw,80px)] opacity-0">
           <h2 className="mx-auto max-w-[min(900px,92vw)] text-center font-[family-name:var(--font-gotham)] text-[clamp(28px,4.4vw,52px)] font-bold leading-[1.12] tracking-[-0.02em] text-[#f3f6ff]">
-            {STARTING_FINALE.split(" ").map((word, i) => (
-              <span key={i} className="wp-reveal-word mr-[0.28em] inline-block will-change-[transform,opacity,filter]">
-                {word}
-              </span>
-            ))}
+            <CaretRevealText lead={STARTING_FINALE} tone="dark" />
           </h2>
         </div>
       </div>

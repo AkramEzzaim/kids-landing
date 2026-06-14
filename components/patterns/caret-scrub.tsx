@@ -71,22 +71,11 @@ export function CaretScrub({
       mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         const total = charEls.length;
         gsap.set(charEls, { autoAlpha: 0 });
+        // Caret is an in-flow inline element parked at the end of the accent
+        // line — like HedCursorEntry. We only drive its visibility/blink by
+        // scroll, never its position, so it can't drift off the line.
         gsap.set(caret, { autoAlpha: 1 });
         caret.classList.remove("cs-caret--blink");
-
-        const placeCaret = (frontier: number) => {
-          // Park the caret just after the last revealed char.
-          const idx = Math.min(Math.max(frontier - 1, 0), total - 1);
-          const target = charEls[idx];
-          if (!target) return;
-          const r = target.getBoundingClientRect();
-          const er = el.getBoundingClientRect();
-          gsap.set(caret, {
-            x: r.right - er.left,
-            y: r.top - er.top,
-            height: r.height,
-          });
-        };
 
         const st = ScrollTrigger.create({
           trigger: el,
@@ -99,17 +88,14 @@ export function CaretScrub({
             charEls.forEach((c, i) =>
               gsap.set(c, { autoAlpha: i < revealed ? 1 : 0 }),
             );
-            placeCaret(revealed);
-            // Blink only once fully typed; otherwise the caret tracks the frontier.
+            // Blink only once fully typed.
             caret.classList.toggle("cs-caret--blink", self.progress >= 0.999);
           },
         });
-        placeCaret(0);
 
         return () => {
           st.kill();
           gsap.set(charEls, { autoAlpha: 1 });
-          gsap.set(caret, { x: 0, y: 0, clearProps: "height" });
           caret.classList.add("cs-caret--blink");
         };
       });
@@ -138,7 +124,7 @@ export function CaretScrub({
         }}
       >
         <span className="cs-line block">{chars(lead, "lead", tone)}</span>
-        <span className="cs-line relative mt-[0.06em] block">
+        <span className="cs-line mt-[0.06em] block">
           {chars(accent, "accent", tone)}
           <span className="cs-caret" aria-hidden />
         </span>
@@ -146,18 +132,16 @@ export function CaretScrub({
 
       <style>{`
         .cs-caret {
-          position: absolute;
-          top: 0;
-          left: 0;
           display: inline-block;
           width: clamp(2px, 0.12em, 4px);
           height: 0.92em;
           margin-left: clamp(3px, 0.08em, 6px);
+          vertical-align: -0.06em;
           border-radius: 2px;
           background: linear-gradient(180deg, #0a0f4c 0%, #1e3a8a 38%, #2563eb 72%, #60a5fa 100%);
           box-shadow: 0 0 28px rgba(37, 99, 235, 0.32);
           transform-origin: bottom center;
-          will-change: transform;
+          will-change: opacity;
         }
         .cs-root--dark .cs-caret {
           background: linear-gradient(180deg, #8ea6ff 0%, #b4c4ff 38%, #d9e4fc 72%, #f3f6ff 100%);

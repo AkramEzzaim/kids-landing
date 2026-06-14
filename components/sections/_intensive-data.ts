@@ -36,22 +36,41 @@ export const IS_THIS_YOU_NOT_YET = [
   "Prefer a steadier pace — the Adults English Course is the better fit",
 ] as const;
 
-/** "What 'intensive' actually means here" — the horizontal-track panels. */
-export const INTENSIVE_MEANS: { icon: IconType; title: string; body: string }[] = [
+/**
+ * "What 'intensive' actually means here" — the full-bleed swapping panels.
+ * `image` = internet placeholder (Unsplash) standing in for a real asset.
+ * ASSET HANDOFF: swap these URLs for hosted brand photography before launch.
+ */
+export const INTENSIVE_MEANS: {
+  icon: IconType;
+  title: string;
+  body: string;
+  image: string;
+  imageAlt: string;
+}[] = [
   {
     icon: LuRefreshCcw,
     title: "Five classes a week",
     body: "English never goes cold between sessions.",
+    image:
+      "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=2000&q=80",
+    imageAlt: "Adults talking together around a table in a bright study space",
   },
   {
     icon: LuCalendarDays,
     title: "A tight five-week cycle",
     body: "Clear shape, not endless drift.",
+    image:
+      "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=2000&q=80",
+    imageAlt: "Open planner and notebook on a desk, marking out a study schedule",
   },
   {
     icon: LuUsers,
     title: "Small groups of 5–8",
     body: "Frequency without losing your voice in the room.",
+    image:
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=2000&q=80",
+    imageAlt: "Small group of adults in conversation around a laptop",
   },
 ];
 
