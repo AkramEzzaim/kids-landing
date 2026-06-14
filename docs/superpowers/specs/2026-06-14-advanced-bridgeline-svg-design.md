@@ -1,0 +1,204 @@
+# Advanced BridgeLine SVG — design
+
+**Date:** 2026-06-14
+**Page:** `/adults/intensive-english-course-for-adults` (the last developed page)
+**Goal:** Re-engineer the page's only hand-built SVG — the shared `BridgeLine`
+component — from single 2px hairline strokes into **advanced, layered,
+animation-ready artwork** (gradients, glow filters, texture, named animatable
+parts), driven on scroll with the free GSAP SVG plugins.
+
+---
+
+## 1. Context & problem
+
+The Intensive-Adults page composes six sections. Its hand-built SVG story is
+**one shared component**, `components/patterns/bridge-line.tsx`, used in five of
+them. Each call renders a **single `<path>`** with a 2px stroke that draws on
+scroll via `stroke-dashoffset`. Together the five segments read as one continuous
+"bridge" threading the page:
+
+| Shape | Section file | Narrative |
+|---|---|---|
+| `arc` | `ie-hero.tsx` | brand arc — start of the bridge |
+| `climb` | `ie-is-this-you.tsx` | a route that rises then plateaus ("the right level") |
+| `span` | `ie-system.tsx` | the suspension span (the peak — "the system") |
+| `waveform` | `ie-how-it-works.tsx` | a 5-beat pulse ("5 classes a week") |
+| `land` | `ie-final-cta.tsx` | a descending line anchoring the final CTA |
+
+The pasted asset brief and the in-repo GSAP playbook
+(`references/bridgeway-gsap-animation-playbook.md`) both call this out: **a single
+line is a failure.** They ask for layered geometry, gradients, masks, glow
+filters, texture, milestone nodes, a suspension-bridge build, a waveform, and a
+MotionPath traveler — all structured up front to animate with DrawSVG / MorphSVG /
+MotionPath.
+
+The page has **no other inline SVG drawings**. The other visuals are `MediaSlot`
+image placeholders (asset-handoff stand-ins) and Lucide icons — explicitly out of
+scope here.
+
+## 2. Goals / non-goals
+
+**Goals**
+- Rebuild all five `BridgeLine` shapes into advanced, multi-layer SVG artwork that
+  meets the brief's "advanced" bar (layers + gradients + depth + filters + masks +
+  stroke craft + texture).
+- Keep the **single shared component**, the **same props** (`shape`, `on`,
+  `className`), and the **same five call sites** — zero edits in the section files.
+- Animate on scroll with the official, now-free GSAP SVG plugins (DrawSVG,
+  MorphSVG, MotionPath), registered once in `lib/motion.ts`.
+- Stay WordPress-replicable: GSAP-only SVG manipulation, no 3D, no backend, no
+  raster/base64.
+- Resting state = final state (content visible by default; reduced-motion and
+  no-JS look intentional).
+
+**Non-goals**
+- No changes to `MediaSlot`, Lucide icons, or section copy/layout.
+- No new npm dependencies (all three plugins ship in installed `gsap@^3.15`).
+- No new standalone per-shape components — the upgrade lands **in place** inside
+  `BridgeLine`.
+- Not adding the brief's extra decorative assets (ambient constellation field,
+  glass-card corner flourishes) — they are not on the page today and were scoped
+  out.
+
+## 3. Architecture
+
+`BridgeLine` stays one shared client component. It changes from "render one
+`<path>`" to "render the layered artwork registered for `shape`."
+
+```
+components/patterns/bridge-line.tsx
+  ├─ shared <defs> (built once, in the rendered SVG)
+  │    ├─ linearGradient  #blg-cab      main cable / stroke gradient (blue-l → blue)
+  │    ├─ linearGradient  #blg-cab-soft faint secondary cable
+  │    ├─ radialGradient  #blg-halo     soft glow halo (low-opacity falloff)
+  │    ├─ filter          #blg-glow     feGaussianBlur + feMerge (cable/node glow)
+  │    ├─ pattern         #blg-ties     vertical suspender ties (repeated <line>)
+  │    └─ mask(s)         per-shape reveal masks where a wipe helps
+  ├─ SHAPES registry  (one entry per shape)
+  │    each returns: { layers: JSX, anim: AnimMeta }
+  │    layers = <g> groups by depth:  bg halo → structure → foreground draw → nodes
+  │    anim   = { drawSelectors[], morphPair?, routeId?, nodeSelectors[] }
+  └─ useGSAP → one scrubbed ScrollTrigger that reads anim and builds the timeline
+```
+
+**viewBox & scaling.** Keep `viewBox="0 0 1200 120"` so existing `className`
+sizing/placement at each call site is unchanged. Render **two stacked SVGs in the
+same box**: a *connector* SVG with `preserveAspectRatio="none"` (cables/deck/ties
+stretch full-bleed, as today), and a non-stretched *overlay* SVG (default
+`xMidYMid`) carrying round detail — nodes, tower caps, the traveler dot — so
+circles never smear (see §6). Stroke detail also uses
+`vectorEffect="non-scaling-stroke"`. No transforms are baked into path point data
+(so MorphSVG point-for-point morphs stay valid). Shapes with no round detail
+(`waveform`) may render a single connector SVG only.
+
+**Theming.** `on="dark"` → light-blue artwork on navy; `on="light"` → royal-blue
+on light. Driven by the existing tokens (`#7da0ff`, `#2563eb`, navy family) — no
+`#000` anywhere. Gradient stops reference these literals (Tailwind-v4 project; the
+SVG lives in component JSX, so plain attribute colors, not utility classes, are
+correct here).
+
+**Naming (animation-readiness, mandatory).** Stable ids/classes on every
+animatable part:
+- `.draw` — every draw-on path (real `<path>` stroke, single consistent start
+  point + direction).
+- morph pairs given comparable structure and an explicit comment
+  `{/* morph: #bridge-arc -> #bridge-deck */}`.
+- `#route` — a clean, single, unstyled-for-motion path for the MotionPath
+  traveler.
+- `.node` — milestone/anchor circles that pulse.
+- `.float-layer` — depth groups for optional parallax.
+
+**Accessibility.** Whole SVG stays `aria-hidden` (decorative). `role="img"` +
+`<title>` added per the brief for the cases where it reads as a standalone mark;
+purely decorative sub-layers stay `aria-hidden`.
+
+## 4. The five shapes (what each rebuild contains)
+
+All on `viewBox 0 0 1200 120`. Each combines ≥4 of the brief's "advanced"
+ingredients.
+
+1. **`arc` (hero) — brand arc → suspension bridge.**
+   Background halo ellipse (`#blg-halo`). A thin brand **arc** `#bridge-arc`
+   (`.draw`) that morphs into the bridge **deck/cable** `#bridge-deck`. Two
+   **towers** (variable-width strokes, `non-scaling-stroke`). **Suspender ties**
+   via `#blg-ties` pattern over a thin deck rect. Main cable drawn with
+   `#blg-cab` gradient under `#blg-glow`.
+   *Animate:* DrawSVG the arc → MorphSVG `#bridge-arc → #bridge-deck` → DrawSVG
+   ties + towers → pulse cable glow.
+
+2. **`climb` (is-this-you) — level path, climb → plateau.**
+   Gradient stroke route rising through 2–3 steps then leveling, soft glow on the
+   plateau segment. 3 **milestone `.node`s** sitting on the path.
+   *Animate:* DrawSVG the path on scrub; each `.node` pulses (scale + glow) as the
+   draw frontier passes it.
+
+3. **`span` (system / the peak) — suspension span + traveler.**
+   The fullest build: layered main cable + soft secondary cable (depth/opacity
+   falloff), towers, ties, glow. A clean `#route` path for the traveler and a
+   `.traveler` dot.
+   *Animate:* DrawSVG the cables, then `.traveler` follows `#route` via MotionPath
+   across the span (the playbook's "traveler crossing").
+
+4. **`waveform` (how-it-works) — calm 5-beat pulse.**
+   Clean baseline + exactly **5 peaks** (5 classes/week), subtle per-peak glow.
+   Provide both a flat baseline `#wave-flat` and the `#wave-active` waveform as a
+   MorphSVG pair (comparable point counts).
+   *Animate:* MorphSVG `#wave-flat → #wave-active`; peaks glow in on a small
+   stagger. (DrawSVG fallback if morph unavailable.)
+
+5. **`land` (final CTA) — descent into anchor.**
+   Descending line `.draw` into a soft **anchor `.node`** with a `#blg-halo` glow,
+   closing the bridge.
+   *Animate:* DrawSVG the descent; anchor node + halo fade/scale in at the end.
+
+## 5. Animation wiring
+
+**Registration.** Add `DrawSVGPlugin`, `MorphSVGPlugin`, `MotionPathPlugin` to the
+single `gsap.registerPlugin(...)` call in `registerGsap()` in `lib/motion.ts`.
+Verified present: `node_modules/gsap/{DrawSVGPlugin,MorphSVGPlugin,
+MotionPathPlugin}.js` (gsap `^3.15`). One-line change; registered once via the
+existing `registered` guard.
+
+**Per-shape timeline.** Inside `BridgeLine`'s `useGSAP`, replace the current
+single `gsap.to(path, …)` with a timeline built from the shape's `anim` metadata.
+Unchanged contract:
+- still **one ScrollTrigger**, `scrub: true`, reversible, `invalidateOnRefresh`;
+- still gated by
+  `mm.add("(min-width:900px) and (prefers-reduced-motion: no-preference)", …)`;
+- same cleanup (`tween/timeline.scrollTrigger?.kill()`, `kill()`, `clearProps`).
+
+**Graceful degradation.** Timeline construction is defensive: if a plugin is
+absent or the shape has no morph/route, that step is skipped and the **static
+final artwork** remains (already the resting state). Reduced-motion and `<900px`
+show the full artwork with no animation. This preserves the CLAUDE.md
+"visible-by-default / never leave content hidden" rule.
+
+## 6. WordPress-replicability & risk
+
+- Pure GSAP SVG manipulation → transfers to WP verbatim (GSAP runs fine there; all
+  plugins free since 2025-04).
+- No raster/base64, no 3D, no backend. Inline SVG grows modestly per section
+  (hand-optimized, 2–3 decimal precision) — acceptable.
+- One real bug class to watch: `preserveAspectRatio="none"` stretches geometry, so
+  round nodes/towers drawn in user space appear elliptical. **Decision:** node and
+  tower-cap detail is rendered in a **separate, non-stretched overlay SVG** layered
+  over the stretched connector (same `className` box, `preserveAspectRatio` left at
+  default `xMidYMid`), so circles stay circular while the cable still spans
+  full-bleed. The stretched connector SVG carries only the cables/deck/ties; the
+  overlay carries nodes, tower caps, traveler dot, and glyph-true detail. Validate
+  visually that the two layers register.
+
+## 7. Testing / verification
+
+GSAP's rAF ticker is unreliable in headless Chrome here (CLAUDE.md), so:
+1. `npm run build` / typecheck clean (no plugin/type regressions).
+2. Resting layout (JS off / reduced-motion): every shape looks intentional and
+   complete, no clipped glyphs/paths.
+3. Real-browser scrub pass: each section's draw / morph / traveler / node-pulse
+   fires and reverses smoothly; `on="dark"` vs `on="light"` palettes correct.
+4. No console errors (missing-plugin warnings resolved by registration).
+
+## 8. Out of scope
+
+`MediaSlot` artwork, Lucide icons, section copy/layout, the constellation field,
+glass-card corner flourishes, and any new dependency.
