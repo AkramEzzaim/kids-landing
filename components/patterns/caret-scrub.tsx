@@ -2,6 +2,7 @@
 
 import { useRef, type CSSProperties } from "react";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { applyCaretRevealProgress, resetCaretRevealResting } from "@/components/patterns/caret-reveal";
 
 registerGsap();
 
@@ -26,11 +27,11 @@ function chars(text: string, kind: "lead" | "accent", tone: Tone) {
   return [...text].map((ch, i) => (
     <span
       key={`${kind}-${i}`}
-      className="cs-char inline-block"
-      style={{ color: kind === "lead" ? leadColor : accentColor, whiteSpace: "pre" }}
+      className="cs-char"
+      style={{ color: kind === "lead" ? leadColor : accentColor }}
       aria-hidden={ch === " "}
     >
-      {ch === " " ? " " : ch}
+      {ch === " " ? "\u00A0" : ch}
     </span>
   ));
 }
@@ -64,18 +65,19 @@ export function CaretScrub({
       const el = root.current;
       if (!el) return;
       const charEls = gsap.utils.toArray<HTMLElement>(".cs-char", el);
-      const caret = el.querySelector<HTMLElement>(".cs-caret");
-      if (!charEls.length || !caret) return;
+      const leadCaret = el.querySelector<HTMLElement>(".cs-caret--lead");
+      const accentCaret = el.querySelector<HTMLElement>(".cs-caret--accent");
+      if (!charEls.length || !accentCaret) return;
+
+      const leadLength =
+        el.querySelector(".cs-line:first-child")?.querySelectorAll(".cs-char").length ?? 0;
 
       const mm = gsap.matchMedia();
       mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const total = charEls.length;
         gsap.set(charEls, { autoAlpha: 0 });
-        // Caret is an in-flow inline element parked at the end of the accent
-        // line — like HedCursorEntry. We only drive its visibility/blink by
-        // scroll, never its position, so it can't drift off the line.
-        gsap.set(caret, { autoAlpha: 1 });
-        caret.classList.remove("cs-caret--blink");
+        gsap.set([leadCaret, accentCaret], { autoAlpha: 0, scaleY: 0, transformOrigin: "bottom center" });
+        leadCaret?.classList.remove("cs-caret--blink");
+        accentCaret.classList.remove("cs-caret--blink");
 
         const st = ScrollTrigger.create({
           trigger: el,
@@ -84,19 +86,19 @@ export function CaretScrub({
           scrub: 1.1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const revealed = Math.round(self.progress * total);
-            charEls.forEach((c, i) =>
-              gsap.set(c, { autoAlpha: i < revealed ? 1 : 0 }),
+            applyCaretRevealProgress(
+              charEls,
+              { lead: leadCaret, accent: accentCaret },
+              self.progress,
+              leadLength,
             );
-            // Blink only once fully typed.
-            caret.classList.toggle("cs-caret--blink", self.progress >= 0.999);
           },
         });
 
         return () => {
           st.kill();
-          gsap.set(charEls, { autoAlpha: 1 });
-          caret.classList.add("cs-caret--blink");
+          resetCaretRevealResting(el, charEls);
+          accentCaret.classList.add("cs-caret--blink");
         };
       });
 
@@ -123,14 +125,22 @@ export function CaretScrub({
           ...style,
         }}
       >
-        <span className="cs-line block">{chars(lead, "lead", tone)}</span>
+        <span className="cs-line block">
+          {chars(lead, "lead", tone)}
+          <span className="cs-caret cs-caret--lead" aria-hidden />
+        </span>
         <span className="cs-line mt-[0.06em] block">
           {chars(accent, "accent", tone)}
-          <span className="cs-caret" aria-hidden />
+          <span className="cs-caret cs-caret--accent" aria-hidden />
         </span>
       </As>
 
       <style>{`
+        .cs-char {
+          display: inline-block;
+          vertical-align: -0.02em;
+          overflow: hidden;
+        }
         .cs-caret {
           display: inline-block;
           width: clamp(2px, 0.12em, 4px);

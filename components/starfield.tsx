@@ -120,23 +120,6 @@ export function Starfield({
         ctx.arc(px, py, s.r * 0.6, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
         ctx.fill();
-
-        // 4-point sparkle (diffraction spikes) for the nearer, brighter stars —
-        // this is what reads as "a real star" rather than a circle.
-        if (s.depth > 0.65) {
-          const spike = s.r * (3 + 2.5 * twinkle);
-          const spikeA = alpha * 0.6 * (s.depth - 0.65) / 0.35;
-          ctx.save();
-          ctx.strokeStyle = `rgba(255, 255, 255, ${spikeA})`;
-          ctx.lineWidth = 0.6;
-          ctx.beginPath();
-          ctx.moveTo(px - spike, py);
-          ctx.lineTo(px + spike, py);
-          ctx.moveTo(px, py - spike);
-          ctx.lineTo(px, py + spike);
-          ctx.stroke();
-          ctx.restore();
-        }
       }
 
       raf = requestAnimationFrame(tick);

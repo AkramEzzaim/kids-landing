@@ -4,27 +4,71 @@ import { useEffect, useRef, useState } from "react";
 import { LuCheck, LuMinus } from "react-icons/lu";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
+import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
-import { BridgeLine } from "@/components/patterns/bridge-line";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import ScrollReveal from "@/components/ui/scroll-reveal";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
+import { BorderGlow } from "@/components/ui/border-glow";
+import { useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 import { IS_THIS_YOU_RIGHT, IS_THIS_YOU_NOT_YET } from "@/components/sections/_intensive-data";
 
 registerGsap();
 
 /* ============================================================
    "Intensive isn't for everyone." — Qualifier (this, not that).
-   Cinematic rebuild: a pinned, scrubbed master timeline drives two glass
-   cards that rise + un-tilt in 3D + un-blur; the "Right" card lifts forward
-   and glows while "Not yet" recedes + desaturates; list rows reveal on
-   demand; the banner lands last with an accent sweep. Subtle pointer-tilt
-   at rest. Fully reversible on scroll-up.
-
-   Reveal-safety: the cinematic stage is mount-gated — SSR / no-JS / reduced
-   motion / mobile render the readable static stack instead (every card and
-   row visible). matchMedia drops pin + 3D on touch.
+   Desktop: pinned 100svh stage — header parts in on scroll, cards
+   reveal one-by-one, both hold, then cards are destroyed and the
+   banner line reveals centered, centered, word-by-word.
+   Mobile / reduced motion: readable static stack.
    ============================================================ */
+
+const BANNER_TEXT =
+  "Pick the rhythm that makes your effort compound, not the one that just looks harder.";
+
+/** BorderGlow presets — royal blue edge trace on frosted cards. */
+const GLOW_ACTIVE = {
+  tone: "light" as const,
+  glowColor: "221 83 58",
+  borderRadius: 24,
+  glowRadius: 28,
+  glowIntensity: 1.35,
+  coneSpread: 32,
+  animated: false,
+  colors: ["#2563eb", "#7da0ff", "#d9e4fc"],
+  fillOpacity: 0.7,
+};
+
+const GLOW_MUTED = {
+  ...GLOW_ACTIVE,
+  glowColor: "230 38 62",
+  colors: ["#5a5f8a", "#9fb0e8", "#d9e4fc"],
+  fillOpacity: 0.55,
+};
+
+function BlurWords({
+  text,
+  wordClass = "q-word",
+  className = "",
+}: {
+  text: string;
+  wordClass?: string;
+  className?: string;
+}) {
+  return (
+    <p className={className}>
+      {text.split(/(\s+)/).map((part, i) =>
+        part.match(/^\s+$/) ? (
+          part
+        ) : (
+          <span key={i} className={`${wordClass} inline-block`}>
+            {part}
+          </span>
+        ),
+      )}
+    </p>
+  );
+}
 
 function CardHeading({ children, muted = false }: { children: string; muted?: boolean }) {
   return (
@@ -40,7 +84,7 @@ function CardHeading({ children, muted = false }: { children: string; muted?: bo
 
 function Row({ text, kind }: { text: string; kind: "ok" | "no" }) {
   return (
-    <li className="q-item flex items-start gap-3">
+    <li className="flex items-start gap-3">
       <span
         className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full ${
           kind === "ok"
@@ -67,7 +111,7 @@ function Row({ text, kind }: { text: string; kind: "ok" | "no" }) {
 
 function RightCard() {
   return (
-    <CardHeadingBlock heading="Right if you" media="Adult learner — in their rhythm" mediaTone="blue">
+    <CardHeadingBlock heading="Right if you" media="Adult learner in their rhythm">
       <ul className="m-0 mt-5 flex list-none flex-col gap-3.5 p-0">
         {IS_THIS_YOU_RIGHT.map((t) => (
           <Row key={t} text={t} kind="ok" />
@@ -79,7 +123,7 @@ function RightCard() {
 
 function NotYetCard() {
   return (
-    <CardHeadingBlock heading="Not yet if you" muted media="Steadier pace — a lighter week">
+    <CardHeadingBlock heading="Not yet if you" muted media="Steadier pace, a lighter week">
       <ul className="m-0 mt-5 flex list-none flex-col gap-3.5 p-0">
         {IS_THIS_YOU_NOT_YET.map((t) => (
           <Row key={t} text={t} kind="no" />
@@ -93,34 +137,49 @@ function CardHeadingBlock({
   heading,
   muted,
   media,
-  mediaTone = "dark",
   children,
 }: {
   heading: string;
   muted?: boolean;
   media: string;
-  mediaTone?: "dark" | "blue";
   children: React.ReactNode;
 }) {
+  const glow = muted ? GLOW_MUTED : GLOW_ACTIVE;
+
   return (
-    <div className="q-inner flex h-full flex-col rounded-[24px] border border-[rgba(123,164,255,0.28)] bg-[linear-gradient(180deg,rgba(255,255,255,0.88),rgba(255,255,255,0.66))] p-5 shadow-[0_30px_60px_-28px_rgba(20,40,110,0.35),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-[14px] sm:p-6">
-      <MediaSlot label={media} ratio="16/10" tone={mediaTone} rounded={16} className="w-full" />
-      <div className="px-2 pt-6 pb-2 sm:px-3">
-        <CardHeading muted={muted}>{heading}</CardHeading>
-        {children}
+    <BorderGlow
+      {...glow}
+      className="q-card-inner h-full shadow-[0_30px_60px_-28px_rgba(20,40,110,0.35)]"
+    >
+      <div
+        className={`flex h-full flex-col rounded-[22px] p-5 backdrop-blur-[14px] sm:p-6 ${
+          muted
+            ? "border border-[rgba(10,15,76,0.06)] bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(255,255,255,0.74))] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
+            : "border border-[rgba(123,164,255,0.18)] bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,255,255,0.78))] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+        }`}
+      >
+        <MediaSlot label={media} ratio="16/10" rounded={16} className="w-full" />
+        <div className="px-2 pt-6 pb-2 sm:px-3">
+          <CardHeading muted={muted}>{heading}</CardHeading>
+          {children}
+        </div>
       </div>
-    </div>
+    </BorderGlow>
   );
 }
 
-function Header() {
+function StaticHeader() {
   return (
     <div className="grid grid-cols-1 gap-8 min-[900px]:grid-cols-2 min-[900px]:items-end">
       <div data-reveal>
         <div className="mb-4">
           <Eyebrow tick={false}>The right rhythm</Eyebrow>
         </div>
-        <CaretScrub lead="Intensive isn't" accent="for everyone." size="clamp(28px, 4vw, 46px)" />
+        <CaretScrub
+          lead="Intensive isn't "
+          accent="for everyone."
+          size="clamp(28px, 4vw, 46px)"
+        />
       </div>
       <div
         data-reveal
@@ -144,195 +203,382 @@ function Header() {
   );
 }
 
-function Banner() {
+function StaticBanner() {
   return (
-    <div className="q-banner relative overflow-hidden rounded-[24px] bg-[linear-gradient(120deg,#2563eb_0%,#1d3fd6_100%)] p-7 text-center text-white shadow-[0_30px_70px_-24px_rgba(37,99,235,0.55)] sm:p-9">
-      <span
-        className="q-sweep pointer-events-none absolute inset-0 bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.35)_50%,transparent_65%)]"
-        aria-hidden
-      />
+    <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(120deg,#2563eb_0%,#1d3fd6_100%)] p-7 text-center text-white shadow-[0_30px_70px_-24px_rgba(37,99,235,0.55)] sm:p-9">
       <p className="relative m-0 font-[family-name:var(--font-gotham)] text-[clamp(17px,1.9vw,22px)] font-bold leading-snug">
-        Pick the rhythm that makes your effort compound — not the one that just looks
-        harder.
+        {BANNER_TEXT}
       </p>
     </div>
   );
 }
 
 export function IeIsThisYou() {
-  const revealRef = useScrollReveal<HTMLElement>();
-  const stageRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const bannerTextRef = useRef<HTMLParagraphElement>(null);
+  const staticRef = useScrollReveal<HTMLDivElement>();
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [cinematic, setCinematic] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const mq = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+    const sync = () => setCinematic(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useGSAP(
     () => {
-      const stage = stageRef.current;
-      if (!stage) return;
-      const q = gsap.utils.selector(stage);
+      const scope = root.current;
+      if (!scope || !mounted) return;
 
       const mm = gsap.matchMedia();
-      mm.add(
-        {
-          isDesktop: "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
-          isMobile: "(max-width: 899px) and (prefers-reduced-motion: no-preference)",
-        },
-        (ctx) => {
-          const isDesktop = !!ctx.conditions?.isDesktop;
-          const cards = q<HTMLElement>(".q-card");
-          const rightCard = q<HTMLElement>(".q-card.is-right");
-          const notYet = q<HTMLElement>(".q-card.is-notyet");
-          const rights = q<HTMLElement>(".is-right .q-item");
-          const nots = q<HTMLElement>(".is-notyet .q-item");
-          const banner = q<HTMLElement>(".q-banner");
-          const sweep = q<HTMLElement>(".q-sweep");
 
-          // initial cinematic states
-          gsap.set(cards, {
-            autoAlpha: 0,
-            yPercent: 14,
-            filter: "blur(10px)",
-            transformPerspective: 1200,
-            transformOrigin: "50% 100%",
-            rotateX: isDesktop ? 16 : 0,
-            rotateY: isDesktop ? -7 : 0,
-          });
-          gsap.set([...rights, ...nots], { autoAlpha: 0, y: 18 });
-          gsap.set(banner, { autoAlpha: 0, yPercent: 24, scale: 0.96, filter: "blur(8px)" });
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const target =
+          cinematic && pinRef.current ? pinRef.current : staticRef.current ?? scope;
+        const parallaxEls = gsap.utils.toArray<HTMLElement>(
+          target.querySelectorAll(".q-card-parallax"),
+        );
+        if (!parallaxEls.length) return;
 
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: stage,
-              start: "top top",
-              end: isDesktop ? "+=2200" : "+=1100",
-              pin: isDesktop,
-              scrub: 1,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-
-          tl.to(
-            cards,
-            {
-              autoAlpha: 1,
-              yPercent: 0,
-              rotateX: 0,
-              rotateY: 0,
-              filter: "blur(0px)",
-              stagger: 0.12,
-              ease: "power3.out",
-            },
-            0.05,
-          );
-
-          if (isDesktop) {
-            tl.to(rightCard, { z: 46, ease: "none" }, 0.22).to(
-              notYet,
-              { z: -34, filter: "saturate(0.72)", ease: "none" },
-              0.22,
-            );
-          }
-
-          tl.to(rights, { autoAlpha: 1, y: 0, stagger: 0.09, ease: "back.out(1.6)" }, 0.3)
-            .to(nots, { autoAlpha: 1, y: 0, stagger: 0.09, ease: "power2.out" }, 0.46)
-            .to(
-              banner,
-              { autoAlpha: 1, yPercent: 0, scale: 1, filter: "blur(0px)", ease: "power3.out" },
-              0.62,
-            )
-            .fromTo(sweep, { xPercent: -130 }, { xPercent: 130, ease: "none" }, 0.66);
-
-          // pointer-tilt at rest (desktop only)
-          if (isDesktop) {
-            const inners = q<HTMLElement>(".q-inner");
-            const onMove = (e: PointerEvent) => {
-              const r = stage.getBoundingClientRect();
-              const cx = (e.clientX - r.left) / r.width - 0.5;
-              const cy = (e.clientY - r.top) / r.height - 0.5;
-              gsap.to(inners, {
-                rotateY: cx * 6,
-                rotateX: -cy * 6,
-                duration: 0.5,
-                overwrite: "auto",
-              });
-            };
-            const reset = () =>
-              gsap.to(inners, { rotateX: 0, rotateY: 0, duration: 0.6, overwrite: "auto" });
-            stage.addEventListener("pointermove", onMove);
-            stage.addEventListener("pointerleave", reset);
-            return () => {
-              stage.removeEventListener("pointermove", onMove);
-              stage.removeEventListener("pointerleave", reset);
-              tl.scrollTrigger?.kill();
-              tl.kill();
-            };
-          }
-
-          return () => {
-            tl.scrollTrigger?.kill();
-            tl.kill();
+        const movers = parallaxEls.map((el) => {
+          const depth = Number(el.dataset.depth) || 0.6;
+          const side = el.dataset.side === "left" ? -1 : 1;
+          const lag = 0.42 + depth * 0.38;
+          return {
+            side,
+            xTo: gsap.quickTo(el, "x", { duration: lag, ease: "power3.out" }),
+            yTo: gsap.quickTo(el, "y", { duration: lag, ease: "power3.out" }),
+            rotTo: gsap.quickTo(el, "rotation", { duration: lag * 1.05, ease: "power3.out" }),
+            depth,
           };
-        },
-      );
+        });
+
+        const onMove = (e: PointerEvent) => {
+          const r = target.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+          const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+          for (const m of movers) {
+            m.xTo(nx * 26 * m.depth * m.side);
+            m.yTo(ny * 20 * m.depth);
+            m.rotTo(nx * 1.6 * m.depth * m.side);
+          }
+        };
+
+        const onLeave = () => {
+          for (const m of movers) {
+            m.xTo(0);
+            m.yTo(0);
+            m.rotTo(0);
+          }
+        };
+
+        target.addEventListener("pointermove", onMove);
+        target.addEventListener("pointerleave", onLeave);
+
+        return () => {
+          target.removeEventListener("pointermove", onMove);
+          target.removeEventListener("pointerleave", onLeave);
+        };
+      });
+
       return () => mm.revert();
     },
-    { scope: stageRef, dependencies: [mounted] },
+    { scope: root, dependencies: [mounted, cinematic] },
+  );
+
+  useGSAP(
+    () => {
+      if (!cinematic) return;
+      const pinEl = pinRef.current;
+      const overlay = overlayRef.current;
+      const bannerText = bannerTextRef.current;
+      if (!pinEl || !overlay || !bannerText) return;
+
+      const eyebrow = pinEl.querySelector<HTMLElement>(".q-eyebrow");
+      const title = pinEl.querySelector<HTMLElement>(".q-title");
+      const subWords = gsap.utils.toArray<HTMLElement>(pinEl.querySelectorAll(".q-sub-word"));
+      const intro = pinEl.querySelector<HTMLElement>(".q-intro");
+      const cardsLayer = pinEl.querySelector<HTMLElement>(".q-cards-layer");
+      const cardLeft = pinEl.querySelector<HTMLElement>(".q-card--left");
+      const cardRight = pinEl.querySelector<HTMLElement>(".q-card--right");
+
+      if (!eyebrow || !title || !intro || !cardsLayer || !cardLeft || !cardRight) return;
+
+      const throwX = () => Math.min(window.innerWidth * 0.55, 640);
+
+      gsap.set(eyebrow, { autoAlpha: 0, y: 18 });
+      driveCaretReveal(title, 0);
+      gsap.set(subWords, { opacity: 0.1, filter: "blur(8px)", y: 24 });
+      gsap.set(intro, { autoAlpha: 1 });
+      gsap.set(cardsLayer, { autoAlpha: 1 });
+      gsap.set([cardLeft, cardRight], {
+        autoAlpha: 0,
+        y: 48,
+        scale: 0.9,
+        rotation: 0,
+        filter: "blur(0px)",
+      });
+      gsap.set(cardLeft, { x: -72 });
+      gsap.set(cardRight, { x: 72 });
+      gsap.set(overlay, { autoAlpha: 0 });
+      gsap.set(bannerText, {
+        autoAlpha: 0,
+        y: 28,
+        filter: "blur(10px)",
+        clipPath: "none",
+      });
+
+      const EYEBROW_IN = 0.06;
+      const TITLE_IN = 0.12;
+      const SUB_IN = 0.1;
+      const CARD1_START = 0.28;
+      const CARD2_START = 0.4;
+      const CARD_REVEAL = 0.10;
+      const CARDS_HOLD = 0.56;
+      const EXIT_START = 0.6;
+      const TEXT_REVEAL = 0.14;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: pinEl,
+          start: "top top",
+          end: "+=7200",
+          pin: true,
+          scrub: 0.65,
+          anticipatePin: 1,
+        },
+      });
+
+      tl.to(eyebrow, { autoAlpha: 1, y: 0, ease: "none", duration: EYEBROW_IN }, 0);
+
+      const titleP = { p: 0 };
+      tl.to(
+        titleP,
+        {
+          p: 1,
+          ease: "none",
+          duration: TITLE_IN,
+          onUpdate: () => driveCaretReveal(title, titleP.p),
+        },
+        EYEBROW_IN * 0.35,
+      );
+
+      tl.to(
+        subWords,
+        {
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          ease: "none",
+          duration: SUB_IN,
+          stagger: { each: 0.018, from: "start" },
+        },
+        EYEBROW_IN + TITLE_IN * 0.55,
+      );
+
+      tl.to(
+        cardLeft,
+        {
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          ease: "none",
+          duration: CARD_REVEAL,
+        },
+        CARD1_START,
+      );
+      tl.to(cardLeft, { y: -10, scale: 1.02, ease: "none", duration: CARD_REVEAL * 0.12 }, CARD1_START + CARD_REVEAL * 0.78);
+      tl.to(cardLeft, { y: 0, scale: 1, ease: "none", duration: CARD_REVEAL * 0.1 }, CARD1_START + CARD_REVEAL * 0.9);
+
+      tl.to(
+        cardRight,
+        {
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          ease: "none",
+          duration: CARD_REVEAL,
+        },
+        CARD2_START,
+      );
+      tl.to(cardRight, { y: -10, scale: 1.02, ease: "none", duration: CARD_REVEAL * 0.12 }, CARD2_START + CARD_REVEAL * 0.78);
+      tl.to(cardRight, { y: 0, scale: 1, ease: "none", duration: CARD_REVEAL * 0.1 }, CARD2_START + CARD_REVEAL * 0.9);
+
+      tl.to(
+        intro,
+        {
+          autoAlpha: 0,
+          y: -32,
+          filter: "blur(8px)",
+          ease: "none",
+          duration: EXIT_START - CARDS_HOLD + 0.04,
+        },
+        CARDS_HOLD,
+      );
+
+      const tx = throwX();
+      tl.to(
+        cardLeft,
+        {
+          x: -tx,
+          y: -36,
+          rotation: -18,
+          scale: 0.72,
+          autoAlpha: 0,
+          filter: "blur(10px)",
+          ease: "none",
+          duration: 0.12,
+        },
+        EXIT_START,
+      );
+      tl.to(
+        cardRight,
+        {
+          x: tx,
+          y: 36,
+          rotation: 18,
+          scale: 0.72,
+          autoAlpha: 0,
+          filter: "blur(10px)",
+          ease: "none",
+          duration: 0.12,
+        },
+        EXIT_START + 0.02,
+      );
+      tl.to(cardsLayer, { autoAlpha: 0, ease: "none", duration: 0.04 }, EXIT_START + 0.1);
+
+      const quoteAt = EXIT_START + 0.1;
+      tl.to(overlay, { autoAlpha: 1, ease: "none", duration: 0.04 }, quoteAt);
+      tl.to(
+        bannerText,
+        {
+          autoAlpha: 1,
+          y: 0,
+          filter: "blur(0px)",
+          ease: "none",
+          duration: TEXT_REVEAL,
+        },
+        quoteAt + 0.02,
+      );
+
+      return () => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      };
+    },
+    { scope: root, dependencies: [cinematic] },
   );
 
   return (
     <section
-      ref={revealRef}
+      ref={root}
       className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] text-navy"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(217,228,252,0.6)_0%,transparent_60%)]" />
       </div>
 
-      {/* ── Cinematic stage (mounted only) ── */}
-      {mounted && (
+      {mounted && cinematic && (
         <div
-          ref={stageRef}
-          className="relative z-[1] hidden min-h-[100svh] flex-col justify-center py-[clamp(72px,9vw,120px)] [perspective:1400px] min-[900px]:flex"
+          ref={pinRef}
+          className="q-pin relative z-[1] h-[100svh] w-full overflow-hidden"
         >
-          <PageRail>
-            <Header />
-            <div className="q-cards mt-[clamp(40px,5vw,64px)] grid grid-cols-1 gap-5 [transform-style:preserve-3d] min-[700px]:grid-cols-2">
-              <article className="q-card is-right [transform-style:preserve-3d]">
-                <RightCard />
+          <PageRail className="relative flex h-full flex-col justify-center py-[clamp(48px,8vh,88px)]">
+            <div className="q-intro will-change-[transform,opacity,filter]">
+              <div className="grid grid-cols-1 gap-8 min-[900px]:grid-cols-2 min-[900px]:items-end">
+                <div>
+                  <div className="q-eyebrow mb-4">
+                    <Eyebrow tick={false}>The right rhythm</Eyebrow>
+                  </div>
+                  <h2 className="q-title m-0 font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] font-bold leading-[1.08] tracking-[-0.02em] text-navy">
+                    <CaretRevealText lead="Intensive isn't " accent="for everyone." />
+                  </h2>
+                </div>
+                <div className="max-w-[440px] min-[900px]:justify-self-end min-[900px]:text-right">
+                  <BlurWords
+                    text="And that's the point. It works when the rhythm fits you."
+                    wordClass="q-sub-word"
+                    className="m-0 font-[family-name:var(--font-inter)] text-[clamp(16px,1.6vw,18px)] font-normal leading-[1.62] text-[var(--color-text-muted)] min-[900px]:text-right"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="q-cards-layer mt-[clamp(40px,5vw,56px)] grid grid-cols-2 gap-5">
+              <article className="q-card q-card--left will-change-transform">
+                <div
+                  className="q-card-parallax h-full will-change-transform"
+                  data-depth="0.68"
+                  data-side="left"
+                >
+                  <RightCard />
+                </div>
               </article>
-              <article className="q-card is-notyet [transform-style:preserve-3d]">
-                <NotYetCard />
+              <article className="q-card q-card--right will-change-transform">
+                <div
+                  className="q-card-parallax h-full will-change-transform"
+                  data-depth="0.54"
+                  data-side="right"
+                >
+                  <NotYetCard />
+                </div>
               </article>
             </div>
-            <div className="mt-6">
-              <Banner />
-            </div>
-            <BridgeLine shape="climb" on="light" className="mt-[clamp(28px,4vw,48px)] h-[48px] w-full" />
           </PageRail>
+
+          <div
+            ref={overlayRef}
+            className="q-overlay pointer-events-none invisible absolute inset-0 z-[3] flex items-center justify-center px-[clamp(20px,5vw,80px)] opacity-0"
+          >
+            <p
+              ref={bannerTextRef}
+              className="q-banner-text relative m-0 max-w-[920px] text-center font-[family-name:var(--font-gotham)] text-[clamp(22px,2.8vw,32px)] font-bold leading-[1.22] tracking-[-0.02em] text-navy will-change-[transform,opacity,filter]"
+            >
+              {BANNER_TEXT}
+            </p>
+          </div>
         </div>
       )}
 
-      {/* ── Readable fallback (mobile + no-JS + reduced motion) ── */}
       <div
-        className={`relative z-[1] min-h-[100svh] flex-col justify-center py-[clamp(96px,12vw,150px)] ${
-          mounted ? "flex min-[900px]:hidden" : "flex"
+        ref={staticRef}
+        className={`relative z-[1] py-[clamp(72px,9vw,120px)] min-[900px]:py-[clamp(96px,12vw,150px)] ${
+          mounted && cinematic ? "hidden" : ""
         }`}
       >
         <PageRail>
-          <Header />
+          <StaticHeader />
           <div className="mt-[clamp(40px,5vw,64px)] grid grid-cols-1 gap-5 min-[700px]:grid-cols-2">
             <article data-reveal>
-              <RightCard />
+              <div
+                className="q-card-parallax h-full will-change-transform"
+                data-depth="0.68"
+                data-side="left"
+              >
+                <RightCard />
+              </div>
             </article>
             <article data-reveal>
-              <NotYetCard />
+              <div
+                className="q-card-parallax h-full will-change-transform"
+                data-depth="0.54"
+                data-side="right"
+              >
+                <NotYetCard />
+              </div>
             </article>
           </div>
           <div data-reveal className="mt-6">
-            <Banner />
+            <StaticBanner />
           </div>
-          <BridgeLine shape="climb" on="light" className="mt-[clamp(28px,4vw,48px)] h-[48px] w-full" />
         </PageRail>
       </div>
     </section>

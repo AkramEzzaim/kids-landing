@@ -6,45 +6,29 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal } from "@/lib/motion";
+import { Placeholder } from "@/components/placeholder";
 import { INTENSIVE_MEANS } from "@/components/sections/_intensive-data";
 
 registerGsap();
 
 /* ============================================================
    "What changes — and what doesn't." — navy.
-   Capsule StickyCols, adapted: a PINNED, scrubbed section where big
-   full-bleed image panels swap ONE AT A TIME. The active panel fades +
-   scales out while the next slides in from the right (x:100%→0), and the
-   incoming title/body roll up via SplitText line masks. It lands on the
-   "Speed isn't the product. Rhythm is." coda. A node travels a rhythm line
-   in step with the swaps.
-
-   Images are internet placeholders (Unsplash) — see INTENSIVE_MEANS; swap
-   for real brand assets at handoff.
+   Pinned scrubbed section: full-bleed image panels swap one at a time.
+   Each incoming card alternates from right / left, fades in with its own
+   entry rotation, while the outgoing card fades out. Title/body roll up via
+   SplitText line masks. Finale lands on "Speed isn't the product. Rhythm is."
 
    Reveal-safe: mount-gate + matchMedia. Touch / reduced-motion / no-JS get
-   the readable vertical stack below (every panel visible). The big swap only
-   runs on desktop + fine pointer + motion-allowed.
+   the readable vertical stack below.
    ============================================================ */
 
 const PANELS = INTENSIVE_MEANS;
 
-function PanelMedia({ item }: { item: (typeof PANELS)[number] }) {
-  return (
-    <>
-      {/* internet placeholder image — asset stand-in */}
-      <img
-        src={item.image}
-        alt={item.imageAlt}
-        data-placeholder
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      {/* navy scrim for text legibility + brand tint */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,15,76,0.35)_0%,rgba(0,5,62,0.78)_72%,rgba(0,5,62,0.92)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_120%,rgba(37,99,235,0.32)_0%,transparent_60%)]" />
-    </>
-  );
+/** Entry rotation (deg) per panel index — each card lands at a different angle. */
+const ENTER_ROT: Record<number, number> = { 1: 7, 2: -10 };
+
+function PanelMedia() {
+  return <Placeholder className="absolute inset-0" iconSize={48} />;
 }
 
 /** The big full-bleed swapping panel: image + overlaid eyebrow/title/body. */
@@ -59,7 +43,7 @@ function BigPanel({
 }) {
   return (
     <article className="im-panel absolute inset-0 overflow-hidden rounded-[clamp(28px,3vw,44px)]">
-      <PanelMedia item={item} />
+      <PanelMedia />
 
       <div className="absolute inset-0 flex items-end">
         <div className="im-copy w-full p-[clamp(28px,5vw,72px)]">
@@ -105,7 +89,7 @@ function FallbackCard({ item }: { item: (typeof PANELS)[number] }) {
       data-reveal
       className="relative flex min-h-[320px] flex-col justify-end overflow-hidden rounded-[24px] border border-[rgba(160,178,255,0.16)]"
     >
-      <PanelMedia item={item} />
+      <PanelMedia />
       <div className="relative p-7">
         <IconBadge icon={item.icon} size={48} tone="blue" />
         <h3 className="mt-4 font-[family-name:var(--font-gotham)] text-[clamp(20px,5vw,26px)] font-bold leading-tight text-[#f3f6ff]">
@@ -119,16 +103,16 @@ function FallbackCard({ item }: { item: (typeof PANELS)[number] }) {
   );
 }
 
-function Header({ dark = true }: { dark?: boolean }) {
+function Header({ dark = true, reveal = true }: { dark?: boolean; reveal?: boolean }) {
   return (
-    <div data-reveal className="max-w-[720px]">
+    <div {...(reveal ? { "data-reveal": true } : {})} className="max-w-[720px]">
       <div className="mb-4">
         <Eyebrow dark={dark} tick={false}>
           What changes
         </Eyebrow>
       </div>
       <HedCursorEntry
-        lead="What changes —"
+        lead="What changes,"
         accent="and what doesn't."
         tone="dark"
         size="clamp(28px, 4vw, 46px)"
@@ -139,9 +123,8 @@ function Header({ dark = true }: { dark?: boolean }) {
 
 export function IeIntensiveMeans() {
   const revealRef = useScrollReveal<HTMLElement>();
-  const pinRef = useRef<HTMLDivElement>(null);
+  const stagePinRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const nodeRef = useRef<HTMLDivElement>(null);
 
   // Pinned swap renders only once mounted (JS confirmed). SSR / no-JS get the
   // readable vertical stack below.
@@ -150,9 +133,9 @@ export function IeIntensiveMeans() {
 
   useGSAP(
     () => {
-      const pin = pinRef.current;
+      const viewport = stagePinRef.current;
       const stage = stageRef.current;
-      if (!pin || !stage) return;
+      if (!viewport || !stage) return;
 
       const mm = gsap.matchMedia();
       mm.add(
@@ -162,7 +145,6 @@ export function IeIntensiveMeans() {
           const cards = gsap.utils.toArray<HTMLElement>(".im-panel", stage);
           const coda = stage.querySelector<HTMLElement>(".im-coda-panel");
           const codaText = stage.querySelector<HTMLElement>(".im-coda");
-          const node = nodeRef.current;
           if (cards.length < 2 || !coda || !codaText) return;
 
           // SplitText each CARD's title/body into masked lines (roll up on swap).
@@ -189,11 +171,17 @@ export function IeIntensiveMeans() {
           const codaWords = codaText.querySelectorAll<HTMLElement>(".im-coda-word");
 
           // ── Initial layered state ──
-          // Cards stack on top of the coda. First card visible; the rest parked
-          // to the right, sliding in as each predecessor throws away.
-          gsap.set(cards, { xPercent: 0, yPercent: 0, rotation: 0, autoAlpha: 1 });
-          gsap.set(cards.slice(1), { xPercent: 100 });
-          cards.slice(1).forEach((card) => {
+          // First card visible; the rest parked off-screen (alternating sides),
+          // each at its own entry rotation, faded out.
+          gsap.set(cards[0], { xPercent: 0, rotation: 0, autoAlpha: 1 });
+          cards.slice(1).forEach((card, j) => {
+            const i = j + 1;
+            const fromRight = i % 2 === 1;
+            gsap.set(card, {
+              xPercent: fromRight ? 105 : -105,
+              rotation: ENTER_ROT[i] ?? (fromRight ? 8 : -8),
+              autoAlpha: 0,
+            });
             gsap.set(card.querySelectorAll(".im-split-inner"), { yPercent: 110 });
           });
           // Coda waits behind, text hidden until the finale.
@@ -209,7 +197,7 @@ export function IeIntensiveMeans() {
           const tl = gsap.timeline({
             defaults: { ease: "power2.inOut" },
             scrollTrigger: {
-              trigger: pin,
+              trigger: viewport,
               start: "top top",
               end: () => `+=${beats * 90}%`,
               pin: true,
@@ -219,39 +207,59 @@ export function IeIntensiveMeans() {
             },
           });
 
-          const placeNode = (frac: number, at: string) => {
-            if (node) tl.to(node, { left: `${frac * 100}%`, duration: STEP }, at);
-          };
-
-          // ── Card-to-card swaps: each card THROWS (drop + fall away) ──
+          // ── Card-to-card swaps: alternate enter L/R, fade in/out, unique rotation ──
           for (let i = 1; i < cards.length; i++) {
             const prev = cards[i - 1];
             const next = cards[i];
+            const fromRight = i % 2 === 1;
             const label = `swap-${i}`;
             tl.addLabel(label);
-            // prev throws: drops down, tips, fades out of frame.
+
+            // Outgoing card fades out with a slight counter-drift.
             tl.to(
               prev,
-              { yPercent: 120, rotation: -8, autoAlpha: 0, ease: "power2.in", duration: STEP },
+              {
+                autoAlpha: 0,
+                xPercent: fromRight ? -12 : 12,
+                rotation: fromRight ? -5 : 5,
+                ease: "power2.in",
+                duration: STEP * 0.9,
+              },
               label,
             );
-            // next slides in from the right.
-            tl.to(next, { xPercent: 0, ease: "power3.out", duration: STEP }, label);
-            // its lines roll up behind their masks.
+            // Incoming card slides from alternating side, fades in, rotation settles.
+            tl.to(
+              next,
+              {
+                xPercent: 0,
+                rotation: 0,
+                autoAlpha: 1,
+                ease: "power3.out",
+                duration: STEP,
+              },
+              label,
+            );
             tl.to(
               next.querySelectorAll(".im-split-inner"),
               { yPercent: 0, stagger: 0.08, duration: STEP },
               `${label}+=${STEP * 0.2}`,
             );
-            placeNode(i / beats, label);
           }
 
-          // ── Finale: the LAST card throws → coda bg is exposed → text appears ──
+          // ── Finale: last card fades out → coda text appears ──
           const last = cards[cards.length - 1];
+          const lastIdx = cards.length - 1;
+          const lastFromRight = lastIdx % 2 === 1;
           tl.addLabel("finale");
           tl.to(
             last,
-            { yPercent: 120, rotation: -8, autoAlpha: 0, ease: "power2.in", duration: STEP },
+            {
+              autoAlpha: 0,
+              xPercent: lastFromRight ? -12 : 12,
+              rotation: lastFromRight ? -5 : 5,
+              ease: "power2.in",
+              duration: STEP * 0.9,
+            },
             "finale",
           );
           // text appears per-word: settle from scale + blur, accent lands last.
@@ -267,7 +275,6 @@ export function IeIntensiveMeans() {
             },
             `finale+=${STEP * 0.45}`,
           );
-          placeNode(1, "finale");
 
           return () => {
             tl.scrollTrigger?.kill();
@@ -278,7 +285,7 @@ export function IeIntensiveMeans() {
       );
       return () => mm.revert();
     },
-    { scope: pinRef, dependencies: [mounted] },
+    { scope: stagePinRef, dependencies: [mounted] },
   );
 
   return (
@@ -290,38 +297,25 @@ export function IeIntensiveMeans() {
         <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_-10%,#1e3a8a_0%,rgba(30,58,138,0)_55%)]" />
       </div>
 
+      <PageRail className="relative z-[1] hidden pt-[clamp(48px,6vw,72px)] pb-[clamp(28px,4vw,40px)] min-[900px]:block">
+        <Header reveal={false} />
+      </PageRail>
+
       {/* ── Desktop pinned swap (mounted + fine pointer only) ── */}
       {mounted && (
         <div
-          ref={pinRef}
-          className="relative z-[1] hidden min-h-[100svh] flex-col justify-center overflow-hidden py-[clamp(48px,6vw,80px)] min-[900px]:flex"
+          ref={stagePinRef}
+          className="relative z-[1] hidden h-[min(100dvh,860px)] w-full items-center justify-center overflow-hidden px-[clamp(20px,4vw,48px)] min-[900px]:flex"
         >
-          <PageRail>
-            <Header />
-
-            {/* rhythm line with travelling node */}
-            <div
-              className="relative mt-[clamp(24px,3vw,40px)] h-px w-full bg-[rgba(160,178,255,0.18)]"
-              aria-hidden
-            >
-              <div
-                ref={nodeRef}
-                className="absolute top-1/2 left-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_18px_rgba(37,99,235,0.9)]"
-              />
-            </div>
-
-            {/* the big swapping stage — panels are layered absolutely. The
-                coda is the back-layer; cards stack on top and throw away. */}
-            <div
-              ref={stageRef}
-              className="relative mt-[clamp(24px,3vw,40px)] h-[min(62vh,640px)] w-full"
-            >
-              <CodaPanel />
-              {PANELS.map((item, i) => (
-                <BigPanel key={item.title} item={item} index={i} total={PANELS.length} />
-              ))}
-            </div>
-          </PageRail>
+          <div
+            ref={stageRef}
+            className="relative h-[min(68vh,640px)] w-full max-w-[1120px]"
+          >
+            <CodaPanel />
+            {PANELS.map((item, i) => (
+              <BigPanel key={item.title} item={item} index={i} total={PANELS.length} />
+            ))}
+          </div>
         </div>
       )}
 

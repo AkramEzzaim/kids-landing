@@ -5,12 +5,45 @@ import { HeroDark } from "@/components/hero-dark";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
-import { CountUp } from "@/components/patterns/count-up";
-import { BridgeLine } from "@/components/patterns/bridge-line";
+import {
+  FloatingStatChips,
+  type FloatPlacement,
+} from "@/components/patterns/floating-stat-chips";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { INTENSIVE_SNAPSHOT } from "@/components/sections/_intensive-data";
+
+/** Scattered hero positions — organic, avoids the headline column. */
+const IE_FLOAT_PLACEMENTS: FloatPlacement[] = [
+  {
+    placement: "top-[10%] left-[3%] min-[1200px]:left-[6%]",
+    rotate: "-rotate-[4deg]",
+    depth: 0.42,
+    hideMobile: true,
+  },
+  {
+    placement: "top-[7%] right-[2%] min-[1200px]:right-[5%]",
+    rotate: "rotate-[3deg]",
+    depth: 0.88,
+  },
+  {
+    placement: "top-[36%] left-[1%] min-[1200px]:left-[3%]",
+    rotate: "rotate-[2deg]",
+    depth: 0.58,
+    hideMobile: true,
+  },
+  {
+    placement: "top-[30%] right-[1%] min-[1200px]:right-[4%]",
+    rotate: "-rotate-[3deg]",
+    depth: 0.72,
+  },
+  {
+    placement: "bottom-[26%] left-[5%] min-[1200px]:left-[9%]",
+    rotate: "rotate-[5deg]",
+    depth: 0.95,
+  },
+];
 
 /* ============================================================
    Intensive Adults — Hero. Navy starfield, caret headline (reveals on
@@ -25,10 +58,16 @@ export function IeHero() {
 
   return (
     <HeroDark minHeight={720} bottomRounded>
-      <PageRail
-        ref={scope}
-        className="flex flex-col items-center pt-[clamp(48px,7vw,96px)] pb-[clamp(40px,6vw,72px)] text-center"
-      >
+      <div className="relative flex-1 w-full">
+        <FloatingStatChips
+          chips={INTENSIVE_SNAPSHOT}
+          placements={IE_FLOAT_PLACEMENTS}
+        />
+
+        <PageRail
+          ref={scope}
+          className="relative z-[2] flex flex-col items-center pt-[clamp(48px,7vw,96px)] pb-[clamp(40px,6vw,72px)] text-center"
+        >
         <span className="hero-badge">
           <span className="hero-badge-dot" />
           INTENSIVE ENGLISH · ADULTS
@@ -61,56 +100,31 @@ export function IeHero() {
             textClassName="!font-normal !leading-[1.58] text-center"
           >
             An intensive English course for adults who want the language active almost
-            every day — inside a structure that keeps the pace clear, not chaotic.
+            every day, inside a structure that keeps the pace clear, not chaotic.
           </ScrollReveal>
         </div>
 
-        {/* snapshot chips */}
-        <ul className="mt-[clamp(30px,4vw,44px)] m-0 flex flex-wrap items-center justify-center gap-2.5 p-0">
-          {INTENSIVE_SNAPSHOT.map((chip) => (
-            <li
-              key={chip.label}
-              className="ie-stat inline-flex items-center gap-2 rounded-full border border-[rgba(160,178,255,0.32)] bg-[rgba(217,228,252,0.08)] px-4 py-2 backdrop-blur-sm"
-            >
-              <chip.icon className="size-[15px] text-[#7da0ff]" aria-hidden />
-              <CountUp
-                value={chip.value}
-                className="font-[family-name:var(--font-gotham)] text-[15px] font-bold text-[#eaeefc]"
-              />
-              <span className="font-[family-name:var(--font-inter)] text-[12.5px] text-[#9aa0d8]">
-                {chip.label}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 font-[family-name:var(--font-inter)] text-[13px] text-[#7d85b8]">
+        <p className="mt-[clamp(30px,4vw,44px)] font-[family-name:var(--font-inter)] text-[13px] text-[#7d85b8]">
           pay in 2 instalments
         </p>
 
-        <div className="mt-[clamp(30px,4vw,44px)] flex flex-wrap items-center justify-center gap-3.5">
+        <div className="mt-[clamp(22px,3vw,32px)] flex flex-wrap items-center justify-center gap-3.5">
           <MagneticButton variant="primary">Enroll Now</MagneticButton>
           <Button variant="ghost" dark>
             Take Free Level Test
           </Button>
         </div>
 
-        {/* bridge starts here — the arc/swoosh */}
-        <BridgeLine
-          shape="arc"
-          on="dark"
-          className="mt-[clamp(32px,4vw,52px)] h-[56px] w-full max-w-[760px]"
-        />
-
         {/* hero showcase image */}
         <MediaSlot
-          label="Hero — adult learner in a live class"
+          label="Hero: adult learner in a live class"
           ratio="21/8"
-          tone="blue"
           rounded={22}
           priority
           className="mt-[clamp(28px,4vw,44px)] w-full max-w-[980px] border border-[rgba(160,178,255,0.22)] shadow-[0_40px_90px_-50px_rgba(0,0,0,0.6)]"
         />
-      </PageRail>
+        </PageRail>
+      </div>
 
       <style>{`
         .hero-badge {

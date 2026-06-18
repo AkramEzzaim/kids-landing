@@ -8,6 +8,7 @@ import {
   STARTING_FINALE,
 } from "@/components/sections/_starting-point-data";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
+import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 
 registerGsap();
@@ -330,9 +331,11 @@ export function ScStartingReveal() {
           <div className="mb-4">
             <Eyebrow tick={false}>How your starting point is determined</Eyebrow>
           </div>
-          <h2 className="font-[family-name:var(--font-gotham)] text-[clamp(26px,7vw,34px)] font-bold leading-[1.14] tracking-[-0.02em] text-navy">
-            How we determine <span className="text-primary">your starting point</span>
-          </h2>
+          <CaretScrub
+            lead="How we determine "
+            accent="your starting point"
+            size="clamp(26px, 7vw, 34px)"
+          />
           <div className="mt-10 flex flex-col gap-8">
             {STARTING_STEPS.map((step) => {
               const Icon = step.icon;
@@ -356,9 +359,13 @@ export function ScStartingReveal() {
           </div>
         </div>
         <div className="bg-[linear-gradient(180deg,#0a0f4c_0%,#060d3a_50%,#00053e_100%)] px-[clamp(20px,8vw,40px)] py-[clamp(80px,18vw,120px)]">
-          <h2 className="mx-auto max-w-[680px] text-center font-[family-name:var(--font-gotham)] text-[clamp(26px,7vw,36px)] font-bold leading-[1.14] tracking-[-0.02em] text-[#f3f6ff]">
-            {STARTING_FINALE}
-          </h2>
+          <CaretScrub
+            lead="Where you start shapes "
+            accent="everything that follows."
+            tone="dark"
+            align="center"
+            size="clamp(26px, 7vw, 36px)"
+          />
         </div>
       </div>
     </section>

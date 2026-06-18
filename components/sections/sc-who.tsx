@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { registerGsap, gsap, useGSAP, M, ScrollTrigger } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
+import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { LuCheck, LuCircleCheck, LuTriangleAlert } from "react-icons/lu";
 
 registerGsap();
@@ -13,7 +14,7 @@ const TITLE_GHOST = "for";
 const SUB =
   "This is not the main full course. It is the speaking layer that helps English stay active and more usable.";
 const LEDE =
-  "A lighter format for adults who need more live speaking — not another full course.";
+  "A lighter format for adults who need more live speaking, not another full course.";
 const TAGS = ["Some base", "Speaking practice", "Not full course"];
 
 /** Card scale origin sits on the center rail */
@@ -891,10 +892,12 @@ export function ScWho() {
         {/* static fallback */}
         <div className="hidden [.wh-static_&]:block">
           <div className="mx-auto max-w-[800px] px-6 py-20">
-            <h2 className="font-[var(--font-gotham),sans-serif] text-5xl font-bold uppercase text-[var(--color-navy)]">
-              {TITLE_SOLID}{" "}
-              <span className="text-[rgba(10,15,76,0.15)]">{TITLE_GHOST}</span>
-            </h2>
+            <CaretScrub
+              lead="Who it's "
+              accent="for"
+              size="3rem"
+              className="[&_.cs-title]:uppercase [&_.cs-title]:leading-[0.92]"
+            />
             <p className="mt-4 text-[var(--color-text-muted)]">{SUB}</p>
             <ul className="mt-10 grid gap-4">
               {TIMELINE.map((s) => (
@@ -920,15 +923,12 @@ export function ScWho() {
               ))}
             </div>
             <div data-reveal>
-              <h2 className="font-[var(--font-gotham),sans-serif] text-[clamp(36px,11vw,64px)] font-bold uppercase leading-[0.92] text-[var(--color-navy)]">
-                {TITLE_SOLID}
-              </h2>
-              <p
-                aria-hidden
-                className="mt-0.5 font-[var(--font-gotham),sans-serif] text-[clamp(36px,11vw,64px)] font-bold uppercase leading-[0.92] text-[rgba(10,15,76,0.1)]"
-              >
-                {TITLE_GHOST}
-              </p>
+              <CaretScrub
+                lead="Who it's "
+                accent="for"
+                size="clamp(36px,11vw,64px)"
+                className="[&_.cs-title]:uppercase [&_.cs-title]:leading-[0.92] [&_.cs-title]:tracking-[-0.04em]"
+              />
             </div>
             <p data-reveal className="mt-5 text-[15px] leading-[1.6] text-[var(--color-text-muted)]">
               {SUB}

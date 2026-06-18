@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { applyCaretRevealProgress } from "@/components/patterns/caret-reveal";
 
 registerGsap();
 
 const PLAYED_ATTR = "data-hce-played";
+const CHAR_STAGGER = 0.028;
+const CHAR_DUR = 0.03;
 
 function CharSpans({
   text,
@@ -16,24 +19,45 @@ function CharSpans({
   tone: "lead" | "accent";
   keyPrefix: string;
 }) {
+  const parts = text.split(/(\s+)/);
+  let charIndex = 0;
+
   return (
     <>
-      {[...text].map((char, i) => (
-        <span
-          key={`${keyPrefix}-${i}`}
-          className={`hce-char ${tone === "lead" ? "hce-char--lead" : "hce-char--accent"}`}
-          aria-hidden={char === " "}
-        >
-          {char === " " ? "\u00A0" : char}
-        </span>
-      ))}
+      {parts.map((part, pi) => {
+        if (!part) return null;
+
+        if (/^\s+$/.test(part)) {
+          return (
+            <span key={`${keyPrefix}-sp-${pi}`} className="hce-space" aria-hidden>
+              {" "}
+            </span>
+          );
+        }
+
+        return (
+          <span key={`${keyPrefix}-w-${pi}`} className="hce-word">
+            {[...part].map((char) => {
+              const i = charIndex++;
+              return (
+                <span
+                  key={`${keyPrefix}-${i}`}
+                  className={`hce-char ${tone === "lead" ? "hce-char--lead" : "hce-char--accent"}`}
+                >
+                  {char}
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
     </>
   );
 }
 
 /**
- * Antigravity-style headline entry — characters reveal in sequence, then a
- * large navy → blue gradient cursor blinks at the end.
+ * Antigravity-style headline entry — characters reveal in sequence with the
+ * gradient caret riding the typing frontier, then blinking at the end.
  */
 export function HedCursorEntry({
   lead,
@@ -81,17 +105,15 @@ export function HedCursorEntry({
       if (!el || !leadText || !accentText) return;
 
       const chars = gsap.utils.toArray<HTMLElement>(".hce-char", el);
-      const cursor = el.querySelector<HTMLElement>(".hce-cursor");
-      if (!chars.length || !cursor) return;
+      const leadCaret = el.querySelector<HTMLElement>(".hce-cursor--lead");
+      const accentCaret = el.querySelector<HTMLElement>(".hce-cursor--accent");
+      if (!chars.length || !accentCaret) return;
+
+      const leadLength = el.querySelectorAll(".hce-line--lead .hce-char").length;
+      const carets = { lead: leadCaret, accent: accentCaret };
 
       const showFinal = () => {
-        gsap.set(chars, { autoAlpha: 1 });
-        gsap.set(cursor, { autoAlpha: 1, scaleY: 1 });
-        cursor.classList.add("hce-cursor--blink");
-      };
-
-      const completeOnce = () => {
-        showFinal();
+        applyCaretRevealProgress(chars, carets, 1, leadLength);
         el.setAttribute(PLAYED_ATTR, "1");
         onCompleteRef.current?.();
       };
@@ -102,35 +124,24 @@ export function HedCursorEntry({
       }
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        completeOnce();
+        showFinal();
         return;
       }
 
-      gsap.set(chars, { autoAlpha: 0 });
-      gsap.set(cursor, { autoAlpha: 0, scaleY: 0, transformOrigin: "bottom center" });
+      applyCaretRevealProgress(chars, carets, 0, leadLength);
 
+      const progress = { p: 0 };
       const tl = gsap.timeline({
         paused: true,
-        onComplete: completeOnce,
+        onComplete: showFinal,
       });
 
-      tl.to(chars, {
-        autoAlpha: 1,
-        duration: 0.03,
-        stagger: 0.028,
+      tl.to(progress, {
+        p: 1,
+        duration: Math.max(0.45, chars.length * CHAR_STAGGER + CHAR_DUR),
         ease: "none",
+        onUpdate: () => applyCaretRevealProgress(chars, carets, progress.p, leadLength),
       });
-
-      tl.to(
-        cursor,
-        {
-          autoAlpha: 1,
-          scaleY: 1,
-          duration: 0.22,
-          ease: "power2.out",
-        },
-        "-=0.08",
-      );
 
       const run = () => {
         if (el.getAttribute(PLAYED_ATTR) === "1") return;
@@ -190,14 +201,28 @@ export function HedCursorEntry({
       >
         <span className="hce-line hce-line--lead">
           <CharSpans text={leadText} tone="lead" keyPrefix="lead" />
+          <span className="hce-cursor hce-cursor--lead" aria-hidden />
         </span>
         <span className="hce-line hce-line--accent">
           <CharSpans text={accentText} tone="accent" keyPrefix="accent" />
-          <span className="hce-cursor" aria-hidden />
+          <span className="hce-cursor hce-cursor--accent" aria-hidden />
         </span>
       </As>
 
       <style>{`
+        .hce-char {
+          display: inline-block;
+          vertical-align: -0.02em;
+          overflow: hidden;
+        }
+        .hce-word {
+          display: inline-block;
+          white-space: nowrap;
+        }
+        .hce-space {
+          display: inline-block;
+          width: 0.28em;
+        }
         .hce-line {
           display: block;
         }

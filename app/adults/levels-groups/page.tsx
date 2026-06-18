@@ -6,7 +6,7 @@ import { ScGroupLearning } from "@/components/sections/sc-group-learning";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
-  title: "Adults English Course — Levels & Groups — Bridgeway",
+  title: "Adults English Course | Levels & Groups | Bridgeway",
   description:
     "Online English classes for adults who want a clearer route forward. A structured group course with small groups, clearer level fit, and a stronger weekly rhythm.",
 };

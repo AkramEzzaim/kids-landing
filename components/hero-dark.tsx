@@ -10,7 +10,6 @@ registerGsap();
 /**
  * Dark starfield hero base — the world all three hero variants live in.
  * Owns: navy gradient bg, canvas starfield, a cursor-following glow (smooth
- * lag via gsap.quickTo), the faint blueprint grid, a shared pointer ref, and
  * the safe-reveal flag (adds `.gsap-ready` so children only hide once GSAP is
  * confirmed running — content is visible by default otherwise).
  *
@@ -102,7 +101,6 @@ export function HeroDark({
     >
       <Starfield pointer={pointer} />
       <div ref={glowRef} className="hero-glow" />
-      <div className="hero-grid" />
       {header && <div className="relative z-50 shrink-0"><SiteHeader /></div>}
       <div
         className={

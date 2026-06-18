@@ -5,7 +5,6 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
-import { BridgeLine } from "@/components/patterns/bridge-line";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
 import { SYSTEM_STEPS } from "@/components/sections/_intensive-data";
@@ -13,30 +12,90 @@ import { SYSTEM_STEPS } from "@/components/sections/_intensive-data";
 registerGsap();
 
 /* ============================================================
-   "The System" — light-warm, the PEAK. Pinned scrubbed stepper: the left
-   list steps through items (active = navy-bold + blue dot) while the right
-   glass card swaps a mini stat. Reversible on scroll-up.
-
-   Mount-gate + matchMedia: SSR / no-JS / reduced-motion / mobile render the
-   readable static stack below (every step visible), so the section is fully
-   reveal-safe.
+   "The System" — Capsule Showcase horizontal scroll on desktop:
+   pinned full-viewport track of large rounded cards scrub left as
+   you scroll down. Pill step counters, overlaid type. Mobile /
+   reduced-motion: static card stack.
    ============================================================ */
 
-function Header() {
+function Header({ dark = false, reveal = true }: { dark?: boolean; reveal?: boolean }) {
   return (
-    <div data-reveal className="max-w-[720px]">
+    <div {...(reveal ? { "data-reveal": true } : {})} className="max-w-[720px]">
       <div className="mb-4">
-        <Eyebrow tick={false}>The system</Eyebrow>
+        <Eyebrow dark={dark} tick={false}>
+          The system
+        </Eyebrow>
       </div>
       <CaretScrub
         lead="Frequency only works"
         accent="with structure."
         size="clamp(28px, 4vw, 46px)"
+        tone={dark ? "dark" : "light"}
       />
-      <p className="mt-4 max-w-[520px] font-[family-name:var(--font-inter)] text-[clamp(16px,1.6vw,18px)] leading-[1.62] text-[var(--color-text-muted)]">
-        More classes don't fix anything on their own. The system around them does.
+      <p
+        className={`mt-4 max-w-[520px] font-[family-name:var(--font-inter)] text-[clamp(16px,1.6vw,18px)] leading-[1.62] ${
+          dark ? "text-[#aebbe6]" : "text-[var(--color-text-muted)]"
+        }`}
+      >
+        More classes don&apos;t fix anything on their own. The system around them does.
       </p>
     </div>
+  );
+}
+
+function StepPills({ index, total }: { index: number; total: number }) {
+  const num = String(index + 1).padStart(2, "0");
+  const tot = String(total).padStart(2, "0");
+  return (
+    <div className="flex items-center">
+      <span className="rounded-full border border-[rgba(142,166,255,0.5)] px-[0.65rem] py-1 font-[family-name:var(--font-gotham)] text-[11px] font-bold text-[#eaf1ff]">
+        {num}
+      </span>
+      <span className="rounded-full border border-[rgba(142,166,255,0.22)] px-[0.65rem] py-1 font-[family-name:var(--font-gotham)] text-[11px] font-bold text-[#5a6a9a]">
+        {tot}
+      </span>
+    </div>
+  );
+}
+
+function ShowcaseCard({
+  step,
+  index,
+  total,
+}: {
+  step: (typeof SYSTEM_STEPS)[number];
+  index: number;
+  total: number;
+}) {
+  return (
+    <article className="sys-show-card relative h-full w-[min(64vw,760px)] shrink-0 overflow-hidden rounded-[2.5rem]">
+      <MediaSlot
+        label={`${step.term}, visual`}
+        ratio="16/10"
+        rounded={0}
+        className="!absolute !inset-0 size-full"
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,15,76,0.1)_0%,rgba(10,15,76,0.45)_42%,rgba(10,15,76,0.92)_100%)]" />
+
+      <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-[clamp(20px,3vw,36px)]">
+        <h3 className="m-0 max-w-[14ch] font-[family-name:var(--font-gotham)] text-[clamp(24px,3.2vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-[#f3f6ff]">
+          {step.term}
+        </h3>
+        <span className="shrink-0 rounded-full border border-[rgba(234,241,255,0.35)] bg-[rgba(10,15,76,0.35)] px-3 py-1 font-[family-name:var(--font-inter)] text-[11px] font-semibold text-[#eaf1ff] backdrop-blur-sm">
+          {step.statValue}
+        </span>
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-[clamp(20px,3vw,36px)]">
+        <p className="m-0 max-w-[42ch] font-[family-name:var(--font-inter)] text-[clamp(13px,1.25vw,15px)] leading-[1.55] font-medium text-[#e2e8ff]">
+          {step.detail}
+        </p>
+        <div className="flex shrink-0 items-center gap-3">
+          <IconBadge icon={step.icon} size={40} tone="blue" />
+          <StepPills index={index} total={total} />
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -77,134 +136,104 @@ function StepCard({
 
 export function IeSystem() {
   const revealRef = useScrollReveal<HTMLElement>();
-  const pinRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
-  const [active, setActive] = useState(0);
   useEffect(() => setMounted(true), []);
 
   useGSAP(
     () => {
-      const pin = pinRef.current;
-      if (!pin) return;
+      const viewport = viewportRef.current;
+      const track = trackRef.current;
+      if (!viewport || !track) return;
 
       const mm = gsap.matchMedia();
       mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const count = SYSTEM_STEPS.length;
-        // Pin the stage; scrub through the steps. Each step gets an equal slice.
-        const st = ScrollTrigger.create({
-          trigger: pin,
-          start: "top top",
-          end: `+=${count * 420}`,
-          pin: true,
-          scrub: 0.6,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          snap: { snapTo: 1 / (count - 1), duration: 0.25, ease: "power2.out" },
-          onUpdate: (self) => {
-            const i = Math.min(count - 1, Math.floor(self.progress * count + 0.0001));
-            setActive(i);
+        const syncCenterPadding = () => {
+          const card = track.querySelector<HTMLElement>(".sys-show-card");
+          if (!card) return;
+          const pad = Math.max(0, (viewport.clientWidth - card.offsetWidth) / 2);
+          track.style.paddingLeft = `${pad}px`;
+          track.style.paddingRight = `${pad}px`;
+        };
+
+        const getDistance = () =>
+          Math.max(0, track.scrollWidth - viewport.clientWidth);
+
+        syncCenterPadding();
+        ScrollTrigger.addEventListener("refreshInit", syncCenterPadding);
+
+        const tween = gsap.fromTo(
+          track,
+          { x: 0 },
+          {
+            x: () => -getDistance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: viewport,
+              start: "top top",
+              end: () => `+=${Math.max(getDistance(), viewport.clientWidth * 0.35)}`,
+              scrub: true,
+              pin: true,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
           },
-        });
-        return () => st.kill();
+        );
+
+        return () => {
+          ScrollTrigger.removeEventListener("refreshInit", syncCenterPadding);
+          tween.scrollTrigger?.kill();
+          tween.kill();
+        };
       });
       return () => mm.revert();
     },
-    { scope: pinRef, dependencies: [mounted] },
+    { scope: viewportRef, dependencies: [mounted] },
   );
 
   return (
     <section
       ref={revealRef}
-      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#f6f3ec_0%,#f1ece1_100%)] text-navy"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[#0a0f4c] text-[#eaeefc]"
     >
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(70%_50%_at_0%_0%,rgba(217,228,252,0.5)_0%,transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_100%_100%,rgba(245,235,220,0.6)_0%,transparent_64%)]" />
-      </div>
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_80%_0%,rgba(37,99,235,0.22)_0%,transparent_58%)]"
+        aria-hidden
+      />
 
-      {/* ── Desktop pinned stepper (mounted only) ── */}
+      <PageRail className="relative z-[1] hidden pt-[clamp(48px,6vw,72px)] pb-[clamp(28px,4vw,40px)] min-[900px]:block">
+        <Header dark reveal={false} />
+      </PageRail>
+
       {mounted && (
         <div
-          ref={pinRef}
-          className="relative z-[1] hidden min-h-[100svh] flex-col justify-center py-[clamp(72px,9vw,120px)] min-[900px]:flex"
+          ref={viewportRef}
+          className="sys-show-viewport relative z-[1] hidden h-[min(100dvh,860px)] w-full items-center overflow-hidden min-[900px]:flex"
         >
-          <PageRail>
-            <Header />
-
-            <div className="mt-[clamp(40px,5vw,64px)] grid grid-cols-[1fr_1.1fr] items-center gap-x-14">
-              {/* left: stepping list */}
-              <ul className="m-0 flex list-none flex-col gap-5 p-0">
-                {SYSTEM_STEPS.map((step, i) => {
-                  const on = i === active;
-                  return (
-                    <li key={step.term} className="flex items-center gap-4">
-                      <span
-                        className={`size-2.5 shrink-0 rounded-full transition-all duration-300 ${
-                          on
-                            ? "scale-125 bg-primary shadow-[0_0_14px_rgba(37,99,235,0.7)]"
-                            : "bg-[rgba(10,15,76,0.18)]"
-                        }`}
-                      />
-                      <span
-                        className={`font-[family-name:var(--font-gotham)] text-[clamp(20px,2.4vw,28px)] font-bold tracking-[-0.02em] transition-all duration-300 ${
-                          on ? "text-navy" : "text-[rgba(10,15,76,0.32)]"
-                        }`}
-                      >
-                        {step.term}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {/* right: swapping glass stat card (image + stat) */}
-              <div className="relative min-h-[420px]">
-                {SYSTEM_STEPS.map((step, i) => (
-                  <div
-                    key={step.term}
-                    className={`absolute inset-0 flex flex-col overflow-hidden rounded-[28px] border border-[rgba(10,15,76,0.08)] bg-white/85 p-5 shadow-[0_24px_70px_-34px_rgba(10,15,76,0.28)] backdrop-blur-md transition-all duration-500 sm:p-6 ${
-                      i === active
-                        ? "opacity-100 translate-y-0"
-                        : "pointer-events-none translate-y-3 opacity-0"
-                    }`}
-                  >
-                    <MediaSlot
-                      label={`${step.term} — visual`}
-                      ratio="16/9"
-                      tone={i === 3 ? "dark" : "blue"}
-                      rounded={16}
-                      className="w-full"
-                    />
-                    <div className="mt-auto flex items-center gap-4 pt-6">
-                      <IconBadge icon={step.icon} size={48} tone={i === 3 ? "navy" : "soft"} />
-                      <div>
-                        <span className="font-[family-name:var(--font-inter)] text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-                          {step.statLabel}
-                        </span>
-                        <p className="mt-0.5 font-[family-name:var(--font-gotham)] text-[clamp(20px,2.4vw,28px)] font-bold leading-tight text-navy">
-                          {step.statValue}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* bridge: the suspension span completes at the peak */}
-            <BridgeLine shape="span" on="light" className="mt-[clamp(32px,4vw,52px)] h-[56px] w-full" />
-          </PageRail>
+          <div
+            ref={trackRef}
+            className="sys-show-track flex h-[min(68vh,680px)] items-stretch gap-[clamp(16px,2vw,24px)] will-change-transform"
+          >
+            {SYSTEM_STEPS.map((step, i) => (
+              <ShowcaseCard
+                key={step.term}
+                step={step}
+                index={i}
+                total={SYSTEM_STEPS.length}
+              />
+            ))}
+          </div>
         </div>
       )}
 
-      {/* ── Readable fallback: static stack (mobile + no-JS + reduced motion) ── */}
       <div
         className={`relative z-[1] min-h-[100svh] flex-col justify-center py-[clamp(96px,12vw,150px)] ${
           mounted ? "flex min-[900px]:hidden" : "flex"
         }`}
       >
         <PageRail>
-          <Header />
+          <Header dark />
           <div className="mt-[clamp(40px,5vw,64px)] grid grid-cols-1 gap-5 min-[760px]:grid-cols-2">
             {SYSTEM_STEPS.map((step, i) => (
               <StepCard key={step.term} step={step} index={i} reveal />
