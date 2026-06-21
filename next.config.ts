@@ -8,6 +8,25 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
   },
+  images: {
+    localPatterns: [
+      {
+        pathname: "/kids/illustrations/**",
+        // Omit search — allows cache-busting query strings (e.g. ?v=2)
+      },
+      { pathname: "/rocket_kid.png" },
+      { pathname: "/rocket_no-bg.png" },
+      { pathname: "/small-astronaut.png" },
+      { pathname: "/character_speakingclub.png" },
+      { pathname: "/logo-dark.svg" },
+    ],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

@@ -1,0 +1,27 @@
+---
+description: Never use em dashes in user-facing Bridgeway copy
+alwaysApply: true
+---
+
+# No em dashes in copy
+
+Do **not** use the em dash character (`—`, U+2014) in any user-facing text:
+headlines, body, CTAs, alt text, metadata, labels, FAQ, data files consumed by UI.
+
+## Use instead
+
+| Instead of | Use |
+|---|---|
+| `One idea — another` | `One idea, another` or `One idea. Another` |
+| `Step title — detail` | `Step title: detail` or two sentences |
+| `alt="Rocket — learning"` | `alt="Rocket, learning"` or a period |
+
+## Allowed
+
+- **En dash** (`–`) in ranges only: `5–8`, `Pre-A1–B2+`
+- Em dashes in **code comments**, internal docs, commit messages
+
+## When adapting from source decks
+
+`references/bridgeway-page-copy.md` may contain em dashes from the PDF. Rewrite
+them when implementing UI copy.

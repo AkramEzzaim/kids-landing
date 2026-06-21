@@ -11,6 +11,9 @@ build and treat this as a real site, not a draft gallery. So:
   handoffs (use `Placeholder` blocks in code).
 - **Responsive**, fluid layouts (mobile → desktop). No fixed canvas.
 - **Real copy verbatim, never lorem.**
+- **No em dashes (—) in user-facing copy.** Use a comma, colon, period, or a
+  second sentence instead. En dashes in numeric ranges (e.g. `5–8`) are fine.
+  Code comments and docs are exempt.
 
 ## Brand
 
