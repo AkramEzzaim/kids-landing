@@ -1,245 +1,405 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
-import { MediaSlot } from "@/components/patterns/media-slot";
-import { registerGsap, gsap, SplitText, useGSAP, useScrollReveal } from "@/lib/motion";
+import { MagneticButton } from "@/components/patterns/magnetic-button";
+import { Button } from "@/components/ui/button";
+import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
+import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { HOW_IT_WORKS } from "@/components/sections/_intensive-data";
 
 registerGsap();
 
 /* ============================================================
-   "How it works" — navy. Capsule's StickyCols content-swap, rebuilt to
-   Bridgeway standards: a pinned, scrubbed stage where the text panel swaps
-   01 → 02 → 03 (SplitText line rolls) beside a clip-path image wipe.
-
-   Reveal-safe: mount-gate + matchMedia, scoped GSAP, distinct `hiw-` hooks
-   (no global `.col` selectors → no collision with other pinned sections).
-   Touch / reduced-motion / no-JS get the readable numbered-step stack below.
-   Image is a MediaSlot placeholder (asset handoff).
+   "How it works" — pinned diagonal step cards (Process pattern from
+   wiammahmoudy). Ribbon draw, FIFO card entrance/exit, parallax tilt,
+   frosted title blur strip, post-pin CTA. Bridgeway navy palette.
    ============================================================ */
 
 const STEPS = HOW_IT_WORKS;
 
-function Header() {
+const CARD_POS = [
+  { left: "0%", top: "24%", rotate: -5, z: 10 },
+  { left: "33%", top: "44%", rotate: 4, z: 20 },
+  { left: "66%", top: "64%", rotate: -4, z: 30 },
+] as const;
+
+function StepCard({ step, index }: { step: (typeof STEPS)[number]; index: number }) {
+  const pos = CARD_POS[index];
+  const Icon = step.icon;
+
   return (
-    <div data-reveal className="max-w-[720px]">
-      <div className="mb-4">
-        <Eyebrow dark tick={false}>
-          How it works
-        </Eyebrow>
+    <article
+      className="hiw-card group relative block w-full min-[900px]:absolute min-[900px]:w-[clamp(18rem,25vw,23rem)] min-[900px]:left-(--pl) min-[900px]:top-(--pt)"
+      style={
+        {
+          "--pl": pos.left,
+          "--pt": pos.top,
+          zIndex: pos.z,
+        } as React.CSSProperties
+      }
+    >
+      <div className="hiw-card-inner flex min-h-80 flex-col rounded-[28px] bg-white p-8 text-navy shadow-[0_30px_60px_-25px_rgba(10,15,76,0.45)] ring-1 ring-[rgba(10,15,76,0.06)] sm:p-10">
+        <div className="flex items-center justify-between gap-4">
+          <span
+            className="grid size-12 place-content-center rounded-2xl bg-blue-soft text-primary"
+            aria-hidden
+          >
+            <Icon className="size-6" strokeWidth={2} />
+          </span>
+          <span className="font-[family-name:var(--font-inter)] text-[11px] font-semibold uppercase tracking-[0.18em] text-[rgba(10,15,76,0.4)]">
+            Step {step.num}
+          </span>
+        </div>
+        <h3
+          className="mt-7 font-[family-name:var(--font-gotham)] font-bold leading-tight text-navy"
+          style={{
+            fontSize: "clamp(1.6rem, 2.4vw, 2.1rem)",
+            letterSpacing: "-0.03em",
+          }}
+        >
+          {step.title}
+        </h3>
+        <p className="mt-4 font-[family-name:var(--font-inter)] text-[1rem] leading-relaxed text-[var(--color-text-muted)]">
+          {step.body}
+        </p>
       </div>
-      <h2 className="font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] font-bold leading-[1.08] tracking-[-0.02em] text-[#f3f6ff]">
-        Three steps in,{" "}
-        <span className="text-[#7da0ff]">you&apos;re moving.</span>
+    </article>
+  );
+}
+
+function HowItWorksHeader() {
+  return (
+    <div className="hiw-head relative z-20 mb-8 max-w-2xl sm:mb-10">
+      <p className="hiw-sub mb-6 font-[family-name:var(--font-inter)] text-[13px] font-medium uppercase tracking-[0.16em] text-[#8ea6ff]">
+        How it works
+      </p>
+      <h2 className="hiw-title m-0 font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] font-bold leading-[1.08] tracking-[-0.02em] text-[#f3f6ff]">
+        <CaretRevealText lead="Three steps in," accent="you're moving." tone="dark" />
       </h2>
     </div>
   );
 }
 
-function StepBlock({ step }: { step: (typeof STEPS)[number] }) {
+function HowItWorksCards({ desktop = false }: { desktop?: boolean }) {
   return (
-    <>
-      <div className="flex items-center gap-3">
-        <span className="font-[family-name:var(--font-gotham)] text-[clamp(14px,1.4vw,16px)] font-bold tracking-[0.18em] text-[#8ea6ff]">
-          {step.num}
-        </span>
-        <span className="h-px w-10 bg-[rgba(160,178,255,0.4)]" />
-      </div>
-      <h3 className="hiw-line mt-5 font-[family-name:var(--font-gotham)] text-[clamp(26px,3.4vw,44px)] font-bold leading-[1.04] tracking-[-0.02em] text-[#f3f6ff]">
-        {step.title}
-      </h3>
-      <p className="hiw-line mt-4 max-w-[34ch] font-[family-name:var(--font-inter)] text-[clamp(16px,1.7vw,20px)] leading-[1.55] text-[#c5cdf2]">
-        {step.body}
-      </p>
-    </>
+    <div
+      className={`hiw-cards relative z-10 flex flex-col gap-6 ${
+        desktop ? "min-[900px]:mt-2 min-[900px]:block min-[900px]:h-[clamp(26rem,38vh,34rem)] min-[900px]:gap-0" : ""
+      }`}
+    >
+      {STEPS.map((step, i) => (
+        <StepCard key={step.num} step={step} index={i} />
+      ))}
+    </div>
   );
 }
 
-export function IeHowItWorks() {
-  const revealRef = useScrollReveal<HTMLElement>();
-  const pinRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+function prefersReducedMotion() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
+export function IeHowItWorks() {
+  const root = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const ribbonRef = useRef<SVGPathElement>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   useGSAP(
     () => {
+      if (!mounted) return;
+
       const pin = pinRef.current;
-      const stage = stageRef.current;
-      if (!pin || !stage) return;
+      if (!pin) return;
 
+      const reduce = prefersReducedMotion();
       const mm = gsap.matchMedia();
-      mm.add(
-        "(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const slides = gsap.utils.toArray<HTMLElement>(".hiw-slide", stage);
-          const images = gsap.utils.toArray<HTMLElement>(".hiw-image", stage);
-          if (slides.length < 2) return;
 
-          // SplitText each slide's lines into masks so they roll on swap.
-          const splits: SplitText[] = [];
-          slides.forEach((slide) => {
-            slide.querySelectorAll<HTMLElement>(".hiw-line").forEach((el) => {
-              splits.push(
-                new SplitText(el, { type: "lines", linesClass: "hiw-split-line" }),
-              );
-            });
-          });
-          stage.querySelectorAll<HTMLElement>(".hiw-split-line").forEach((line) => {
-            line.style.overflow = "hidden";
-            line.innerHTML = `<span class="hiw-split-inner inline-block">${line.innerHTML}</span>`;
-          });
+      mm.add("(max-width: 899px)", () => {
+        const mobile = mobileRef.current;
+        if (!mobile) return;
 
-          // Initial: slide 1 visible; the rest stacked, lines hidden below masks.
-          gsap.set(slides, { autoAlpha: 0 });
-          gsap.set(slides[0], { autoAlpha: 1 });
-          slides.slice(1).forEach((slide) => {
-            gsap.set(slide.querySelectorAll(".hiw-split-inner"), { yPercent: 110 });
-          });
-          // Images: first shown, rest clip-wiped closed (collapsed on the right).
-          gsap.set(images, { clipPath: "inset(0% 0% 0% 100%)" });
-          gsap.set(images[0], { clipPath: "inset(0% 0% 0% 0%)" });
-
-          const STEP = 1;
-          const tl = gsap.timeline({
-            defaults: { ease: "power2.inOut" },
+        gsap.set(gsap.utils.toArray(".hiw-card-inner", mobile), { rotate: 0, y: 0 });
+        if (reduce) {
+          gsap.set(gsap.utils.toArray(".hiw-card", mobile), { opacity: 1, y: 0 });
+          return;
+        }
+        gsap.fromTo(
+          gsap.utils.toArray(".hiw-card", mobile),
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power3.out",
+            stagger: 0.12,
             scrollTrigger: {
-              trigger: pin,
-              start: "top top",
-              end: () => `+=${(slides.length - 1) * 90}%`,
-              pin: true,
-              scrub: 1,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
+              trigger: mobile.querySelector(".hiw-cards"),
+              start: "top 85%",
+              toggleActions: "play reverse play reverse",
             },
+          },
+        );
+      });
+
+      mm.add("(min-width: 900px)", () => {
+        const ribbon = ribbonRef.current;
+        const cards = gsap.utils.toArray<HTMLElement>(".hiw-card", pin);
+        const inners = gsap.utils.toArray<HTMLElement>(".hiw-card-inner", pin);
+
+        if (reduce) {
+          gsap.set(cards, { opacity: 1, y: 0, yPercent: -50 });
+          gsap.set(inners, { rotate: 0, y: 0 });
+          if (pin.querySelector(".hiw-head")) gsap.set(pin.querySelector(".hiw-head"), { y: 0 });
+          if (pin.querySelector(".hiw-title")) driveCaretReveal(pin.querySelector(".hiw-title"), 1);
+          if (ribbon) gsap.set(ribbon, { strokeDashoffset: 0, opacity: 1 });
+          return;
+        }
+
+        if (ribbon) {
+          const len = ribbon.getTotalLength();
+          gsap.set(ribbon, {
+            strokeDasharray: len,
+            strokeDashoffset: len,
+            opacity: 1,
           });
+        }
 
-          for (let i = 1; i < slides.length; i++) {
-            const prev = slides[i - 1];
-            const next = slides[i];
-            const label = `swap-${i}`;
-            tl.addLabel(label);
-            // prev text rolls up + fades; next rolls in.
-            tl.to(prev, { autoAlpha: 0, duration: STEP }, label)
-              .to(
-                prev.querySelectorAll(".hiw-split-inner"),
-                { yPercent: -110, stagger: 0.06, duration: STEP },
-                label,
-              )
-              .to(next, { autoAlpha: 1, duration: STEP }, label)
-              .to(
-                next.querySelectorAll(".hiw-split-inner"),
-                { yPercent: 0, stagger: 0.08, duration: STEP },
-                `${label}+=${STEP * 0.15}`,
-              );
-            // image wipe: prev closes left→right, next opens (Capsule clip wipe).
-            tl.to(
-              images[i - 1],
-              { clipPath: "inset(0% 100% 0% 0%)", duration: STEP },
-              label,
-            ).to(
-              images[i],
-              { clipPath: "inset(0% 0% 0% 0%)", duration: STEP },
-              label,
-            );
-          }
+        const baseTilt = [-5, 4, -4];
 
-          return () => {
-            tl.scrollTrigger?.kill();
-            tl.kill();
-            splits.forEach((s) => s.revert());
-          };
-        },
-      );
+        const head = pin.querySelector<HTMLElement>(".hiw-head");
+        const title = pin.querySelector<HTMLElement>(".hiw-title");
+        const sub = pin.querySelector<HTMLElement>(".hiw-sub");
+
+        gsap.set(cards, { y: 140, yPercent: -50, opacity: 0 });
+        gsap.set(inners, { rotate: (i) => baseTilt[i] ?? 0, y: 0 });
+        if (head) gsap.set(head, { y: 0 });
+        if (sub) gsap.set(sub, { y: 22, opacity: 0 });
+        if (title) driveCaretReveal(title, 0);
+
+        ScrollTrigger.refresh();
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: pin,
+            start: "top top",
+            end: "+=3000",
+            pin: true,
+            scrub: 1,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (sub) {
+          tl.to(sub, { y: 0, opacity: 1, ease: "power3.out", duration: 0.08 }, 0);
+        }
+
+        if (title) {
+          const titleP = { p: 0 };
+          tl.to(
+            titleP,
+            {
+              p: 1,
+              ease: "none",
+              duration: 0.18,
+              onUpdate: () => driveCaretReveal(title, titleP.p),
+            },
+            0.02,
+          );
+        }
+
+        if (ribbon) {
+          tl.to(ribbon, { strokeDashoffset: 0, ease: "none", duration: 0.5 }, 0);
+        }
+
+        tl.to(cards[0], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.08);
+        tl.to(cards[1], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.22);
+        tl.to(cards[2], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.36);
+
+        const drift = [-46, -26, -64];
+        inners.forEach((inner, i) => {
+          tl.fromTo(inner, { y: 0 }, { y: drift[i] ?? -40, ease: "none", duration: 1 }, 0);
+          tl.fromTo(
+            inner,
+            { rotate: baseTilt[i] ?? 0 },
+            { rotate: (baseTilt[i] ?? 0) * -0.5, ease: "sine.inOut", duration: 1 },
+            0,
+          );
+        });
+
+        if (head) {
+          tl.to(head, { y: -160, ease: "none", duration: 1 }, 0);
+        }
+
+        tl.to(cards[0], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.74);
+        tl.to(cards[1], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.81);
+        tl.to(cards[2], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.88);
+
+        if (svgRef.current) {
+          tl.to(
+            svgRef.current,
+            { yPercent: -120, xPercent: 12, ease: "power2.in", duration: 0.28 },
+            0.72,
+          );
+        }
+
+        return () => {
+          tl.scrollTrigger?.kill();
+          tl.kill();
+        };
+      });
+
+      if (reduce) {
+        gsap.set(".hiw-cta", { scale: 1, opacity: 1 });
+        gsap.set(".hiw-cta-item", { y: 0, opacity: 1, filter: "blur(0px)" });
+      } else {
+        gsap.fromTo(
+          ".hiw-cta",
+          { scale: 0.86, opacity: 0.35 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".hiw-cta",
+              start: "top 95%",
+              end: "top 45%",
+              scrub: 1,
+            },
+          },
+        );
+        gsap.fromTo(
+          ".hiw-cta-item",
+          { y: 26, opacity: 0, filter: "blur(6px)" },
+          {
+            y: 0,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: 0.8,
+            ease: "power3.out",
+            stagger: 0.1,
+            scrollTrigger: {
+              trigger: ".hiw-cta",
+              start: "top 66%",
+              toggleActions: "play reverse play reverse",
+            },
+          },
+        );
+      }
+
+      if (typeof window !== "undefined" && document.readyState !== "complete") {
+        window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
+      }
+
       return () => mm.revert();
     },
-    { scope: pinRef, dependencies: [mounted] },
+    { scope: root, dependencies: [mounted] },
   );
 
   return (
     <section
-      ref={revealRef}
-      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] text-[#eaeefc]"
+      ref={root}
+      className="relative rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] text-[#eaeefc]"
     >
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_-10%,#1e3a8a_0%,rgba(30,58,138,0)_55%)]" />
-      </div>
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_-10%,#1e3a8a_0%,rgba(30,58,138,0)_55%)]"
+        aria-hidden
+      />
 
-      {/* ── Desktop pinned swap (mounted + fine pointer only) ── */}
       {mounted && (
         <div
           ref={pinRef}
-          className="relative z-[1] hidden min-h-[100svh] flex-col justify-center overflow-hidden py-[clamp(48px,6vw,80px)] min-[900px]:flex"
+          className="hiw-pin relative hidden min-h-screen flex-col justify-start overflow-hidden px-0 pt-[clamp(88px,11vh,128px)] pb-16 min-[900px]:flex sm:pb-20"
         >
-          <PageRail>
-            <Header />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 z-40 h-24 bg-[#0a0f4c]/25 backdrop-blur-[6px]"
+            style={{
+              maskImage: "linear-gradient(to bottom, black 50%, transparent 100%)",
+              WebkitMaskImage: "linear-gradient(to bottom, black 50%, transparent 100%)",
+            }}
+          />
 
-            <div
-              ref={stageRef}
-              className="mt-[clamp(40px,5vw,64px)] grid grid-cols-[1fr_1.05fr] items-center gap-[clamp(32px,5vw,72px)]"
-            >
-              {/* left: swapping text panel (slides layered) */}
-              <div className="relative min-h-[clamp(280px,34vh,360px)]">
-                {STEPS.map((step) => (
-                  <div key={step.num} className="hiw-slide absolute inset-0 flex flex-col justify-center">
-                    <StepBlock step={step} />
-                  </div>
-                ))}
-              </div>
+          <svg
+            ref={svgRef}
+            className="pointer-events-none absolute inset-x-0 top-[36%] z-0 h-[48%] w-full overflow-visible"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <path
+              ref={ribbonRef}
+              d="M-25,58 C0,58 16,40 30,40 C44,40 46,82 60,82 C74,82 78,46 92,46 C108,46 112,52 125,52"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={7}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-primary/80"
+            />
+          </svg>
 
-              {/* right: clip-wiping image stack (placeholders) */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[clamp(24px,2.6vw,40px)]">
-                {STEPS.map((step) => (
-                  <div key={step.num} className="hiw-image absolute inset-0">
-                    <MediaSlot
-                      label={`Step ${step.num} — ${step.title}`}
-                      ratio="4/3"
-                      tone="blue"
-                      rounded={0}
-                      className="!absolute !inset-0 size-full"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
+          <PageRail className="relative z-10">
+            <HowItWorksHeader />
+            <HowItWorksCards desktop />
           </PageRail>
         </div>
       )}
 
-      {/* ── Readable fallback: numbered-step stack (mobile + no-JS + reduced motion) ── */}
       <div
-        className={`relative z-[1] min-h-[100svh] flex-col justify-center py-[clamp(96px,12vw,150px)] ${
-          mounted ? "flex min-[900px]:hidden" : "flex"
+        ref={mobileRef}
+        className={`relative flex flex-col justify-center py-16 sm:py-20 ${
+          mounted ? "min-[900px]:hidden" : ""
         }`}
       >
         <PageRail>
-          <Header />
-          <ol className="mt-[clamp(40px,5vw,64px)] m-0 flex list-none flex-col gap-px overflow-hidden rounded-[24px] border border-[rgba(160,178,255,0.16)] p-0">
-            {STEPS.map((step) => (
-              <li
-                key={step.num}
-                data-reveal
-                className="flex items-start gap-5 bg-[rgba(217,228,252,0.04)] p-[clamp(20px,4vw,32px)]"
-              >
-                <span className="font-[family-name:var(--font-gotham)] text-[clamp(15px,3.5vw,18px)] font-bold tracking-[0.12em] text-[#8ea6ff]">
-                  {step.num}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-[family-name:var(--font-gotham)] text-[clamp(19px,4.5vw,24px)] font-bold leading-tight text-[#f3f6ff]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 font-[family-name:var(--font-inter)] text-[clamp(15px,3.5vw,17px)] leading-[1.55] text-[#c5cdf2]">
-                    {step.body}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <HowItWorksHeader />
+          <HowItWorksCards />
         </PageRail>
       </div>
+
+      <PageRail className="relative z-[1] pb-20 pt-4 sm:pb-28 lg:pb-32">
+        <div className="hiw-cta relative overflow-hidden rounded-[2rem] bg-[linear-gradient(120deg,#2563eb_0%,#1d3fd6_100%)] px-8 py-16 text-center text-white shadow-[0_40px_90px_-40px_rgba(37,99,235,0.7)] sm:px-12 sm:py-20 lg:py-24">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/10 blur-2xl"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-[#0a0f4c]/20 blur-2xl"
+          />
+          <div className="relative mx-auto max-w-3xl">
+            <p className="hiw-cta-item mb-6 font-[family-name:var(--font-inter)] text-[13px] font-medium uppercase tracking-[0.16em] text-[#cdd9ff]">
+              Ready to start
+            </p>
+            <HedCursorEntry
+              lead="Begin the"
+              accent="five-week intensive."
+              tone="dark"
+              align="center"
+              size="clamp(2.75rem, 6vw, 5rem)"
+              className="hiw-cta-title [&_.hce-char--lead]:!text-white [&_.hce-char--accent]:!text-white [&_.hce-line]:whitespace-nowrap [&_.hce-title]:tracking-[-0.035em] [&_.hce-title]:leading-[1.02]"
+            />
+            <p className="hiw-cta-item mx-auto mt-6 max-w-xl font-[family-name:var(--font-inter)] text-[clamp(16px,1.8vw,19px)] leading-[1.58] text-[#cdd9ff]">
+              Check your level, confirm the fit, then enroll. Momentum starts on day one.
+            </p>
+            <div className="hiw-cta-item mt-10 flex flex-wrap items-center justify-center gap-3.5">
+              <MagneticButton variant="primary" strength={0.5}>
+                Enroll Now
+              </MagneticButton>
+              <Button variant="ghost" dark>
+                Take Free Level Test
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PageRail>
     </section>
   );
 }

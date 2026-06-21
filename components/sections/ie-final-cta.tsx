@@ -3,86 +3,85 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
-import { BridgeLine } from "@/components/patterns/bridge-line";
-import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
+import { Starfield, type Pointer } from "@/components/starfield";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 
 registerGsap();
 
 /* ============================================================
    Final CTA — navy, accent-flooded. Caret headline + blur subline +
-   CTAs + foot line. Phase 1 reveal-safe (caret on enter, blur scrubbed).
-   Phase 2: magnetic button + accent sweep.
+   CTAs + foot line. Calmer starfield + cursor glow (matches hero).
    ============================================================ */
 
 export function IeFinalCta() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const root = useRef<HTMLElement>(null);
   const scope = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<Pointer>({ x: 0, y: 0, nx: 0, ny: 0 });
   const [subPlay, setSubPlay] = useState(false);
 
-  // Scrubbed scale: the section grows in toward full as it reaches center,
-  // then shrinks back down as it leaves the viewport. Subtle (0.92 → 1 → 0.92),
-  // transforms-only. Resting/SSR state stays scale:1, so content is always
-  // visible; reduced-motion/touch get no scrub at all.
   useGSAP(
     () => {
-      const section = sectionRef.current;
-      if (!section) return;
+      const el = root.current!;
+      const rect = el.getBoundingClientRect();
+      gsap.set(glowRef.current, { x: rect.width / 2, y: rect.height * 0.32 });
 
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          })
-          .fromTo(
-            section,
-            { scale: 0.92, transformOrigin: "center center", force3D: true },
-            { scale: 1 },
-          )
-          .to(section, { scale: 0.92 });
-
-        return () => {
-          tl.scrollTrigger?.kill();
-          tl.kill();
-        };
+      const xTo = gsap.quickTo(glowRef.current, "x", {
+        duration: 0.7,
+        ease: "power3.out",
+      });
+      const yTo = gsap.quickTo(glowRef.current, "y", {
+        duration: 0.7,
+        ease: "power3.out",
       });
 
-      return () => mm.revert();
+      const onMove = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        xTo(x);
+        yTo(y);
+        pointer.current = {
+          x,
+          y,
+          nx: (x / r.width) * 2 - 1,
+          ny: (y / r.height) * 2 - 1,
+        };
+      };
+      el.addEventListener("pointermove", onMove);
+
+      gsap.from(glowRef.current, {
+        autoAlpha: 0,
+        scale: 0.85,
+        duration: 1.6,
+        ease: "power2.out",
+      });
+
+      return () => el.removeEventListener("pointermove", onMove);
     },
-    { scope: sectionRef },
+    { scope: root },
   );
 
   return (
     <section
-      ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(110px,14vw,180px)] text-[#eaeefc] will-change-transform"
+      ref={root}
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(110px,14vw,180px)] text-[#eaeefc]"
     >
-      {/* full-bleed media backdrop + navy scrim for legibility */}
+      {/* full-bleed backdrop + navy scrim for legibility */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <MediaSlot
-          label="Final CTA backdrop"
-          ratio="21/9"
-          tone="dark"
-          rounded={0}
-          className="absolute inset-0 h-full w-full opacity-40"
-        />
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,#0a0f4c_0%,#101a5e_48%,#1d3fd6_100%)] opacity-35" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,15,76,0.82)_0%,rgba(0,5,62,0.92)_100%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_120%,rgba(37,99,235,0.4)_0%,transparent_60%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_-10%,#1e3a8a_0%,rgba(30,58,138,0)_55%)]" />
       </div>
 
-      <PageRail ref={scope} className="relative z-[1] flex flex-col items-center text-center">
+      <Starfield pointer={pointer} density={0.55} />
+      <div ref={glowRef} className="hero-glow" aria-hidden />
+
+      <PageRail ref={scope} className="relative z-[2] flex flex-col items-center text-center">
         <HedCursorEntry
           as="h2"
           align="center"
@@ -120,14 +119,7 @@ export function IeFinalCta() {
           </Button>
         </div>
 
-        {/* bridge lands here */}
-        <BridgeLine
-          shape="land"
-          on="dark"
-          className="mt-[clamp(28px,4vw,48px)] h-[56px] w-full max-w-[720px]"
-        />
-
-        <p className="mt-[clamp(20px,2.5vw,32px)] font-[family-name:var(--font-inter)] text-[13.5px] tracking-[0.04em] text-[#7d85b8]">
+        <p className="mt-[clamp(28px,4vw,48px)] font-[family-name:var(--font-inter)] text-[13.5px] tracking-[0.04em] text-[#7d85b8]">
           5 weeks · 5 classes/week · groups of 5–8 · 4490 MDL
         </p>
       </PageRail>

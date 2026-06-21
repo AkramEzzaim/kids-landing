@@ -30,7 +30,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Bridgeway Design Lab",
-  description: "Draft gallery — not production.",
+  description: "Draft gallery, not production.",
   icons: { icon: "/favicon.svg" },
 };
 

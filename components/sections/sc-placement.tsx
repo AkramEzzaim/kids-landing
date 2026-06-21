@@ -390,7 +390,7 @@ const PANELS = [
     headline: "Level is too high",
     body: "Speaking confidence drops and you start holding back.",
     caption:
-      "A group that moves too fast quietly trains hesitation — especially in live speaking moments.",
+      "A group that moves too fast quietly trains hesitation, especially in live speaking moments.",
     metrics: [
       { label: "Confidence", value: "Erodes in live use" },
       { label: "Participation", value: "You hold back" },
@@ -418,7 +418,7 @@ const PANELS = [
     headline: "The Bridgeway Difference",
     body: "Placement shapes four things.",
     caption:
-      "Placement protects your time — comfort, pace, participation, and return.",
+      "Placement protects your time: comfort, pace, participation, and return.",
     points: [
       {
         term: "Comfort",

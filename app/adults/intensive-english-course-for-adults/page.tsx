@@ -11,7 +11,7 @@ import { SiteFooter } from "@/components/site-footer";
 export const metadata: Metadata = {
   title: "Intensive English Course for Adults | 5 Weeks, 5 Classes/Week | Bridgeway",
   description:
-    "A faster online English course for adults — five weeks, five live classes a week, small groups. Momentum from real structure, not empty promises.",
+    "A faster online English course for adults: five weeks, five live classes a week, small groups. Momentum from real structure, not empty promises.",
 };
 
 export default function IntensiveEnglishCourseForAdults() {

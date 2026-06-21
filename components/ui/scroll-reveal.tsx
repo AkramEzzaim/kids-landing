@@ -87,7 +87,7 @@ const ScrollReveal = ({
       const blurFrom = enableBlur ? `blur(${blurStrength}px)` : "blur(0px)";
 
       const showFinal = () => {
-        gsap.set(el, { rotate: 0, transformOrigin: origin });
+        gsap.set(el, { autoAlpha: 1, rotate: 0, transformOrigin: origin });
         gsap.set(words, { opacity: 1, filter: "blur(0px)" });
       };
 
@@ -102,14 +102,17 @@ const ScrollReveal = ({
           return;
         }
 
-        gsap.set(el, { rotate: baseRotation, transformOrigin: origin });
+        if (!play) {
+          gsap.set(el, { autoAlpha: 0 });
+          return;
+        }
+
+        gsap.set(el, { autoAlpha: 1, rotate: baseRotation, transformOrigin: origin });
         gsap.set(words, {
           opacity: baseOpacity,
           filter: blurFrom,
           willChange: "opacity, filter",
         });
-
-        if (!play) return;
 
         const tl = gsap.timeline({
           onComplete: () => {

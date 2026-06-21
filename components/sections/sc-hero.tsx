@@ -59,7 +59,7 @@ export function ScHero() {
             color="#aab2e0"
             textClassName="hero-sub-text"
           >
-            A structured speaking format for adults who need English to stay active — more live practice, better confidence.
+            A structured speaking format for adults who need English to stay active: more live practice, better confidence.
           </ScrollReveal>
         </div>
 

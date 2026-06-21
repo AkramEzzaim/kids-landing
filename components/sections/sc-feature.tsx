@@ -38,7 +38,7 @@ const LEFT_CHIPS: ChipDef[] = [
   {
     big: "4",
     small: "sessions / month",
-    detail: "Four sessions every month keep speaking regular — harder to abandon than a drop-in room.",
+    detail: "Four sessions every month keep speaking regular, harder to abandon than a drop-in room.",
     icon: LuCalendarDays,
     side: "left",
   },
@@ -54,14 +54,14 @@ const RIGHT_CHIPS: ChipDef[] = [
   {
     big: "790 MDL",
     small: "/ month",
-    detail: "One clear monthly price for a structured speaking format — not an open-ended drop-in fee.",
+    detail: "One clear monthly price for a structured speaking format, not an open-ended drop-in fee.",
     icon: LuWallet,
     side: "right",
   },
   {
     big: "Live",
     small: "real practice",
-    detail: "Real-time guided conversation — active speaking, not passive listening or solo drills.",
+    detail: "Real-time guided conversation: active speaking, not passive listening or solo drills.",
     icon: LuRadio,
     side: "right",
   },

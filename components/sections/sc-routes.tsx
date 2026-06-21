@@ -45,7 +45,7 @@ const ROUTES: readonly Route[] = [
     name: "Adults",
     icon: LuUser,
     blurb:
-      "For adults who need English to stay active — structured groups, clear placement, and a weekly rhythm built around real life.",
+      "For adults who need English to stay active: structured groups, clear placement, and a weekly rhythm built around real life.",
     week: [
       { label: "Mon", value: 6 },
       { label: "Tue", value: 4 },
@@ -89,7 +89,7 @@ const ROUTES: readonly Route[] = [
     name: "Business",
     icon: LuBriefcase,
     blurb:
-      "Practical workplace English for teams and professionals — meetings, email, and presentations, taught around your schedule.",
+      "Practical workplace English for teams and professionals: meetings, email, and presentations, taught around your schedule.",
     week: [
       { label: "Mon", value: 8, peak: true },
       { label: "Tue", value: 5 },
@@ -111,7 +111,7 @@ const ROUTES: readonly Route[] = [
     name: "Kids",
     icon: LuBlocks,
     blurb:
-      "Playful, structured foundations that build real comprehension — small groups where younger learners stay engaged and confident.",
+      "Playful, structured foundations that build real comprehension: small groups where younger learners stay engaged and confident.",
     week: [
       { label: "Mon", value: 4 },
       { label: "Tue", value: 6 },
@@ -306,7 +306,7 @@ export function ScRoutes() {
                 containerClassName="w-full"
                 textClassName="!font-normal !leading-[1.68] text-right max-[899px]:!text-left"
               >
-                From everyday adults to teens and businesses — pick the route that
+                From everyday adults to teens and businesses, pick the route that
                 fits, and we shape the level, group, and rhythm around it.
               </ScrollReveal>
             </div>

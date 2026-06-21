@@ -10,7 +10,6 @@ registerGsap();
 /**
  * Dark starfield hero base — the world all three hero variants live in.
  * Owns: navy gradient bg, canvas starfield, a cursor-following glow (smooth
- * lag via gsap.quickTo), the faint blueprint grid, a shared pointer ref, and
  * the safe-reveal flag (adds `.gsap-ready` so children only hide once GSAP is
  * confirmed running — content is visible by default otherwise).
  *
@@ -22,6 +21,8 @@ export function HeroDark({
   header = true,
   bottomRounded = false,
   fullViewport = false,
+  className = "",
+  starDensity = 1,
   children,
 }: {
   minHeight?: number;
@@ -30,6 +31,8 @@ export function HeroDark({
   bottomRounded?: boolean;
   /** Lock hero to a fixed viewport height with top-aligned content. */
   fullViewport?: boolean;
+  className?: string;
+  starDensity?: number;
   children: React.ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -90,6 +93,7 @@ export function HeroDark({
         "hero-dark flex flex-col",
         fullViewport && "min-h-[110vh] h-[110vh]",
         bottomRounded && "hero-dark--rounded-bottom",
+        className,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -100,9 +104,8 @@ export function HeroDark({
         minHeight: fullViewport ? undefined : `max(${minHeight}px, 100svh)`,
       }}
     >
-      <Starfield pointer={pointer} />
+      <Starfield pointer={pointer} density={starDensity} />
       <div ref={glowRef} className="hero-glow" />
-      <div className="hero-grid" />
       {header && <div className="relative z-50 shrink-0"><SiteHeader /></div>}
       <div
         className={

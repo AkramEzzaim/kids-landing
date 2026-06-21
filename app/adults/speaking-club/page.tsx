@@ -6,7 +6,7 @@ import { ScWho } from "@/components/sections/sc-who";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
-  title: "Adults Speaking Club — Bridgeway",
+  title: "Adults Speaking Club | Bridgeway",
   description:
     "More speaking practice for adults who need English to stay active. A structured, level-based monthly speaking format. 4 sessions / month · 790 MDL.",
 };
