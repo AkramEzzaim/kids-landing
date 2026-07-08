@@ -46,6 +46,16 @@ export const BUILT_PAGE_GROUPS: BuiltPageGroup[] = [
       },
     ],
   },
+  {
+    label: "Company",
+    pages: [
+      {
+        href: "/why-bridgeway",
+        title: "Why Bridgeway",
+        description: "A better system. The connected path from entry to progression.",
+      },
+    ],
+  },
 ];
 
 export const BUILT_PAGES = BUILT_PAGE_GROUPS.flatMap((group) => group.pages);

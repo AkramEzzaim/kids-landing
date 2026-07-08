@@ -26,7 +26,7 @@ const RESOURCE_LINKS = [
   { label: "Contact", href: "#" },
 ] as const;
 
-const BRIDGEWAY_LINKS = [{ label: "Why us?", href: "#" }] as const;
+const BRIDGEWAY_LINKS = [{ label: "Why us?", href: "/why-bridgeway" }] as const;
 
 const LEGAL_LINKS = [
   { label: "Privacy", href: "#" },
