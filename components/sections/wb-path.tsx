@@ -30,7 +30,7 @@ const WAYPOINTS: Waypoint[] = [
 
 /* Timeline positions per waypoint: fraction of the path draw at which the
    node sits (nodes are evenly spaced along x, so even fractions read true). */
-const NODE_AT = [0.02, 0.25, 0.5, 0.75, 0.97];
+const NODE_AT = [0.02, 0.24, 0.47, 0.7, 0.9];
 
 export function WbPath() {
   const ref = useRef<HTMLElement>(null);
