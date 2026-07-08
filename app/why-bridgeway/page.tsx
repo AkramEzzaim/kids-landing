@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { WbHero } from "@/components/sections/wb-hero";
 import { WbPath } from "@/components/sections/wb-path";
+import { WbPillars } from "@/components/sections/wb-pillars";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default function WhyBridgewayPage() {
     <main className="page-stack">
       <WbHero />
       <WbPath />
+      <WbPillars />
       <SiteFooter />
     </main>
   );
