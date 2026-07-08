@@ -3,6 +3,7 @@ import { WbHero } from "@/components/sections/wb-hero";
 import { WbPath } from "@/components/sections/wb-path";
 import { WbPillars } from "@/components/sections/wb-pillars";
 import { WbVsGeneric } from "@/components/sections/wb-vs-generic";
+import { WbProof } from "@/components/sections/wb-proof";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function WhyBridgewayPage() {
       <WbPath />
       <WbPillars />
       <WbVsGeneric />
+      <WbProof />
       <SiteFooter />
     </main>
   );
