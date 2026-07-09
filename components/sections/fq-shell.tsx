@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { FqHero } from "./fq-hero";
 import { FqGrain } from "./fq-ui";
 import { FqJumpList } from "./fq-jump-list";
+import { FqIndexTrack } from "./fq-index-track";
 import { FqCategoryBlock } from "./fq-category-block";
 import { FqMatrix } from "./fq-matrix";
 import { FqFinalCta } from "./fq-final-cta";
@@ -18,6 +19,7 @@ export function FqShell() {
     <div className="relative rounded-[var(--radius-section)] bg-[#06081C]">
       <FqHero query={query} onQueryChange={setQuery} />
       <FqSearchResults query={query} />
+      <FqIndexTrack />
       <FqJumpList />
       {FAQ_CATEGORIES.map((cat) => (
         <Fragment key={cat.id}>
@@ -26,7 +28,6 @@ export function FqShell() {
         </Fragment>
       ))}
       <FqFinalCta />
-      {/* FqIndexTrack (Task 7) */}
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
         <FqGrain />
       </div>

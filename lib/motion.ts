@@ -13,6 +13,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
@@ -27,6 +28,7 @@ export function registerGsap() {
   if (registered || typeof window === "undefined") return;
   gsap.registerPlugin(
     ScrollTrigger,
+    ScrollToPlugin,
     SplitText,
     CustomEase,
     DrawSVGPlugin,
@@ -168,6 +170,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
 export {
   gsap,
   ScrollTrigger,
+  ScrollToPlugin,
   SplitText,
   CustomEase,
   DrawSVGPlugin,
