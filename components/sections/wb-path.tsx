@@ -66,6 +66,10 @@ export function WbPath() {
           0,
         );
 
+        /* Depth: the soft underlay drifts slightly against the crisp line.
+           Nodes/chips stay anchored; only the shadow layer moves. */
+        tl.fromTo(".wbp-line-soft", { y: 6 }, { y: -6, ease: "none", duration: 1 }, 0);
+
         nodes.forEach((node, i) => {
           tl.from(node, { scale: 0, transformOrigin: "50% 50%", autoAlpha: 0, duration: 0.06 }, NODE_AT[i]);
         });

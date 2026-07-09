@@ -3,12 +3,48 @@
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
-import { useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+
+registerGsap();
 
 const PROOF_CHIPS = ["CEFR", "Guided flow", "14-day refund"];
 
 export function WbProof() {
   const ref = useScrollReveal<HTMLElement>();
+
+  useGSAP(
+    () => {
+      const root = ref.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+        const tween = gsap.fromTo(
+          ".wbpr-media",
+          { yPercent: 5 },
+          {
+            yPercent: -5,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+        return () => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: ref },
+  );
 
   return (
     <section
@@ -35,7 +71,7 @@ export function WbProof() {
           </ul>
         </div>
 
-        <div data-reveal className="order-1 min-[900px]:order-2">
+        <div data-reveal className="wbpr-media order-1 min-[900px]:order-2">
           <MediaSlot label="Blueprint-like framework drafted on dark paper" ratio="4/5" />
         </div>
       </PageRail>
