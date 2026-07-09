@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { FqHero } from "./fq-hero";
 import { FqGrain } from "./fq-ui";
+import { FqJumpList } from "./fq-jump-list";
+import { FqCategoryBlock } from "./fq-category-block";
+import { FAQ_CATEGORIES } from "./_faq-data";
 
 /** FAQ page shell — owns the matte ground, the grain pass, and search state. */
 export function FqShell() {
@@ -11,7 +14,14 @@ export function FqShell() {
   return (
     <div className="relative rounded-[var(--radius-section)] bg-[#06081C]">
       <FqHero query={query} onQueryChange={setQuery} />
-      {/* FqSearchResults (Task 6) · FqIndexTrack (Task 7) · category blocks + FqMatrix (Tasks 3–4) · FqFinalCta (Task 5) */}
+      <FqJumpList />
+      {FAQ_CATEGORIES.map((cat) => (
+        <Fragment key={cat.id}>
+          <FqCategoryBlock category={cat} />
+          {/* FqMatrix lands here after courses-formats in Task 4 */}
+        </Fragment>
+      ))}
+      {/* FqSearchResults (Task 6) · FqIndexTrack (Task 7) · FqFinalCta (Task 5) */}
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
         <FqGrain />
       </div>
