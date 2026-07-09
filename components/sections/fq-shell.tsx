@@ -6,6 +6,7 @@ import { FqGrain } from "./fq-ui";
 import { FqJumpList } from "./fq-jump-list";
 import { FqCategoryBlock } from "./fq-category-block";
 import { FqMatrix } from "./fq-matrix";
+import { FqFinalCta } from "./fq-final-cta";
 import { FAQ_CATEGORIES } from "./_faq-data";
 
 /** FAQ page shell — owns the matte ground, the grain pass, and search state. */
@@ -22,7 +23,8 @@ export function FqShell() {
           {cat.id === "courses-formats" && <FqMatrix />}
         </Fragment>
       ))}
-      {/* FqSearchResults (Task 6) · FqIndexTrack (Task 7) · FqFinalCta (Task 5) */}
+      <FqFinalCta />
+      {/* FqSearchResults (Task 6) · FqIndexTrack (Task 7) */}
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
         <FqGrain />
       </div>
