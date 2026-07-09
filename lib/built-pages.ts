@@ -54,6 +54,11 @@ export const BUILT_PAGE_GROUPS: BuiltPageGroup[] = [
         title: "Why Bridgeway",
         description: "A better system. The connected path from entry to progression.",
       },
+      {
+        href: "/faq",
+        title: "FAQ",
+        description: "Clear answers before you start. The full index of questions.",
+      },
     ],
   },
 ];
