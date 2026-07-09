@@ -15,7 +15,7 @@ import {
 } from "react-icons/lu";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 import { FAQ_CATEGORIES } from "./_faq-data";
-import { MONO } from "./fq-ui";
+import { MONO, useCursorDrift } from "./fq-ui";
 
 registerGsap();
 
@@ -118,6 +118,7 @@ export function FqIndexTrack() {
     },
     { scope: root },
   );
+  useCursorDrift(root);
 
   const onPanelKeyDown = (event: KeyboardEvent<HTMLAnchorElement>, i: number) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;

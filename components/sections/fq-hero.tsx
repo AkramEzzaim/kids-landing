@@ -7,7 +7,7 @@ import { PageRail } from "@/components/ui/page-rail";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { registerGsap, useGSAP, heroReveal } from "@/lib/motion";
 import { FAQ_HERO, FAQ_CATEGORIES } from "./_faq-data";
-import { MONO } from "./fq-ui";
+import { MONO, useCursorDrift } from "./fq-ui";
 
 registerGsap();
 
@@ -20,7 +20,7 @@ export function FqHero({
   query: string;
   onQueryChange: (value: string) => void;
 }) {
-  const scope = useRef<HTMLDivElement>(null);
+  const scope = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
@@ -28,9 +28,13 @@ export function FqHero({
     },
     { scope },
   );
+  useCursorDrift(scope);
 
   return (
-    <section className="relative flex min-h-[92svh] flex-col overflow-hidden border-b border-[rgba(140,156,220,0.20)]">
+    <section
+      ref={scope}
+      className="relative flex min-h-[92svh] flex-col overflow-hidden border-b border-[rgba(140,156,220,0.20)]"
+    >
       {/* Higgsfield hero loop mounts here (Task 9) */}
       <div className="relative z-50 shrink-0">
         <SiteHeader />
@@ -48,7 +52,7 @@ export function FqHero({
         className="absolute bottom-[22%] right-[10%] hidden h-[120px] w-px bg-[rgba(140,156,220,0.20)] min-[900px]:block"
       />
 
-      <div ref={scope} className="relative z-[2] flex flex-1 flex-col justify-center">
+      <div className="relative z-[2] flex flex-1 flex-col justify-center">
         <PageRail className="max-w-[880px] pb-[clamp(72px,9vw,110px)] pt-[clamp(40px,6vw,72px)] text-center">
           <p data-reveal className={`${MONO} text-[#AAB2E0]`}>
             {FAQ_HERO.eyebrow} · 09 categories · {QUESTION_COUNT} answers indexed
