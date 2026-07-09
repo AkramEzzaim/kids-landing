@@ -7,6 +7,7 @@ import { FqJumpList } from "./fq-jump-list";
 import { FqCategoryBlock } from "./fq-category-block";
 import { FqMatrix } from "./fq-matrix";
 import { FqFinalCta } from "./fq-final-cta";
+import { FqSearchResults } from "./fq-search-results";
 import { FAQ_CATEGORIES } from "./_faq-data";
 
 /** FAQ page shell — owns the matte ground, the grain pass, and search state. */
@@ -16,6 +17,7 @@ export function FqShell() {
   return (
     <div className="relative rounded-[var(--radius-section)] bg-[#06081C]">
       <FqHero query={query} onQueryChange={setQuery} />
+      <FqSearchResults query={query} />
       <FqJumpList />
       {FAQ_CATEGORIES.map((cat) => (
         <Fragment key={cat.id}>
@@ -24,7 +26,7 @@ export function FqShell() {
         </Fragment>
       ))}
       <FqFinalCta />
-      {/* FqSearchResults (Task 6) · FqIndexTrack (Task 7) */}
+      {/* FqIndexTrack (Task 7) */}
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
         <FqGrain />
       </div>
