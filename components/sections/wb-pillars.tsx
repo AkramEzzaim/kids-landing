@@ -71,8 +71,8 @@ export function WbPillars() {
         /* Hover lift: quiet quickTo rise + micro-scale per cell. */
         const cells = gsap.utils.toArray<HTMLElement>(".wbpl-cell-a, .wbpl-cell-b", root);
         const cleanups = cells.map((cell) => {
-          const yTo = gsap.quickTo(cell, "y", { duration: 0.4, ease: "lux" });
-          const sTo = gsap.quickTo(cell, "scale", { duration: 0.4, ease: "lux" });
+          const yTo = gsap.quickTo(cell, "y", { duration: 0.4, ease: "lux", overwrite: "auto" });
+          const sTo = gsap.quickTo(cell, "scale", { duration: 0.4, ease: "lux", overwrite: "auto" });
           const enter = () => {
             yTo(-6);
             sTo(1.015);
