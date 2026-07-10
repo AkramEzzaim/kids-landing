@@ -15,7 +15,12 @@ export function FqCategoryBlock({ category }: { category: FaqCategory }) {
 
   // Deep link: /faq#<question-id> opens that row and scrolls to it.
   useEffect(() => {
-    const hash = decodeURIComponent(window.location.hash.slice(1));
+    let hash = "";
+    try {
+      hash = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
     if (!hash) return;
     if (category.questions.some((q) => q.id === hash)) {
       setOpen(hash);

@@ -13,7 +13,7 @@ import {
   LuRuler,
   LuTrendingUp,
 } from "react-icons/lu";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, ScrollTrigger } from "@/lib/motion";
 import { FAQ_CATEGORIES } from "./_faq-data";
 import { MONO, useCursorDrift } from "./fq-ui";
 
@@ -34,6 +34,7 @@ const ICONS: Record<string, IconType> = {
 /** Pinned horizontal category catalog. Desktop + motion only (jump list is the fallback). */
 export function FqIndexTrack() {
   const root = useRef<HTMLElement>(null);
+  const stRef = useRef<ScrollTrigger | null>(null);
 
   useGSAP(
     () => {
@@ -102,16 +103,21 @@ export function FqIndexTrack() {
 
         // Rail click → scrub to that panel's progress.
         const st = tween.scrollTrigger!;
+        stRef.current = st;
         const onTick = (event: Event) => {
           const i = Number((event.currentTarget as HTMLElement).dataset.index);
           gsap.to(window, {
             duration: 0.8,
             ease: "power2.inOut",
             scrollTo: st.start + ((st.end - st.start) * i) / (panels.length - 1),
+            autoKill: true,
           });
         };
         ticks.forEach((tick) => tick.addEventListener("click", onTick));
-        return () => ticks.forEach((tick) => tick.removeEventListener("click", onTick));
+        return () => {
+          ticks.forEach((tick) => tick.removeEventListener("click", onTick));
+          stRef.current = null;
+        };
       });
 
       return () => mm.revert();
@@ -127,7 +133,18 @@ export function FqIndexTrack() {
       event.key === "ArrowRight"
         ? Math.min(i + 1, FAQ_CATEGORIES.length - 1)
         : Math.max(i - 1, 0);
-    document.getElementById(`fq-panel-link-${next}`)?.focus();
+    const target = document.getElementById(`fq-panel-link-${next}`);
+    target?.focus({ preventScroll: true });
+
+    const st = stRef.current;
+    if (st) {
+      gsap.to(window, {
+        duration: 0.5,
+        ease: "power2.inOut",
+        scrollTo: st.start + ((st.end - st.start) * next) / (FAQ_CATEGORIES.length - 1),
+        autoKill: true,
+      });
+    }
   };
 
   return (
@@ -135,7 +152,7 @@ export function FqIndexTrack() {
       ref={root}
       id="faq-index"
       aria-label="Category index"
-      className="relative hidden overflow-hidden border-b border-[rgba(140,156,220,0.20)] min-[900px]:motion-safe:block"
+      className="relative hidden overflow-clip border-b border-[rgba(140,156,220,0.20)] min-[900px]:motion-safe:block"
     >
       {/* depth layers */}
       <div

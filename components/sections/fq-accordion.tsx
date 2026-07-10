@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LuPlus } from "react-icons/lu";
+import { ScrollTrigger } from "@/lib/motion";
 
 /** One index row. Answer stays in the DOM when collapsed (SEO + AI citation). */
 export function FqAccordionItem({
@@ -55,6 +56,11 @@ export function FqAccordionItem({
         id={`${id}-panel`}
         role="region"
         aria-labelledby={`${id}-btn`}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget && event.propertyName === "grid-template-rows") {
+            ScrollTrigger.refresh();
+          }
+        }}
         className={`grid transition-all duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         }`}
