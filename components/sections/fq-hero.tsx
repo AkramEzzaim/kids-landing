@@ -5,6 +5,7 @@ import { LuSearch } from "react-icons/lu";
 import { SiteHeader } from "@/components/site-header";
 import { PageRail } from "@/components/ui/page-rail";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
+import { FqHeroMedia } from "@/components/sections/fq-hero-media";
 import { registerGsap, useGSAP, heroReveal } from "@/lib/motion";
 import { FAQ_HERO, FAQ_CATEGORIES } from "./_faq-data";
 import { MONO, useCursorDrift } from "./fq-ui";
@@ -35,7 +36,7 @@ export function FqHero({
       ref={scope}
       className="relative flex min-h-[92svh] flex-col overflow-hidden border-b border-[rgba(140,156,220,0.20)]"
     >
-      {/* Higgsfield hero loop mounts here (Task 9) */}
+      <FqHeroMedia />
       <div className="relative z-50 shrink-0">
         <SiteHeader />
       </div>
