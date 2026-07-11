@@ -11,6 +11,8 @@ import {
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import type { PageSegment } from "@/lib/page-segment";
+import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
 
 registerGsap();
 
@@ -133,7 +135,8 @@ function addFloatEnter(
  * Viewport block (~70vh) — scales 0.7 → 1 while scrolling through the section.
  * Title uses HedCursorEntry; copy uses ScrollReveal blur word stagger.
  */
-export function ScLevelFramework() {
+export function ScLevelFramework({ segment = "adults" }: { segment?: PageSegment }) {
+  const { pathwayLabel, pathwayHeading } = getLevelsGroupsContent(segment).starting;
   const root = useRef<HTMLDivElement>(null);
   const copyStarted = useRef(false);
 
@@ -256,7 +259,7 @@ export function ScLevelFramework() {
           <FloatCard block={5} enterX={-180} enterY={120} className="bottom-[10%] left-[3%] z-[2] hidden w-[min(220px,28vw)] min-[900px]:block">
             <div className={`${CARD} p-4`}>
               <p className="font-[family-name:var(--font-inter)] text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-                Adults pathway
+                {pathwayLabel}
               </p>
               <p className="mt-1 font-[family-name:var(--font-gotham)] text-[22px] font-bold tracking-[-0.02em] text-navy">
                 A1 to C2
@@ -340,7 +343,7 @@ export function ScLevelFramework() {
                 textClassName="!font-bold !tracking-[-0.02em]"
                 onComplete={triggerBody}
               >
-                Adults pathway: A1 to C2
+                {pathwayHeading}
               </ScrollReveal>
             </div>
 

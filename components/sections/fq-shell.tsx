@@ -2,7 +2,6 @@
 
 import { Fragment, useState } from "react";
 import { FqHero } from "./fq-hero";
-import { FqGrain } from "./fq-ui";
 import { FqJumpList } from "./fq-jump-list";
 import { FqIndexTrack } from "./fq-index-track";
 import { FqCategoryBlock } from "./fq-category-block";
@@ -11,12 +10,16 @@ import { FqFinalCta } from "./fq-final-cta";
 import { FqSearchResults } from "./fq-search-results";
 import { FAQ_CATEGORIES } from "./_faq-data";
 
-/** FAQ page shell — owns the matte ground, the grain pass, and search state. */
+/**
+ * FAQ page shell — owns search state. Returns a Fragment so each section is a
+ * direct child of main.page-stack (white page field + --page-stack-gap reveal
+ * each section's rounded corners, like every other page).
+ */
 export function FqShell() {
   const [query, setQuery] = useState("");
 
   return (
-    <div className="relative rounded-[var(--radius-section)] bg-[#06081C]">
+    <>
       <FqHero query={query} onQueryChange={setQuery} />
       <FqSearchResults query={query} />
       <FqIndexTrack />
@@ -28,9 +31,6 @@ export function FqShell() {
         </Fragment>
       ))}
       <FqFinalCta />
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
-        <FqGrain />
-      </div>
-    </div>
+    </>
   );
 }

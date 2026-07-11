@@ -11,20 +11,12 @@ import ScrollReveal from "@/components/ui/scroll-reveal";
 import { BorderGlow } from "@/components/ui/border-glow";
 import { useScrollReveal } from "@/lib/motion";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
-import { IS_THIS_YOU_RIGHT, IS_THIS_YOU_NOT_YET } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();
 
-/* ============================================================
-   "Intensive isn't for everyone." — Qualifier (this, not that).
-   Desktop: pinned 100svh stage — header parts in on scroll, cards
-   reveal one-by-one, both hold, then cards are destroyed and the
-   banner line reveals centered, centered, word-by-word.
-   Mobile / reduced motion: readable static stack.
-   ============================================================ */
-
-const BANNER_TEXT =
-  "Pick the rhythm that makes your effort compound, not the one that just looks harder.";
+type IsThisYouContent = ReturnType<typeof getIntensiveContent>["isThisYou"];
 
 /** BorderGlow presets — royal blue edge trace on frosted cards. */
 const GLOW_ACTIVE = {
@@ -109,11 +101,11 @@ function Row({ text, kind }: { text: string; kind: "ok" | "no" }) {
   );
 }
 
-function RightCard() {
+function RightCard({ content }: { content: IsThisYouContent }) {
   return (
-    <CardHeadingBlock heading="Right if you" media="Adult learner in their rhythm">
+    <CardHeadingBlock heading={content.rightHeading} media={content.rightMedia}>
       <ul className="m-0 mt-5 flex list-none flex-col gap-3.5 p-0">
-        {IS_THIS_YOU_RIGHT.map((t) => (
+        {content.right.map((t) => (
           <Row key={t} text={t} kind="ok" />
         ))}
       </ul>
@@ -121,11 +113,11 @@ function RightCard() {
   );
 }
 
-function NotYetCard() {
+function NotYetCard({ content }: { content: IsThisYouContent }) {
   return (
-    <CardHeadingBlock heading="Not yet if you" muted media="Steadier pace, a lighter week">
+    <CardHeadingBlock heading={content.notYetHeading} muted media={content.notYetMedia}>
       <ul className="m-0 mt-5 flex list-none flex-col gap-3.5 p-0">
-        {IS_THIS_YOU_NOT_YET.map((t) => (
+        {content.notYet.map((t) => (
           <Row key={t} text={t} kind="no" />
         ))}
       </ul>
@@ -168,16 +160,16 @@ function CardHeadingBlock({
   );
 }
 
-function StaticHeader() {
+function StaticHeader({ content }: { content: IsThisYouContent }) {
   return (
     <div className="grid grid-cols-1 gap-8 min-[900px]:grid-cols-2 min-[900px]:items-end">
       <div data-reveal>
         <div className="mb-4">
-          <Eyebrow tick={false}>The right rhythm</Eyebrow>
+          <Eyebrow tick={false}>{content.eyebrow}</Eyebrow>
         </div>
         <CaretScrub
-          lead="Intensive isn't "
-          accent="for everyone."
+          lead={content.lead}
+          accent={content.accent}
           size="clamp(28px, 4vw, 46px)"
         />
       </div>
@@ -196,24 +188,25 @@ function StaticHeader() {
           containerClassName="w-full"
           textClassName="!font-normal !leading-[1.62] min-[900px]:text-right"
         >
-          And that&apos;s the point. It works when the rhythm fits you.
+          {content.subtitle}
         </ScrollReveal>
       </div>
     </div>
   );
 }
 
-function StaticBanner() {
+function StaticBanner({ banner }: { banner: string }) {
   return (
     <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(120deg,#2563eb_0%,#1d3fd6_100%)] p-7 text-center text-white shadow-[0_30px_70px_-24px_rgba(37,99,235,0.55)] sm:p-9">
       <p className="relative m-0 font-[family-name:var(--font-gotham)] text-[clamp(17px,1.9vw,22px)] font-bold leading-snug">
-        {BANNER_TEXT}
+        {banner}
       </p>
     </div>
   );
 }
 
-export function IeIsThisYou() {
+export function IeIsThisYou({ segment = "adults" }: { segment?: PageSegment }) {
+  const content = getIntensiveContent(segment).isThisYou;
   const root = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -496,15 +489,15 @@ export function IeIsThisYou() {
               <div className="grid grid-cols-1 gap-8 min-[900px]:grid-cols-2 min-[900px]:items-end">
                 <div>
                   <div className="q-eyebrow mb-4">
-                    <Eyebrow tick={false}>The right rhythm</Eyebrow>
+                    <Eyebrow tick={false}>{content.eyebrow}</Eyebrow>
                   </div>
                   <h2 className="q-title m-0 font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] font-bold leading-[1.08] tracking-[-0.02em] text-navy">
-                    <CaretRevealText lead="Intensive isn't " accent="for everyone." />
+                    <CaretRevealText lead={content.lead} accent={content.accent} />
                   </h2>
                 </div>
                 <div className="max-w-[440px] min-[900px]:justify-self-end min-[900px]:text-right">
                   <BlurWords
-                    text="And that's the point. It works when the rhythm fits you."
+                    text={content.subtitle}
                     wordClass="q-sub-word"
                     className="m-0 font-[family-name:var(--font-inter)] text-[clamp(16px,1.6vw,18px)] font-normal leading-[1.62] text-[var(--color-text-muted)] min-[900px]:text-right"
                   />
@@ -519,7 +512,7 @@ export function IeIsThisYou() {
                   data-depth="0.68"
                   data-side="left"
                 >
-                  <RightCard />
+                  <RightCard content={content} />
                 </div>
               </article>
               <article className="q-card q-card--right will-change-transform">
@@ -528,7 +521,7 @@ export function IeIsThisYou() {
                   data-depth="0.54"
                   data-side="right"
                 >
-                  <NotYetCard />
+                  <NotYetCard content={content} />
                 </div>
               </article>
             </div>
@@ -542,7 +535,7 @@ export function IeIsThisYou() {
               ref={bannerTextRef}
               className="q-banner-text relative m-0 max-w-[920px] text-center font-[family-name:var(--font-gotham)] text-[clamp(22px,2.8vw,32px)] font-bold leading-[1.22] tracking-[-0.02em] text-navy will-change-[transform,opacity,filter]"
             >
-              {BANNER_TEXT}
+              {content.banner}
             </p>
           </div>
         </div>
@@ -555,7 +548,7 @@ export function IeIsThisYou() {
         }`}
       >
         <PageRail>
-          <StaticHeader />
+          <StaticHeader content={content} />
           <div className="mt-[clamp(40px,5vw,64px)] grid grid-cols-1 gap-5 min-[700px]:grid-cols-2">
             <article data-reveal>
               <div
@@ -563,7 +556,7 @@ export function IeIsThisYou() {
                 data-depth="0.68"
                 data-side="left"
               >
-                <RightCard />
+                <RightCard content={content} />
               </div>
             </article>
             <article data-reveal>
@@ -572,12 +565,12 @@ export function IeIsThisYou() {
                 data-depth="0.54"
                 data-side="right"
               >
-                <NotYetCard />
+                <NotYetCard content={content} />
               </div>
             </article>
           </div>
           <div data-reveal className="mt-6">
-            <StaticBanner />
+            <StaticBanner banner={content.banner} />
           </div>
         </PageRail>
       </div>

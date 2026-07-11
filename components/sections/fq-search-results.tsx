@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { PageRail } from "@/components/ui/page-rail";
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { ScrollTrigger } from "@/lib/motion";
 import { FAQ_CATEGORIES } from "./_faq-data";
 import { FqAccordionItem } from "./fq-accordion";
-import { MONO } from "./fq-ui";
+import { LABEL } from "./fq-ui";
 
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -50,25 +51,28 @@ export function FqSearchResults({ query }: { query: string }) {
   }, [active, count]);
 
   return (
-    <section aria-label="Search results">
+    <>
       <p aria-live="polite" className="sr-only">
         {active ? `${count} answers found` : ""}
       </p>
       {active && (
-        <div className="border-b border-[rgba(140,156,220,0.20)] py-[clamp(40px,6vw,72px)]">
+        <section
+          aria-label="Search results"
+          className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] py-[clamp(48px,7vw,80px)] text-navy"
+        >
           <PageRail className="max-w-[880px]">
-            <p className={`${MONO} text-[#AAB2E0]`}>{count} answers found</p>
+            <Eyebrow>{count} answers found</Eyebrow>
             {count === 0 ? (
-              <p className="mt-6 font-[family-name:var(--font-inter)] text-[16px] leading-[1.65] text-[#AAB2E0]">
+              <p className="mt-6 font-[family-name:var(--font-inter)] text-[16px] leading-[1.65] text-[var(--color-text-muted)]">
                 No matches in the index. Try a shorter term, or ask us directly on WhatsApp.
               </p>
             ) : (
               groups.map(({ cat, hits }) => (
                 <div key={cat.id} className="mt-10">
-                  <p className={`${MONO} text-primary`}>
+                  <p className={`${LABEL} text-primary tabular-nums`}>
                     {cat.num} · {cat.title}
                   </p>
-                  <ul className="m-0 mt-3 list-none border-t border-[rgba(140,156,220,0.20)] p-0">
+                  <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
                     {hits.map((item) => (
                       <FqAccordionItem
                         key={item.id}
@@ -86,8 +90,8 @@ export function FqSearchResults({ query }: { query: string }) {
               ))
             )}
           </PageRail>
-        </div>
+        </section>
       )}
-    </section>
+    </>
   );
 }

@@ -8,6 +8,8 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { Starfield, type Pointer } from "@/components/starfield";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();
 
@@ -16,7 +18,8 @@ registerGsap();
    CTAs + foot line. Calmer starfield + cursor glow (matches hero).
    ============================================================ */
 
-export function IeFinalCta() {
+export function IeFinalCta({ segment = "adults" }: { segment?: PageSegment }) {
+  const finalCta = getIntensiveContent(segment).finalCta;
   const root = useRef<HTMLElement>(null);
   const scope = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
@@ -86,8 +89,8 @@ export function IeFinalCta() {
           as="h2"
           align="center"
           tone="dark"
-          lead="Ready for"
-          accent="the faster route?"
+          lead={finalCta.lead}
+          accent={finalCta.accent}
           size="clamp(32px, 5vw, 60px)"
           style={{ lineHeight: 1.06, letterSpacing: "-0.03em", textWrap: "balance" }}
           onComplete={() => setSubPlay(true)}
@@ -106,7 +109,7 @@ export function IeFinalCta() {
             containerClassName="w-full"
             textClassName="!font-normal !leading-[1.58] text-center"
           >
-            If the rhythm fits, this is where momentum starts.
+            {finalCta.sub}
           </ScrollReveal>
         </div>
 
@@ -120,7 +123,7 @@ export function IeFinalCta() {
         </div>
 
         <p className="mt-[clamp(28px,4vw,48px)] font-[family-name:var(--font-inter)] text-[13.5px] tracking-[0.04em] text-[#7d85b8]">
-          5 weeks · 5 classes/week · groups of 5–8 · 4490 MDL
+          {finalCta.support}
         </p>
       </PageRail>
     </section>

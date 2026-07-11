@@ -15,6 +15,11 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
+import type { PageSegment } from "@/lib/page-segment";
+import {
+  getLevelsGroupsContent,
+  type PlacementPanel,
+} from "@/components/sections/_levels-groups-data";
 
 registerGsap();
 
@@ -30,8 +35,6 @@ const SCROLL_HOLD_LAST = 320;
 const SCROLL_TRANSITION = 1400; // Increased to give the multi-stage camera sequence breathing room
 const SCROLL_FINALE = 1040;
 const WAVE_COVERAGE_BUFFER = 2.15; // Slightly bumped for guaranteed viewport coverage across unusual displays
-const FINALE_COPY =
-  "For adults, the right starting point is not a detail. It is one of the strongest drivers of progress.";
 const PANEL_ENTER_X = 52;
 const PANEL_ENTER_Y = 40;
 const PANEL_EXIT_X = -28;
@@ -59,7 +62,7 @@ function splitFinaleWords(text: string, keyPrefix: string) {
   );
 }
 
-function FinaleHeadline({ light = false }: { light?: boolean }) {
+function FinaleHeadline({ light = false, copy }: { light?: boolean; copy: string }) {
   const tone = light ? "text-[#f3f6ff]" : "text-navy";
 
   return (
@@ -67,7 +70,7 @@ function FinaleHeadline({ light = false }: { light?: boolean }) {
       className={`wp-finale-headline mx-auto w-full max-w-[min(920px,92vw)] font-[family-name:var(--font-gotham)] text-[clamp(28px,4.2vw,48px)] font-bold leading-[1.15] tracking-[-0.02em] text-balance ${tone}`}
     >
       <span className="wp-finale-root block" style={{ transformOrigin: "50% 50%" }}>
-        <span className="block text-center">{splitFinaleWords(FINALE_COPY, "fin")}</span>
+        <span className="block text-center">{splitFinaleWords(copy, "fin")}</span>
       </span>
     </h2>
   );
@@ -369,91 +372,7 @@ function setupMobileFinale(section: HTMLElement) {
   });
 }
 
-const PANELS = [
-  {
-    id: "low",
-    menuTitle: "Level is too low",
-    headline: "Level is too low",
-    body: "The course feels slow, redundant, and frustrating.",
-    caption:
-      "When the level sits below your real ability, every session feels like repetition instead of progress.",
-    metrics: [
-      { label: "Pace", value: "Feels redundant" },
-      { label: "Motivation", value: "Drops quickly" },
-      { label: "ROI", value: "Time feels wasted" },
-    ],
-    variant: "risk" as const,
-  },
-  {
-    id: "high",
-    menuTitle: "Level is too high",
-    headline: "Level is too high",
-    body: "Speaking confidence drops and you start holding back.",
-    caption:
-      "A group that moves too fast quietly trains hesitation, especially in live speaking moments.",
-    metrics: [
-      { label: "Confidence", value: "Erodes in live use" },
-      { label: "Participation", value: "You hold back" },
-      { label: "Momentum", value: "Hard to sustain" },
-    ],
-    variant: "risk" as const,
-  },
-  {
-    id: "group",
-    menuTitle: "Group fit is weak",
-    headline: "Group fit is weak",
-    body: "Participation becomes harder and momentum breaks.",
-    caption:
-      "Even the right level fails when the group rhythm, pace, and participation style do not match you.",
-    metrics: [
-      { label: "Engagement", value: "Inconsistent" },
-      { label: "Rhythm", value: "Breaks early" },
-      { label: "Progress", value: "Feels uneven" },
-    ],
-    variant: "risk" as const,
-  },
-  {
-    id: "difference",
-    menuTitle: "The Bridgeway Difference",
-    headline: "The Bridgeway Difference",
-    body: "Placement shapes four things.",
-    caption:
-      "Placement protects your time: comfort, pace, participation, and return.",
-    points: [
-      {
-        term: "Comfort",
-        detail: "How confident you feel speaking up.",
-        icon: LuSparkles,
-        tile: "white",
-        badge: "soft",
-      },
-      {
-        term: "Pace",
-        detail: "Challenged without burning out.",
-        icon: LuGauge,
-        tile: "royal",
-        badge: "blue",
-      },
-      {
-        term: "Participation",
-        detail: "Active engagement, not passive listening.",
-        icon: LuUsers,
-        tile: "soft",
-        badge: "blue",
-      },
-      {
-        term: "ROI",
-        detail: "Every hour feels worth your time.",
-        icon: LuTrendingUp,
-        tile: "navy",
-        badge: "blue",
-      },
-    ],
-    variant: "difference" as const,
-  },
-] as const;
-
-type Panel = (typeof PANELS)[number];
+type Panel = PlacementPanel;
 
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
@@ -897,7 +816,7 @@ function PanelCard({ panel, index }: { panel: Panel; index: number }) {
               className="wp-diff-grid m-0 mt-6 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4"
               aria-label="What placement shapes"
             >
-              {panel.points.map((item) => (
+              {(panel.points ?? []).map((item) => (
                 <DifferenceFlipTile key={item.term} item={item} />
               ))}
             </ul>
@@ -923,7 +842,7 @@ function PanelCard({ panel, index }: { panel: Panel; index: number }) {
 
             {"metrics" in panel && (
               <div className="mt-8 rounded-[14px] border border-[rgba(10,15,76,0.08)] bg-[#f5f7fc] px-6 py-2">
-                {panel.metrics.map((metric) => (
+                {(panel.metrics ?? []).map((metric) => (
                   <MetricRow key={metric.label} {...metric} />
                 ))}
               </div>
@@ -943,7 +862,9 @@ function PanelCaption({ panel }: { panel: Panel }) {
   );
 }
 
-export function ScPlacement() {
+export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
+  const placementCopy = getLevelsGroupsContent(segment).placement;
+  const panels = placementCopy.panels;
   const root = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const pinStageRef = useRef<HTMLDivElement>(null);
@@ -1415,12 +1336,12 @@ export function ScPlacement() {
       <PageRail className="relative z-[1]">
         <header className="wp-intro w-full">
           <div data-wp-intro className="mb-4">
-            <Eyebrow tick={false}>Why placement matters for adults</Eyebrow>
+            <Eyebrow tick={false}>{placementCopy.eyebrow}</Eyebrow>
           </div>
 
           <HedCursorEntry
-            lead="For adults, the wrong level"
-            accent="costs the most"
+            lead={placementCopy.lead}
+            accent={placementCopy.accent}
             size="clamp(28px, 4.2vw, 48px)"
             onComplete={triggerSubtitle}
           />
@@ -1439,8 +1360,7 @@ export function ScPlacement() {
                 containerClassName="w-full"
                 textClassName="!font-normal !leading-[1.68] text-right max-[899px]:!text-left"
               >
-                Wrong placement slows progress and weakens confidence. For adults,
-                fit matters because time does.
+                {placementCopy.subtitle}
               </ScrollReveal>
             </div>
           </div>
@@ -1491,7 +1411,7 @@ export function ScPlacement() {
             >
               <nav aria-label="Placement topics" className="wp-nav self-center py-10">
                 <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                  {PANELS.map((panel, i) => (
+                  {panels.map((panel, i) => (
                     <li key={panel.id}>
                       <span
                         className={`wp-nav-item flex cursor-default items-center gap-2.5 py-1 ${i === 0 ? "is-active" : ""}`}
@@ -1523,7 +1443,7 @@ export function ScPlacement() {
                 className="wp-display relative min-h-[min(72vh,680px)] w-full py-6"
                 aria-live="polite"
               >
-                {PANELS.map((panel, i) => (
+                {panels.map((panel, i) => (
                   <div
                     key={panel.id}
                     className={`wp-panel absolute inset-x-0 top-6 bottom-6 flex w-full flex-col justify-center will-change-[transform,opacity,filter] ${i === 0 ? "" : "pointer-events-none invisible opacity-0"}`}
@@ -1555,14 +1475,14 @@ export function ScPlacement() {
             <div className="wp-glow-b absolute left-[62%] top-[58%] h-[min(440px,58vw)] w-[min(440px,58vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.42)_0%,rgba(37,99,235,0)_72%)] opacity-0 blur-[120px] will-change-[transform,opacity] motion-reduce:opacity-50 [transform:translate3d(0,0,0)]" />
           </div>
           <div className="wp-cinematic-content relative z-30 flex min-h-[100svh] items-center justify-center px-[clamp(20px,5vw,80px)] py-16 text-center">
-            <FinaleHeadline light />
+            <FinaleHeadline light copy={placementCopy.finale} />
           </div>
         </div>
       </div>
 
       <PageRail className="relative z-[1] mt-32 flex flex-col min-[900px]:hidden motion-reduce:min-[900px]:flex">
         <div className="flex flex-col gap-24">
-          {PANELS.map((panel, i) => (
+          {panels.map((panel, i) => (
             <article key={panel.id} className="wp-mobile-block">
               <h3 className="mb-5 font-[var(--font-gotham),sans-serif] text-[clamp(24px,6vw,32px)] font-bold leading-snug tracking-[-0.02em] text-navy">
                 {panel.menuTitle}
@@ -1584,7 +1504,7 @@ export function ScPlacement() {
           <div className="wp-glow-b absolute left-1/2 top-[62%] h-[min(320px,65vw)] w-[min(320px,65vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(147,197,253,0.35)_0%,transparent_72%)] blur-[100px] opacity-0 motion-reduce:opacity-40" />
         </div>
         <PageRail className="relative z-[1] flex min-h-[100svh] items-center justify-center px-[clamp(20px,5vw,40px)] py-16 text-center">
-          <FinaleHeadline light />
+          <FinaleHeadline light copy={placementCopy.finale} />
         </PageRail>
       </div>
     </section>

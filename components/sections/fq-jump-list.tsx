@@ -1,30 +1,31 @@
 "use client";
 
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
 import { FAQ_CATEGORIES } from "./_faq-data";
-import { MONO } from "./fq-ui";
+import { LABEL } from "./fq-ui";
 
 export function FqJumpList() {
   return (
     <nav
       aria-label="Jump to category"
-      className="border-b border-[rgba(140,156,220,0.20)] py-[clamp(28px,4vw,44px)]"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[var(--color-bg)] py-[clamp(40px,6vw,64px)] text-navy"
     >
       <PageRail>
-        <ol className="m-0 flex list-none flex-col p-0 min-[900px]:flex-row min-[900px]:flex-wrap min-[900px]:gap-x-8 min-[900px]:gap-y-3">
+        <Eyebrow>Jump to category</Eyebrow>
+        <ol className="m-0 mt-6 flex list-none flex-wrap gap-2.5 p-0">
           {FAQ_CATEGORIES.map((cat) => (
-            <li
-              key={cat.id}
-              className="border-b border-[rgba(140,156,220,0.20)] min-[900px]:border-none"
-            >
+            <li key={cat.id}>
               <a
                 href={`#cat-${cat.id}`}
-                className={`${MONO} flex items-baseline gap-3 py-4 text-[#AAB2E0] transition-colors hover:text-[#EAEEFC] focus-visible:outline-2 focus-visible:outline-primary min-[900px]:py-0`}
+                className="inline-flex items-baseline gap-2.5 rounded-full border border-[rgba(10,15,76,0.08)] bg-white px-4 py-2.5 transition-colors hover:border-[rgba(37,99,235,0.35)] focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <span className="text-primary">{cat.num}</span>
-                <span>{cat.title}</span>
-                <span className="text-[#5A5F8A] max-[899px]:ml-auto">
-                  {cat.questions.length} questions
+                <span className={`${LABEL} text-primary tabular-nums`}>{cat.num}</span>
+                <span className="font-[family-name:var(--font-inter)] text-[14px] font-semibold text-navy">
+                  {cat.title}
+                </span>
+                <span className="font-[family-name:var(--font-inter)] text-[12px] text-[var(--color-text-muted)] tabular-nums">
+                  {cat.questions.length}
                 </span>
               </a>
             </li>

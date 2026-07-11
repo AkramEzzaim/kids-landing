@@ -7,17 +7,12 @@ import { Button } from "@/components/ui/button";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { HOW_IT_WORKS } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();
 
-/* ============================================================
-   "How it works" — pinned diagonal step cards (Process pattern from
-   wiammahmoudy). Ribbon draw, FIFO card entrance/exit, parallax tilt,
-   frosted title blur strip, post-pin CTA. Bridgeway navy palette.
-   ============================================================ */
-
-const STEPS = HOW_IT_WORKS;
+type HowItWorksStep = ReturnType<typeof getIntensiveContent>["howItWorks"][number];
 
 const CARD_POS = [
   { left: "0%", top: "24%", rotate: -5, z: 10 },
@@ -25,7 +20,7 @@ const CARD_POS = [
   { left: "66%", top: "64%", rotate: -4, z: 30 },
 ] as const;
 
-function StepCard({ step, index }: { step: (typeof STEPS)[number]; index: number }) {
+function StepCard({ step, index }: { step: HowItWorksStep; index: number }) {
   const pos = CARD_POS[index];
   const Icon = step.icon;
 
@@ -82,14 +77,20 @@ function HowItWorksHeader() {
   );
 }
 
-function HowItWorksCards({ desktop = false }: { desktop?: boolean }) {
+function HowItWorksCards({
+  steps,
+  desktop = false,
+}: {
+  steps: readonly HowItWorksStep[];
+  desktop?: boolean;
+}) {
   return (
     <div
       className={`hiw-cards relative z-10 flex flex-col gap-6 ${
         desktop ? "min-[900px]:mt-2 min-[900px]:block min-[900px]:h-[clamp(26rem,38vh,34rem)] min-[900px]:gap-0" : ""
       }`}
     >
-      {STEPS.map((step, i) => (
+      {steps.map((step, i) => (
         <StepCard key={step.num} step={step} index={i} />
       ))}
     </div>
@@ -101,7 +102,8 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function IeHowItWorks() {
+export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) {
+  const steps = getIntensiveContent(segment).howItWorks;
   const root = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const mobileRef = useRef<HTMLDivElement>(null);
@@ -347,7 +349,7 @@ export function IeHowItWorks() {
 
           <PageRail className="relative z-10">
             <HowItWorksHeader />
-            <HowItWorksCards desktop />
+            <HowItWorksCards steps={steps} desktop />
           </PageRail>
         </div>
       )}
@@ -360,7 +362,7 @@ export function IeHowItWorks() {
       >
         <PageRail>
           <HowItWorksHeader />
-          <HowItWorksCards />
+          <HowItWorksCards steps={steps} />
         </PageRail>
       </div>
 

@@ -691,9 +691,9 @@ export const FAQ_FINAL_CTA = {
   headline: "Still have questions?",
   sub: "Start with the clearest next step.",
   body: [
-    "If you want a guided recommendation, use Get Started.",
-    "If you want to understand your level first, use Take Free Level Test.",
-    "If you want to ask something directly, talk to us on WhatsApp.",
+    "Get Started for a guided recommendation.",
+    "Take Free Level Test to check your level.",
+    "Talk to us on WhatsApp to ask directly.",
   ],
   ctas: ["Get Started", "Take Free Level Test", "Talk to us on WhatsApp"],
 };

@@ -14,8 +14,10 @@ import {
   LuTrendingUp,
 } from "react-icons/lu";
 import { registerGsap, gsap, useGSAP, ScrollTrigger } from "@/lib/motion";
+import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { FAQ_CATEGORIES } from "./_faq-data";
-import { MONO, useCursorDrift } from "./fq-ui";
+import { LABEL, useCursorDrift } from "./fq-ui";
 
 registerGsap();
 
@@ -54,6 +56,10 @@ export function FqIndexTrack() {
           scrollTrigger: {
             trigger: section,
             pin: true,
+            // The section is a direct child of main.page-stack (display: flex),
+            // where ScrollTrigger auto-disables pinSpacing; restore it explicitly
+            // (same as the sc-who.tsx pins) so following sections stay pushed down.
+            pinSpacing: true,
             scrub: 1,
             end: () => "+=" + amount(),
             invalidateOnRefresh: true,
@@ -152,25 +158,27 @@ export function FqIndexTrack() {
       ref={root}
       id="faq-index"
       aria-label="Category index"
-      className="relative hidden overflow-clip border-b border-[rgba(140,156,220,0.20)] min-[900px]:motion-safe:block"
+      className="relative hidden overflow-clip rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] text-white min-[900px]:motion-safe:block"
     >
+      <DarkBandStars density={0.8} />
+
       {/* depth layers */}
       <div
         aria-hidden
-        className="fq-dotgrid absolute inset-[-15%] [background-image:radial-gradient(rgba(140,156,220,0.14)_1px,transparent_1px)] [background-size:26px_26px]"
+        className="fq-dotgrid absolute inset-[-15%] [background-image:radial-gradient(rgba(197,200,236,0.13)_1px,transparent_1px)] [background-size:26px_26px]"
       />
       <div
         aria-hidden
-        className="fq-accent pointer-events-none absolute right-[4%] top-[6%] select-none font-mono text-[clamp(140px,20vw,260px)] font-bold leading-none tracking-[-0.04em] text-[rgba(140,156,220,0.06)]"
+        className="fq-accent pointer-events-none absolute right-[4%] top-[6%] select-none font-[family-name:var(--font-gotham)] text-[clamp(140px,20vw,260px)] font-bold leading-none tracking-[-0.04em] text-white/5"
       >
         09
       </div>
 
-      <div className={`${MONO} absolute left-[max(48px,calc((100vw-1280px)/2+48px))] top-10 z-[3] text-[#5A5F8A]`}>
-        Index · 01–09
+      <div className="absolute left-[max(48px,calc((100vw-1280px)/2+48px))] top-10 z-[3]">
+        <Eyebrow dark>Browse the index</Eyebrow>
       </div>
 
-      <div className="fq-track flex w-max items-stretch gap-[2px] py-[14vh] pl-[max(48px,calc((100vw-1280px)/2+48px))] pr-[20vw]">
+      <div className="fq-track flex w-max items-stretch gap-4 py-[14vh] pl-[max(48px,calc((100vw-1280px)/2+48px))] pr-[20vw]">
         {FAQ_CATEGORIES.map((cat, i) => {
           const Icon = ICONS[cat.id] ?? LuCompass;
           return (
@@ -179,24 +187,29 @@ export function FqIndexTrack() {
               id={`fq-panel-link-${i}`}
               href={`#cat-${cat.id}`}
               onKeyDown={(event) => onPanelKeyDown(event, i)}
-              className="fq-panel group relative flex min-h-[52vh] w-[clamp(340px,32vw,440px)] shrink-0 flex-col justify-between border border-[rgba(140,156,220,0.20)] bg-[rgba(9,13,38,0.6)] p-8 transition-colors hover:border-[rgba(140,156,220,0.45)] focus-visible:outline-2 focus-visible:outline-primary"
+              className="fq-panel group relative flex min-h-[52vh] w-[clamp(340px,32vw,440px)] shrink-0 flex-col justify-between rounded-[24px] border border-[rgba(160,178,255,0.16)] bg-[rgba(217,228,252,0.06)] p-8 backdrop-blur-[6px] transition-colors hover:border-[rgba(160,178,255,0.45)] focus-visible:outline-2 focus-visible:outline-primary"
             >
               <div className="flex items-start justify-between">
-                <span className={`${MONO} text-primary`}>{cat.num}</span>
-                <Icon aria-hidden data-drift className="size-6 text-[#AAB2E0]" strokeWidth={1.25} />
+                <span className={`${LABEL} text-[#7da0ff] tabular-nums`}>{cat.num}</span>
+                <span
+                  data-drift
+                  className="grid h-10 w-10 place-content-center rounded-lg border border-[rgba(160,178,255,0.35)] bg-[rgba(120,140,255,0.14)] text-[#cdd8ff]"
+                >
+                  <Icon aria-hidden className="size-5" strokeWidth={1.5} />
+                </span>
               </div>
               <div>
                 <div className="overflow-hidden">
                   <span
                     data-panel-line
-                    className="block font-[family-name:var(--font-gotham)] text-[clamp(24px,2.4vw,32px)] font-bold leading-[1.12] tracking-[-0.02em] text-[#EAEEFC]"
+                    className="block font-[family-name:var(--font-gotham)] text-[clamp(24px,2.4vw,32px)] font-bold leading-[1.12] tracking-[-0.02em] text-[#f3f6ff]"
                   >
                     {cat.title}
                   </span>
                 </div>
-                <p className={`${MONO} mt-4 text-[#5A5F8A]`}>{cat.questions.length} questions</p>
+                <p className={`${LABEL} mt-4 text-[#9fb0e8] tabular-nums`}>{cat.questions.length} questions</p>
                 <p
-                  className={`${MONO} mt-6 text-[#AAB2E0] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}
+                  className={`${LABEL} mt-6 text-[#c5d4f5] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}
                 >
                   Open category
                 </p>
@@ -206,7 +219,7 @@ export function FqIndexTrack() {
         })}
       </div>
 
-      {/* progress rail — 9 mono ticks */}
+      {/* progress rail — 9 label ticks */}
       <div className="absolute bottom-10 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-5">
         {FAQ_CATEGORIES.map((cat, i) => (
           <button
@@ -214,7 +227,7 @@ export function FqIndexTrack() {
             type="button"
             data-index={i}
             aria-label={`Go to ${cat.title}`}
-            className={`fq-tick ${MONO} border-b-2 border-transparent pb-1 text-[#5A5F8A] transition-colors hover:text-[#AAB2E0] focus-visible:outline-2 focus-visible:outline-primary`}
+            className={`fq-tick ${LABEL} border-b-2 border-transparent pb-1 text-[#9aa0d8] tabular-nums transition-colors hover:text-[#c5c8ec] focus-visible:outline-2 focus-visible:outline-primary`}
           >
             {cat.num}
           </button>

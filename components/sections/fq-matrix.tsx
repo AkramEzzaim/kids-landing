@@ -3,9 +3,11 @@
 import { useRef } from "react";
 import { PageRail } from "@/components/ui/page-rail";
 import { Button } from "@/components/ui/button";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { DarkBandStars } from "@/components/patterns/dark-band-stars";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 import { COURSE_MATRIX } from "./_faq-data";
-import { MONO } from "./fq-ui";
+import { LABEL } from "./fq-ui";
 
 registerGsap();
 
@@ -49,31 +51,33 @@ export function FqMatrix() {
     <section
       ref={root}
       id="faq-matrix"
-      className="border-b border-[rgba(140,156,220,0.20)] py-[clamp(56px,8vw,96px)]"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(80px,10vw,120px)] text-white"
     >
-      <PageRail>
+      <DarkBandStars density={0.7} />
+
+      <PageRail className="relative z-[1]">
         <header className="max-w-[640px]">
-          <p className={`${MONO} text-primary`}>Course matrix</p>
-          <h2 className="mt-3 font-[family-name:var(--font-gotham)] text-[clamp(24px,3vw,34px)] font-bold leading-[1.1] tracking-[-0.02em] text-[#EAEEFC]">
-            Every course, side by side
+          <Eyebrow dark>Course matrix</Eyebrow>
+          <h2 className="m-0 mt-3 font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] font-bold leading-[1.08] tracking-[-0.02em] text-[#f3f6ff]">
+            Every course, <span className="text-[#7da0ff]">side by side</span>
           </h2>
         </header>
       </PageRail>
 
       {/* Desktop + motion: the deck */}
       <div className="fq-stack-wrap hidden min-h-screen place-items-center min-[900px]:motion-safe:grid">
-        <PageRail className="grid w-full">
+        <PageRail className="relative z-[1] grid w-full">
           <div className="grid [&>*]:[grid-area:1/1]">
             {COURSE_MATRIX.segments.map((seg, i) => (
               <article
                 key={seg.id}
-                className="fq-stack-card border border-[rgba(140,156,220,0.20)] bg-[#090D26] p-[clamp(24px,3vw,40px)] shadow-[0_-1px_0_rgba(140,156,220,0.35),0_1px_0_rgba(0,0,0,0.6)]"
+                className="fq-stack-card rounded-[28px] bg-white p-[clamp(24px,3vw,40px)] text-navy shadow-[0_30px_60px_-25px_rgba(10,15,76,0.45)] ring-1 ring-[rgba(10,15,76,0.06)]"
               >
-                <div className="flex items-baseline justify-between border-b border-[rgba(140,156,220,0.20)] pb-5">
-                  <h3 className="m-0 font-[family-name:var(--font-gotham)] text-[clamp(20px,2.2vw,28px)] font-bold text-[#EAEEFC]">
+                <div className="flex items-baseline justify-between border-b border-[rgba(10,15,76,0.08)] pb-5">
+                  <h3 className="m-0 font-[family-name:var(--font-gotham)] text-[clamp(20px,2.2vw,28px)] font-bold text-navy">
                     {seg.title}
                   </h3>
-                  <span className={`${MONO} text-[#5A5F8A]`}>
+                  <span className={`${LABEL} text-[var(--color-text-muted)] tabular-nums`}>
                     {String(i + 1).padStart(2, "0")}/0{COURSE_MATRIX.segments.length}
                   </span>
                 </div>
@@ -81,19 +85,19 @@ export function FqMatrix() {
                   {COURSE_MATRIX.rowLabels.map((label, r) => (
                     <div
                       key={label}
-                      className="flex items-baseline justify-between gap-6 border-b border-[rgba(140,156,220,0.12)] py-3"
+                      className="flex items-baseline justify-between gap-6 border-b border-[rgba(10,15,76,0.06)] py-3"
                     >
-                      <dt className={`${MONO} text-[#5A5F8A]`}>{label}</dt>
-                      <dd className="m-0 text-right font-mono text-[13px] tracking-[0.01em] text-[#EAEEFC] tabular-nums">
+                      <dt className={`${LABEL} text-[11px] text-[var(--color-text-muted)]`}>
+                        {label}
+                      </dt>
+                      <dd className="m-0 text-right font-[family-name:var(--font-inter)] text-[14px] font-semibold text-navy tabular-nums">
                         {seg.values[r]}
                       </dd>
                     </div>
                   ))}
                 </dl>
                 <div className="mt-7">
-                  <Button variant="ghost" dark>
-                    {seg.ctaLabel}
-                  </Button>
+                  <Button variant="ghost">{seg.ctaLabel}</Button>
                 </div>
               </article>
             ))}
@@ -103,16 +107,16 @@ export function FqMatrix() {
 
       {/* Mobile / reduced motion: the matrix scrolls inside its own container */}
       <PageRail className="min-[900px]:motion-safe:hidden">
-        <div className="mt-8 overflow-x-auto border border-[rgba(140,156,220,0.20)]">
+        <div className="relative z-[1] mt-8 overflow-x-auto rounded-[22px] bg-white ring-1 ring-[rgba(10,15,76,0.06)]">
           <table className="w-full min-w-[640px] border-collapse">
             <thead>
               <tr>
-                <th className={`${MONO} border-b border-[rgba(140,156,220,0.20)] p-4 text-left text-[#5A5F8A]`} />
+                <th className="border-b border-[rgba(10,15,76,0.08)] p-4 text-left" />
                 {COURSE_MATRIX.segments.map((seg) => (
                   <th
                     key={seg.id}
                     scope="col"
-                    className="border-b border-[rgba(140,156,220,0.20)] p-4 text-left font-[family-name:var(--font-gotham)] text-[16px] font-bold text-[#EAEEFC]"
+                    className="border-b border-[rgba(10,15,76,0.08)] p-4 text-left font-[family-name:var(--font-gotham)] text-[16px] font-bold text-navy"
                   >
                     {seg.title}
                   </th>
@@ -124,14 +128,14 @@ export function FqMatrix() {
                 <tr key={label}>
                   <th
                     scope="row"
-                    className={`${MONO} border-b border-[rgba(140,156,220,0.12)] p-4 text-left align-top text-[#5A5F8A]`}
+                    className={`${LABEL} border-b border-[rgba(10,15,76,0.08)] p-4 text-left align-top text-[11px] text-[var(--color-text-muted)]`}
                   >
                     {label}
                   </th>
                   {COURSE_MATRIX.segments.map((seg) => (
                     <td
                       key={seg.id}
-                      className="border-b border-[rgba(140,156,220,0.12)] p-4 align-top font-mono text-[13px] leading-[1.5] text-[#AAB2E0] tabular-nums"
+                      className="border-b border-[rgba(10,15,76,0.08)] p-4 align-top font-[family-name:var(--font-inter)] text-[14px] leading-[1.5] text-navy tabular-nums"
                     >
                       {seg.values[r]}
                     </td>

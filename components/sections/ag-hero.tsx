@@ -6,8 +6,11 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
 import { PageRail } from "@/components/ui/page-rail";
 import { useGSAP, heroReveal } from "@/lib/motion";
+import type { PageSegment } from "@/lib/page-segment";
+import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
 
-export function AgHero() {
+export function AgHero({ segment = "adults" }: { segment?: PageSegment }) {
+  const hero = getLevelsGroupsContent(segment).hero;
   const scope = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -25,7 +28,7 @@ export function AgHero() {
       >
         <span data-reveal className="hero-badge">
           <span className="hero-badge-dot" />
-          ADULTS ENGLISH COURSE
+          {hero.badge}
         </span>
 
         <HedCursorEntry
@@ -34,8 +37,8 @@ export function AgHero() {
           align="center"
           tone="dark"
           immediate
-          lead="Better English."
-          accent="The right level."
+          lead={hero.lead}
+          accent={hero.accent}
           size="clamp(40px, 6.8vw, 76px)"
           style={{ lineHeight: 1.08, letterSpacing: "-0.03em", textWrap: "balance" }}
         />
@@ -44,7 +47,7 @@ export function AgHero() {
           data-reveal
           className="mx-auto mt-[clamp(24px,3vw,32px)] max-w-[600px] text-[clamp(17px,1.8vw,20px)] leading-[1.6] text-[#aab2e0]"
         >
-          Structured group classes with small groups, clear placement, and a weekly rhythm built for adults.
+          {hero.sub}
         </p>
 
         <div
@@ -63,7 +66,7 @@ export function AgHero() {
           data-reveal
           className="mt-[clamp(22px,2.5vw,28px)] text-[13.5px] tracking-[0.05em] text-[#7d85b8]"
         >
-          Small groups • level fit • weekly rhythm
+          {hero.support}
         </p>
       </PageRail>
 

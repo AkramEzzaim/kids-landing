@@ -264,7 +264,7 @@ function LessIdealCard({ play }: { play: boolean }) {
           Your child needs a full structured route from the start.{" "}
           <Link
             ref={linkRef}
-            href="/kids"
+            href="/kids/english-course"
             className="inline-flex items-center gap-1 font-semibold text-[#2563eb] underline-offset-2 hover:underline will-change-transform"
           >
             The Kids English Course is the better first step

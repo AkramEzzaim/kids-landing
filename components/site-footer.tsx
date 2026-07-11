@@ -17,7 +17,7 @@ import { PAGE_RAIL_CLASS } from "@/components/ui/page-rail";
 const COURSE_LINKS = [
   { label: "For your kids", href: "#" },
   { label: "For Adults", href: "#" },
-  { label: "For Teens", href: "#" },
+  { label: "For Teens", href: "/teens" },
 ] as const;
 
 const RESOURCE_LINKS = [
