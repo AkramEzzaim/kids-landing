@@ -1,15 +1,13 @@
 "use client";
 
-import { useRef } from "react";
-import { LuSearch } from "react-icons/lu";
+import { useRef, useState } from "react";
 import { HeroDark } from "@/components/hero-dark";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import ScrollReveal from "@/components/ui/scroll-reveal";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { registerGsap, useGSAP, heroReveal } from "@/lib/motion";
 import { FAQ_HERO, FAQ_CATEGORIES } from "./_faq-data";
-import { LABEL } from "./fq-ui";
+import { FqSearchDropdown } from "./fq-search-dropdown";
 
 registerGsap();
 
@@ -23,6 +21,8 @@ export function FqHero({
   onQueryChange: (value: string) => void;
 }) {
   const scope = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useGSAP(
     () => {
@@ -55,54 +55,40 @@ export function FqHero({
           style={{ lineHeight: 1.02, letterSpacing: "-0.03em", textWrap: "balance" }}
         />
 
-        <div className="mt-[26px] max-w-[640px]">
-          <ScrollReveal
-            as="div"
-            baseOpacity={0.1}
-            enableBlur
-            baseRotation={3}
-            blurStrength={4}
-            size="clamp(16px, 2vw, 19px)"
-            color="#aab2e0"
-            textClassName="!font-normal !leading-[1.6] text-center"
-          >
-            {FAQ_HERO.sub}
-          </ScrollReveal>
-        </div>
+        <p
+          data-reveal
+          className="mx-auto mt-[26px] max-w-[640px] font-[family-name:var(--font-inter)] text-[clamp(16px,2vw,19px)] leading-[1.6] text-[#aab2e0]"
+        >
+          {FAQ_HERO.sub}
+        </p>
 
-        {/* command bar — house pill (ghost-dark button skin) */}
-        <div data-reveal className="mt-[clamp(28px,4vw,40px)] w-full max-w-[620px]">
+        <div data-reveal className="relative z-[70] mt-[clamp(28px,4vw,40px)] w-full max-w-[620px]">
           <label htmlFor="faq-search" className="sr-only">
             Search the FAQ
           </label>
-          <div className="flex h-[54px] items-center gap-3 rounded-full border border-[rgba(197,200,236,0.45)] bg-[rgba(217,228,252,0.1)] px-6 backdrop-blur-sm transition-colors focus-within:border-[#7da0ff] focus-within:ring-2 focus-within:ring-[rgba(37,99,235,0.55)]">
-            <LuSearch aria-hidden className="size-4 shrink-0 text-[#9aa0d8]" strokeWidth={2} />
-            <input
-              id="faq-search"
-              type="search"
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search: levels, prices, schedule"
-              className="w-full bg-transparent font-[family-name:var(--font-inter)] text-[15px] text-[#f3f6ff] outline-none [caret-color:#2563eb] placeholder:text-[#9aa0d8]"
-            />
-            <span
-              className={`${LABEL} hidden shrink-0 text-[#9aa0d8] tabular-nums min-[900px]:block`}
-            >
-              {QUESTION_COUNT} entries
-            </span>
-          </div>
+          <FqSearchDropdown
+            query={query}
+            onQueryChange={onQueryChange}
+            inputRef={searchRef}
+            entryCount={QUESTION_COUNT}
+            onOpenChange={setSearchOpen}
+          />
         </div>
 
         <p
           data-reveal
-          className="mx-auto mt-5 max-w-[620px] font-[family-name:var(--font-inter)] text-[14px] leading-[1.65] text-[#9aa0d8]"
+          className={`mx-auto mt-5 max-w-[620px] font-[family-name:var(--font-inter)] text-[14px] leading-[1.65] text-[#9aa0d8] transition-opacity duration-200 ${
+            searchOpen ? "pointer-events-none opacity-30" : "opacity-100"
+          }`}
         >
           {FAQ_HERO.body}
         </p>
 
         <div
           data-reveal
-          className="mt-[clamp(32px,4vw,42px)] flex flex-wrap justify-center gap-3.5"
+          className={`mt-[clamp(32px,4vw,42px)] flex flex-wrap justify-center gap-3.5 transition-opacity duration-200 ${
+            searchOpen ? "pointer-events-none opacity-30" : "opacity-100"
+          }`}
         >
           <MagneticButton variant="primary">{FAQ_HERO.ctas[0]}</MagneticButton>
           <MagneticButton variant="ghost" dark>

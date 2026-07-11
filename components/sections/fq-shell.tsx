@@ -8,7 +8,6 @@ import { FqCategoryBlock } from "./fq-category-block";
 import { FqMatrix } from "./fq-matrix";
 import { FqFinalCta } from "./fq-final-cta";
 import { FqFloatingNav } from "./fq-floating-nav";
-import { FqSearchResults } from "./fq-search-results";
 import { FAQ_CATEGORIES } from "./_faq-data";
 
 /**
@@ -23,7 +22,6 @@ export function FqShell() {
     <>
       <FqFloatingNav />
       <FqHero query={query} onQueryChange={setQuery} />
-      <FqSearchResults query={query} />
       <FqIndexTrack />
       <FqJumpList />
       {FAQ_CATEGORIES.map((cat) => (

@@ -15,27 +15,42 @@ export function FqCategoryBlock({ category }: { category: FaqCategory }) {
 
   // Deep link: /faq#<question-id> opens that row and scrolls to it.
   useEffect(() => {
-    let hash = "";
-    try {
-      hash = decodeURIComponent(window.location.hash.slice(1));
-    } catch {
-      return;
-    }
-    if (!hash) return;
-    if (!category.questions.some((q) => q.id === hash)) return;
-    setOpen(hash);
-    const scrollToRow = () => document.getElementById(hash)?.scrollIntoView({ block: "start" });
-    requestAnimationFrame(scrollToRow);
-    // Re-snap once pinned layouts settle (initial ScrollTrigger refresh moves anchors).
-    const onRefresh = () => {
-      scrollToRow();
-      ScrollTrigger.removeEventListener("refresh", onRefresh);
+    let refreshCleanup: (() => void) | undefined;
+
+    const syncFromHash = () => {
+      refreshCleanup?.();
+      refreshCleanup = undefined;
+
+      let hash = "";
+      try {
+        hash = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return;
+      }
+      if (!hash || !category.questions.some((q) => q.id === hash)) return;
+
+      setOpen(hash);
+      const scrollToRow = () =>
+        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      requestAnimationFrame(scrollToRow);
+      const onRefresh = () => {
+        scrollToRow();
+        ScrollTrigger.removeEventListener("refresh", onRefresh);
+      };
+      ScrollTrigger.addEventListener("refresh", onRefresh);
+      const fallback = window.setTimeout(scrollToRow, 900);
+      refreshCleanup = () => {
+        ScrollTrigger.removeEventListener("refresh", onRefresh);
+        window.clearTimeout(fallback);
+      };
     };
-    ScrollTrigger.addEventListener("refresh", onRefresh);
-    const fallback = window.setTimeout(scrollToRow, 900);
+
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
     return () => {
-      ScrollTrigger.removeEventListener("refresh", onRefresh);
-      window.clearTimeout(fallback);
+      window.removeEventListener("hashchange", syncFromHash);
+      refreshCleanup?.();
     };
   }, [category]);
 
