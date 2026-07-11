@@ -1,9 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { GradualBlur } from "@/components/effects/gradual-blur";
 
-/** Viewport-bottom edge blur — same settings as azertex-ai landing scroll shell. */
+/** Viewport-bottom edge blur — hidden on immersive flows like the level test. */
 export function BottomBlur() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/level-test")) return null;
+
   return (
     <GradualBlur
       target="page"

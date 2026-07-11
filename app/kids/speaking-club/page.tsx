@@ -5,7 +5,7 @@ import { KidsSpeakingClubFormat } from "@/components/kids/KidsSpeakingClubFormat
 import { KidsSpeakingClubHero } from "@/components/kids/KidsSpeakingClubHero";
 import { KidsSpeakingClubHow } from "@/components/kids/KidsSpeakingClubHow";
 import { KidsSpeakingClubWho } from "@/components/kids/KidsSpeakingClubWho";
-import { KidsSpeakingClubWhy } from "@/components/kids/KidsSpeakingClubWhy";
+import { KidsSpeakingClubWhy, KidsSpeakingClubWhyClose } from "@/components/kids/KidsSpeakingClubWhy";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
@@ -20,6 +20,7 @@ export default function KidsSpeakingClubPage() {
       <KidsSpeakingClubHero />
       <KidsSpeakingClubWho />
       <KidsSpeakingClubWhy />
+      <KidsSpeakingClubWhyClose />
       <KidsSpeakingClubFormat />
       <KidsSpeakingClubHow />
       <KidsSpeakingClubFaq />

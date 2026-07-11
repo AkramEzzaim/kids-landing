@@ -22,7 +22,7 @@ export function LtAudience({
 
   return (
     <LtStepTransition stepKey="audience">
-      <section className={`relative overflow-x-hidden rounded-[var(--radius-section)] ${theme.surface}`}>
+      <section className={`${LT_MOBILE.section} ${theme.surface}`}>
         <LtProgressHeader title="Level Test" sub={copy.title} theme={theme} />
         <PageRail className="relative py-[clamp(28px,5vw,64px)]">
           <button

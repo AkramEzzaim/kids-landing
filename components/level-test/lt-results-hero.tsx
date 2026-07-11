@@ -8,11 +8,12 @@ import { DarkBandStars } from "@/components/patterns/dark-band-stars";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Button } from "@/components/ui/button";
 import { PageRail } from "@/components/ui/page-rail";
-import { registerGsap, gsap, useGSAP, heroReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 import { LT_BANDS } from "./_lt-scoring";
 import { LT_COPY, LT_LEVEL_SNIPPETS } from "./_lt-data";
 import { LT_MOBILE } from "./_lt-mobile";
 import { LtKidsDecor } from "./lt-kids-decor";
+import { useLtFloatLoop, useLtHeroReveal } from "./lt-motion";
 import type { CEFRLevel, LtAudience } from "./_lt-types";
 
 registerGsap();
@@ -127,7 +128,7 @@ function KidsResultsCtas({
   secondaryLabel: string;
 }) {
   return (
-    <div className={`mt-7 flex flex-col gap-3 min-[640px]:flex-row min-[640px]:flex-wrap min-[900px]:justify-start ${LT_MOBILE.ctaStack}`}>
+    <div data-reveal className={`mt-7 flex flex-col gap-3 min-[640px]:flex-row min-[640px]:flex-wrap min-[900px]:justify-start ${LT_MOBILE.ctaStack}`}>
       <Link
         href={courseHref}
         className="inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-[3px] border-[#1d4ed8] bg-primary px-6 py-3.5 font-[family-name:var(--font-gotham)] text-[15px] font-bold text-white shadow-[0_5px_0_#1e40af] transition-[transform,box-shadow] duration-150 hover:brightness-105 active:translate-y-0.5 active:shadow-[0_2px_0_#1e40af] min-[640px]:w-auto"
@@ -152,6 +153,7 @@ export function LtResultsHero({
   skippedEmail,
   courseHref,
   onScrollToDetails,
+  onTryAnother,
 }: {
   level: CEFRLevel;
   audience: LtAudience;
@@ -159,6 +161,7 @@ export function LtResultsHero({
   skippedEmail?: boolean;
   courseHref: string;
   onScrollToDetails: () => void;
+  onTryAnother: () => void;
 }) {
   const copy = LT_COPY.results;
   const snippet = LT_LEVEL_SNIPPETS[level];
@@ -167,39 +170,27 @@ export function LtResultsHero({
   const heroScope = useRef<HTMLDivElement>(null);
   const astroRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      heroReveal(heroScope.current!, { h1: false });
-    },
-    { scope: heroScope },
-  );
+  useLtHeroReveal(heroScope);
 
   useGSAP(
     () => {
       if (!isKids || !astroRef.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       gsap.fromTo(
         astroRef.current,
         { autoAlpha: 0, y: 40, rotate: -8 },
         { autoAlpha: 1, y: 0, rotate: 0, duration: 1.1, ease: "lux", delay: 0.35 },
       );
-
-      gsap.to(astroRef.current, {
-        y: -14,
-        rotate: 4,
-        duration: 2.8,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-        delay: 1.4,
-      });
     },
     { scope: astroRef, dependencies: [isKids] },
   );
 
+  useLtFloatLoop(astroRef, { y: -14, rotate: 4, enabled: isKids, delay: 1.5 });
+
   return (
     <section
-      className={`relative flex min-h-[100svh] flex-col overflow-x-hidden rounded-[var(--radius-section)] text-white max-[899px]:min-h-0 max-[899px]:pb-6 ${
+      className={`${LT_MOBILE.sectionHero} justify-center overflow-hidden text-white ${
         isKids
           ? "bg-[linear-gradient(165deg,#1e40af_0%,#1e3a8a_42%,#172554_100%)]"
           : "bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)]"
@@ -316,6 +307,18 @@ export function LtResultsHero({
                 </Button>
               </div>
             )}
+
+            <p
+              className={`mt-5 ${isKids ? "min-[900px]:text-left text-center" : "text-center"}`}
+            >
+              <button
+                type="button"
+                onClick={onTryAnother}
+                className="border-none bg-transparent font-[family-name:var(--font-inter)] text-[14px] font-semibold text-[#93c5fd] underline-offset-2 transition-colors hover:text-white hover:underline"
+              >
+                {isKids ? copy.tryAnotherKids : copy.tryAnother}
+              </button>
+            </p>
           </div>
 
           {isKids ? (
@@ -342,7 +345,7 @@ export function LtResultsHero({
       <button
         type="button"
         onClick={onScrollToDetails}
-        className="relative z-[1] mx-auto mb-6 hidden flex-col items-center gap-1 border-none bg-transparent p-2 font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-[0.08em] text-[#9aa0d8] transition-colors hover:text-white min-[900px]:mb-8 min-[900px]:flex"
+        className="relative z-[1] mx-auto mb-6 flex flex-col items-center gap-1 border-none bg-transparent p-2 font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-[0.08em] text-[#9aa0d8] transition-colors hover:text-white min-[900px]:mb-8"
         aria-label="Scroll to full breakdown"
       >
         <span>{copy.heroScroll}</span>

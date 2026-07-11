@@ -10,8 +10,8 @@ import { LtEmail } from "./lt-email";
 import { LtResults } from "./lt-results";
 import {
   LT_DEFAULT_STATE,
-  clearLtState,
   loadLtState,
+  resetLtForAnotherTest,
   saveLtState,
 } from "./_lt-storage";
 import {
@@ -21,11 +21,21 @@ import {
   pickNextQuestionId,
 } from "./_lt-scoring";
 import type { LtAnswer, LtAudience as LtAudienceId, LtState } from "./_lt-types";
+import { refreshLtScrollTriggers } from "./lt-motion";
 
 export function LtShell() {
   const [state, setState] = useState<LtState>(LT_DEFAULT_STATE);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("restart") === "1") {
+      const next = resetLtForAnotherTest();
+      saveLtState(next);
+      setState(next);
+      window.history.replaceState({}, "", "/level-test");
+      window.scrollTo(0, 0);
+      return;
+    }
     setState(loadLtState());
   }, []);
 
@@ -103,13 +113,19 @@ export function LtShell() {
   }, [patch]);
 
   const retake = useCallback(() => {
-    clearLtState();
-    setState(LT_DEFAULT_STATE);
+    const next = resetLtForAnotherTest();
+    saveLtState(next);
+    setState(next);
+    window.scrollTo(0, 0);
   }, []);
+
+  useEffect(() => {
+    refreshLtScrollTriggers();
+  }, [state.step]);
 
   if (state.step === "landing") {
     return (
-      <main className="page-stack overflow-x-hidden">
+      <main className="lt-flow">
         <LtLanding onStart={startTest} />
         <SiteFooter />
       </main>
@@ -118,7 +134,7 @@ export function LtShell() {
 
   if (state.step === "results" && state.level && state.audience) {
     return (
-      <main className="page-stack overflow-x-hidden">
+      <main className="lt-flow">
         <LtResults
           level={state.level}
           audience={state.audience}
@@ -132,7 +148,7 @@ export function LtShell() {
   }
 
   return (
-    <main className="page-stack overflow-x-hidden">
+    <main className="lt-flow">
       {state.step === "audience" ? (
         <LtAudience onBack={() => patch({ step: "landing" })} onSelect={selectAudience} />
       ) : null}

@@ -131,6 +131,8 @@ export type ScrollRevealMode = "once" | "inOut";
 export type ScrollRevealOptions = {
   /** `once` = fade in on first enter. `inOut` = scrub in while entering, out while leaving. */
   mode?: ScrollRevealMode;
+  /** ScrollTrigger start position for `once` mode. */
+  start?: string;
 };
 
 const SCROLL_IN_END = 0.38;
@@ -189,6 +191,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
 ) {
   const ref = useRef<T>(null);
   const mode = options.mode ?? "once";
+  const start = options.start ?? "top 80%";
 
   useGSAP(
     () => {
@@ -199,10 +202,13 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
       );
       if (!items.length) return;
 
+      const refresh = () => ScrollTrigger.refresh();
+
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         if (mode === "inOut") {
           const tl = scrollRevealInOut(root, items);
+          refresh();
           return () => {
             tl.scrollTrigger?.kill();
             tl.kill();
@@ -217,14 +223,25 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
           ease: M.ease,
           scrollTrigger: {
             trigger: root,
-            start: "top 80%",
+            start,
             once: true,
+            invalidateOnRefresh: true,
           },
         });
+        refresh();
       });
-      return () => mm.revert();
+
+      const onViewportChange = () => refresh();
+      window.addEventListener("orientationchange", onViewportChange);
+      window.visualViewport?.addEventListener("resize", onViewportChange);
+
+      return () => {
+        window.removeEventListener("orientationchange", onViewportChange);
+        window.visualViewport?.removeEventListener("resize", onViewportChange);
+        mm.revert();
+      };
     },
-    { scope: ref, dependencies: [mode] },
+    { scope: ref, dependencies: [mode, start] },
   );
 
   return ref;

@@ -108,7 +108,6 @@ export function KidsSpeakingClubWhy() {
   const ref = useScrollReveal<HTMLElement>();
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const afterPinRef = useRef<HTMLDivElement>(null);
   const [subPlay, setSubPlay] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -179,10 +178,6 @@ export function KidsSpeakingClubWhy() {
           });
         });
 
-        if (afterPinRef.current) {
-          gsap.set(afterPinRef.current, { autoAlpha: 0, pointerEvents: "none" });
-        }
-
         const tween = gsap.fromTo(
           track,
           { x: 0 },
@@ -198,26 +193,10 @@ export function KidsSpeakingClubWhy() {
               },
               scrub: true,
               pin: true,
+              pinSpacing: true,
               anticipatePin: 1,
               invalidateOnRefresh: true,
               onUpdate: () => updateCardMotion(),
-              onLeave: () => {
-                cards.forEach((card) => gsap.set(card, { filter: "blur(0px)", clearProps: "filter" }));
-                gsap.to(viewport, { autoAlpha: 0, duration: 0.35 });
-                if (afterPinRef.current) {
-                  gsap.to(afterPinRef.current, {
-                    autoAlpha: 1,
-                    pointerEvents: "auto",
-                    duration: 0.35,
-                  });
-                }
-              },
-              onEnterBack: () => {
-                gsap.to(viewport, { autoAlpha: 1, duration: 0.25 });
-                if (afterPinRef.current) {
-                  gsap.set(afterPinRef.current, { autoAlpha: 0, pointerEvents: "none" });
-                }
-              },
             },
           },
         );
@@ -244,7 +223,7 @@ export function KidsSpeakingClubWhy() {
   return (
     <section
       ref={ref}
-      className="relative overflow-x-clip rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#1d4ed8_0%,#2563eb_38%,#3b82f6_62%,#60a5fa_100%)] text-white min-[900px]:isolate min-[900px]:z-[10]"
+      className="relative overflow-x-clip rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#1d4ed8_0%,#2563eb_38%,#3b82f6_62%,#60a5fa_100%)] pb-[clamp(28px,4vw,40px)] text-white"
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_18%_28%,rgba(253,224,71,0.28)_0%,transparent_42%),radial-gradient(circle_at_82%_68%,rgba(192,132,252,0.22)_0%,transparent_48%)]"
@@ -305,21 +284,31 @@ export function KidsSpeakingClubWhy() {
         </div>
       )}
 
-      <PageRail
-        ref={afterPinRef}
-        className="relative z-[1] pb-[clamp(80px,10vw,120px)] opacity-0 max-[899px]:opacity-100 max-[899px]:pointer-events-auto"
-      >
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[520px]:grid-cols-2 min-[900px]:hidden">
+      <PageRail className="relative z-[1] min-[900px]:hidden pb-[clamp(48px,8vw,72px)]">
+        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[520px]:grid-cols-2">
           {KSC_BUILDS.map((item, i) => (
             <li key={item.label}>
               <BuildFallbackCard item={item} index={i} />
             </li>
           ))}
         </ul>
+      </PageRail>
+    </section>
+  );
+}
 
+export function KidsSpeakingClubWhyClose() {
+  const ref = useScrollReveal<HTMLElement>();
+
+  return (
+    <section
+      ref={ref}
+      className="relative overflow-x-clip rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#2563eb_0%,#3b82f6_55%,#60a5fa_100%)] text-white"
+    >
+      <PageRail className="relative z-[1] py-[clamp(56px,8vw,96px)]">
         <p
           data-reveal
-          className="mt-[clamp(36px,5vw,52px)] max-[899px]:mt-[clamp(36px,5vw,52px)] min-[900px]:mt-0 max-w-[54ch] font-[family-name:var(--font-inter)] text-[clamp(16px,1.7vw,19px)] leading-[1.62] text-[#f0f9ff]"
+          className="max-w-[54ch] font-[family-name:var(--font-inter)] text-[clamp(16px,1.7vw,19px)] leading-[1.62] text-[#f0f9ff]"
         >
           It&apos;s not about making children perform. It&apos;s about helping them feel at ease using English.
         </p>

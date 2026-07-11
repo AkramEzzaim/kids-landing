@@ -658,7 +658,7 @@ export function KidsSpeakingClubFormat() {
   return (
     <section
       ref={root}
-      className="relative isolate z-[30] overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#f0f7ff_0%,#dbeafe_38%,#bfdbfe_72%,#93c5fd_100%)] pt-[clamp(72px,10vw,120px)] pb-[clamp(48px,8vw,80px)] text-[#0a0f4c]"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#f0f7ff_0%,#dbeafe_38%,#bfdbfe_72%,#93c5fd_100%)] pt-[clamp(72px,10vw,120px)] pb-[clamp(48px,8vw,80px)] text-[#0a0f4c]"
     >
       <KidsStarShineStyles />
       <SpaceStarfield density={1.35} sparkles shine className="opacity-70" />

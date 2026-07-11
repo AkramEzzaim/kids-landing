@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { PlayfulStar, SpaceStarfield } from "@/components/kids/kids-space-decor";
+import { PlayfulStar, SpaceStarfield, KidsStarShineStyles } from "@/components/kids/kids-space-decor";
 import { Button } from "@/components/ui/button";
 import { PageRail } from "@/components/ui/page-rail";
 import { useScrollReveal } from "@/lib/motion";
@@ -47,7 +47,7 @@ export function LtResultsDetailKids({
 }) {
   const copy = LT_COPY.kidsDetail;
   const meaning = LT_LEVEL_KIDS_MEANINGS[level];
-  const sectionRef = useScrollReveal<HTMLElement>();
+  const sectionRef = useScrollReveal<HTMLElement>({ start: LT_MOBILE.scrollRevealStart });
 
   const tiles = [
     { ...copy.tiles.path, value: rec.path },
@@ -61,9 +61,10 @@ export function LtResultsDetailKids({
     <section
       id="lt-results-detail"
       ref={sectionRef}
-      className="relative overflow-x-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#eef7ff_0%,#dbeafe_55%,#e0f2fe_100%)] py-[clamp(48px,8vw,96px)] text-navy min-[960px]:min-h-[100svh]"
+      className={`${LT_MOBILE.sectionCenter} overflow-x-hidden bg-[linear-gradient(180deg,#eef7ff_0%,#dbeafe_55%,#e0f2fe_100%)] py-[clamp(48px,8vw,96px)] text-navy`}
     >
       <div className="pointer-events-none absolute inset-0">
+        <KidsStarShineStyles />
         <SpaceStarfield density={0.85} sparkles shine palette="blue" />
         <PlayfulStar className="absolute left-[6%] top-[10%] size-6 text-[#fde047] opacity-80" />
         <PlayfulStar className="absolute right-[8%] top-[16%] size-5 text-[#93c5fd] opacity-70 [animation-delay:0.5s]" />
@@ -155,14 +156,15 @@ export function LtResultsDetailKids({
 
 export function LtResultsWhyKids() {
   const copy = LT_COPY.kidsWhy;
-  const sectionRef = useScrollReveal<HTMLElement>();
+  const sectionRef = useScrollReveal<HTMLElement>({ start: LT_MOBILE.scrollRevealStart });
 
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#1e40af_0%,#1e3a8a_100%)] py-[clamp(56px,8vw,80px)] text-white"
+      className={`${LT_MOBILE.sectionCenter} overflow-hidden bg-[linear-gradient(180deg,#1e40af_0%,#1e3a8a_100%)] py-[clamp(56px,8vw,80px)] text-white`}
     >
       <div className="pointer-events-none absolute inset-0 opacity-40">
+        <KidsStarShineStyles />
         <SpaceStarfield density={0.6} palette="blue" />
       </div>
       <PageRail className="relative z-[1]">
@@ -205,14 +207,15 @@ export function LtResultsFinalKids({
   onRetake: () => void;
 }) {
   const copy = LT_COPY.kidsFinal;
-  const sectionRef = useScrollReveal<HTMLElement>();
+  const sectionRef = useScrollReveal<HTMLElement>({ start: LT_MOBILE.scrollRevealStart });
 
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(165deg,#172554_0%,#1e3a8a_100%)] py-[clamp(72px,10vw,100px)] text-white"
+      className={`${LT_MOBILE.sectionCenter} overflow-hidden bg-[linear-gradient(165deg,#172554_0%,#1e3a8a_100%)] py-[clamp(72px,10vw,100px)] text-white`}
     >
       <div className="pointer-events-none absolute inset-0">
+        <KidsStarShineStyles />
         <SpaceStarfield density={0.7} sparkles palette="blue" />
       </div>
       <PageRail className="relative z-[1] flex flex-col items-center text-center">
@@ -231,7 +234,7 @@ export function LtResultsFinalKids({
           {copy.sub}
         </p>
 
-        <div data-reveal className="mt-8 w-full max-w-[420px]">
+        <div data-reveal className={`mt-8 flex w-full max-w-[420px] flex-col gap-3 ${LT_MOBILE.ctaStack}`}>
           <Button
             variant="primary"
             href={courseHref}
@@ -239,16 +242,10 @@ export function LtResultsFinalKids({
           >
             {copy.viewCourse}
           </Button>
+          <Button variant="ghost" dark onClick={onRetake} className="w-full">
+            {copy.retake}
+          </Button>
         </div>
-
-        <button
-          type="button"
-          data-reveal
-          onClick={onRetake}
-          className="mt-6 border-none bg-transparent font-[family-name:var(--font-inter)] text-[14px] font-semibold text-[#9aa0d8] underline-offset-2 hover:text-white hover:underline"
-        >
-          {copy.retake}
-        </button>
 
         <p data-reveal className="mt-8">
           <Link

@@ -30,3 +30,8 @@ export function clearLtState() {
   if (typeof window === "undefined") return;
   sessionStorage.removeItem(LT_STORAGE_KEY);
 }
+
+/** Fresh run at audience pick — keeps the user on /level-test without stale results. */
+export function resetLtForAnotherTest(): LtState {
+  return { ...LT_DEFAULT_STATE, step: "audience" };
+}

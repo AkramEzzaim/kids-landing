@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { LuClock, LuSparkles, LuTarget } from "react-icons/lu";
 import { HeroDark } from "@/components/hero-dark";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
@@ -16,6 +16,9 @@ import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { useGSAP, heroReveal, useScrollReveal } from "@/lib/motion";
 import { LT_COPY } from "./_lt-data";
+import { LT_MOBILE } from "./_lt-mobile";
+import { LtMobileChipRow } from "./lt-mobile-chips";
+import { refreshLtScrollTriggers } from "./lt-motion";
 
 const LT_FLOAT_CHIPS: TextChip[] = [
   { icon: LuClock, text: "5–10 min" },
@@ -24,19 +27,29 @@ const LT_FLOAT_CHIPS: TextChip[] = [
 ];
 
 const LT_FLOAT_PLACEMENTS: FloatPlacement[] = [
-  { placement: "top-[22%] left-[2%] min-[900px]:left-[6%]", rotate: "-rotate-[4deg]", depth: 0.5, hideMobile: true },
-  { placement: "top-[38%] right-[2%] min-[900px]:right-[8%]", rotate: "rotate-[5deg]", depth: 0.72, hideMobile: true },
+  { placement: "top-[22%] left-[2%] min-[900px]:left-[6%]", rotate: "-rotate-[4deg]", depth: 0.5 },
+  { placement: "top-[38%] right-[2%] min-[900px]:right-[8%]", rotate: "rotate-[5deg]", depth: 0.72 },
   { placement: "bottom-[28%] left-[4%] min-[900px]:left-[10%]", rotate: "rotate-[3deg]", depth: 0.6, hideMobile: true },
+];
+
+const LT_MOBILE_FLOAT_PLACEMENTS: FloatPlacement[] = [
+  { placement: "top-[10%] left-[3%]", rotate: "-rotate-[3deg]", depth: 0.42 },
+  { placement: "top-[14%] right-[3%]", rotate: "rotate-[3deg]", depth: 0.52 },
+  { placement: "top-[52%] right-[6%]", rotate: "rotate-[2deg]", depth: 0.38 },
 ];
 
 export function LtLanding({ onStart }: { onStart: () => void }) {
   const heroScope = useRef<HTMLDivElement>(null);
-  const tilesRef = useScrollReveal<HTMLElement>();
-  const ctaRef = useScrollReveal<HTMLElement>();
+  const [playSub, setPlaySub] = useState(false);
+  const tilesRef = useScrollReveal<HTMLElement>({ start: LT_MOBILE.scrollRevealStart });
+  const ctaRef = useScrollReveal<HTMLElement>({ start: LT_MOBILE.scrollRevealStart });
 
   useGSAP(
     () => {
-      heroReveal(heroScope.current!, { h1: false });
+      const tl = heroReveal(heroScope.current!, { h1: false });
+      tl.call(() => setPlaySub(true), undefined, 0.28);
+      tl.eventCallback("onComplete", refreshLtScrollTriggers);
+      refreshLtScrollTriggers();
     },
     { scope: heroScope },
   );
@@ -45,13 +58,26 @@ export function LtLanding({ onStart }: { onStart: () => void }) {
 
   return (
     <>
-      <HeroDark minHeight={560} bottomRounded>
+      <HeroDark
+        minHeight={0}
+        header
+        className={`${LT_MOBILE.sectionHero} justify-center`}
+      >
         <div className="relative">
-          <FloatingTextChips
-            chips={LT_FLOAT_CHIPS}
-            placements={LT_FLOAT_PLACEMENTS}
-            chipClassName="inline-flex items-center gap-2 rounded-full border border-[rgba(160,178,255,0.32)] bg-[rgba(217,228,252,0.1)] px-4 py-2 font-[family-name:var(--font-inter)] text-[12px] font-semibold text-[#dfe6ff] backdrop-blur-[8px]"
-          />
+          <div className="hidden min-[900px]:block">
+            <FloatingTextChips
+              chips={LT_FLOAT_CHIPS}
+              placements={LT_FLOAT_PLACEMENTS}
+              chipClassName="inline-flex items-center gap-2 rounded-full border border-[rgba(160,178,255,0.32)] bg-[rgba(217,228,252,0.1)] px-4 py-2 font-[family-name:var(--font-inter)] text-[12px] font-semibold text-[#dfe6ff] backdrop-blur-[8px]"
+            />
+          </div>
+          <div className="min-[900px]:hidden">
+            <FloatingTextChips
+              chips={LT_FLOAT_CHIPS}
+              placements={LT_MOBILE_FLOAT_PLACEMENTS}
+              chipClassName="inline-flex items-center gap-1.5 rounded-full border border-[rgba(160,178,255,0.32)] bg-[rgba(217,228,252,0.1)] px-3 py-1.5 font-[family-name:var(--font-inter)] text-[11px] font-semibold text-[#dfe6ff] backdrop-blur-[8px]"
+            />
+          </div>
           <div
             ref={heroScope}
             className="relative z-[1] mx-auto flex max-w-[920px] flex-col items-center px-[clamp(16px,4vw,80px)] pb-[clamp(56px,8vw,100px)] pt-[clamp(48px,8vw,110px)] text-center"
@@ -75,6 +101,7 @@ export function LtLanding({ onStart }: { onStart: () => void }) {
             <div className="mt-[26px] max-w-[520px]">
               <ScrollReveal
                 as="div"
+                play={playSub}
                 baseOpacity={0.1}
                 enableBlur
                 baseRotation={3}
@@ -93,20 +120,7 @@ export function LtLanding({ onStart }: { onStart: () => void }) {
               </Button>
             </div>
 
-            <div data-reveal className="mt-5 flex flex-wrap justify-center gap-2 min-[900px]:hidden">
-              {LT_FLOAT_CHIPS.map((chip) => {
-                const Icon = chip.icon;
-                return (
-                  <span
-                    key={chip.text}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(160,178,255,0.28)] bg-[rgba(217,228,252,0.12)] px-3 py-1.5 font-[family-name:var(--font-inter)] text-[11px] font-semibold text-[#dfe6ff]"
-                  >
-                    <Icon className="size-3.5 shrink-0" aria-hidden />
-                    {chip.text}
-                  </span>
-                );
-              })}
-            </div>
+            <LtMobileChipRow chips={LT_FLOAT_CHIPS} />
 
             <p data-reveal className="mt-[22px] text-[13px] tracking-[0.06em] text-[#7d85b8]">
               {copy.hero.support}
@@ -117,7 +131,7 @@ export function LtLanding({ onStart }: { onStart: () => void }) {
 
       <section
         ref={tilesRef}
-        className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] py-[clamp(56px,8vw,88px)] text-navy"
+        className={`${LT_MOBILE.sectionCenter} bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] py-[clamp(56px,8vw,88px)] text-navy`}
       >
         <PageRail>
           <div className="grid grid-cols-1 gap-4 min-[700px]:grid-cols-3">
@@ -146,7 +160,7 @@ export function LtLanding({ onStart }: { onStart: () => void }) {
 
       <section
         ref={ctaRef}
-        className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(72px,10vw,120px)] text-white"
+        className={`${LT_MOBILE.sectionCenter} bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] py-[clamp(72px,10vw,120px)] text-white`}
       >
         <DarkBandStars density={0.85} />
         <PageRail className="relative z-[1] flex flex-col items-center text-center">

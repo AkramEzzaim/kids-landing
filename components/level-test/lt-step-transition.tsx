@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
+import { refreshLtScrollTriggers } from "./lt-motion";
 
 registerGsap();
 
@@ -27,7 +28,13 @@ export function LtStepTransition({
         gsap.fromTo(
           el,
           { autoAlpha: 0, y: M.distSm },
-          { autoAlpha: 1, y: 0, duration: M.dur, ease: M.ease },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: M.dur,
+            ease: M.ease,
+            onComplete: refreshLtScrollTriggers,
+          },
         );
       });
 

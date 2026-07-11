@@ -81,6 +81,8 @@ export const LT_COPY = {
     heroSub: "Your CEFR estimate from today’s answers.",
     heroCta: "View Recommended Course",
     heroScroll: "See full breakdown",
+    tryAnother: "Try a different age group",
+    tryAnotherKids: "Take the test for someone else?",
     sub: "A clearer read on where you are now and what the next sensible step looks like.",
     body: "An estimate from your answers. Built to reduce guesswork and point you toward a course path that fits.",
     meaningLead: "What this level",
@@ -113,7 +115,7 @@ export const LT_COPY = {
     finalSub: "Use your result as your starting point, not as a label you leave sitting there.",
     getStarted: "Get Started",
     viewCourse: "View Recommended Course",
-    retake: "Retake the Test",
+    retake: "Take another test",
     support: "A clearer level · a stronger fit · less wasted time",
     cardLabels: {
       path: "Best-fit path",
@@ -156,7 +158,7 @@ export const LT_COPY = {
     accent: "takeoff?",
     sub: "Your level is set. Time to start the fun part.",
     viewCourse: "Start my adventure",
-    retake: "Try the test again",
+    retake: "Take another test",
   },
 } as const;
 
