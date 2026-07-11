@@ -21,8 +21,8 @@ const COURSE_LINKS = [
 ] as const;
 
 const RESOURCE_LINKS = [
-  { label: "Blog", href: "#" },
-  { label: "FAQs", href: "#" },
+  { label: "Blog", href: "/blog" },
+  { label: "FAQs", href: "/faq" },
   { label: "Contact", href: "#" },
 ] as const;
 

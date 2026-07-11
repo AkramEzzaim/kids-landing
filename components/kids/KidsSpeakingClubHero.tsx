@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { HeroDark } from "@/components/hero-dark";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import {
@@ -151,7 +152,7 @@ export function KidsSpeakingClubHero() {
             className="mt-[clamp(24px,3vw,36px)] flex flex-wrap gap-3.5 max-[899px]:justify-center"
           >
             <Button variant="primary">Enroll Now</Button>
-            <Button variant="ghost" dark>
+            <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
               Take Free Level Test
             </Button>
           </div>

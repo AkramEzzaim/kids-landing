@@ -165,7 +165,7 @@ h3,
 /* ── CTA button — circular filler hover ─────────────────────
    Scoped to buttons with .button__filler so nav/chrome buttons
    are unaffected. Primary = default; ghost = .b */
-button:has(> .button__filler) {
+:is(button, a):has(> .button__filler) {
   --baseColor: var(--color-primary);
   --fillerColor: #ffffff;
   --baseTextColor: #ffffff;
@@ -212,7 +212,7 @@ button:has(> .button__filler) {
   transform: translate3d(0, 75%, 0);
 }
 
-button.b:has(> .button__filler) {
+:is(button, a).b:has(> .button__filler) {
   --baseColor: #ffffff;
   --fillerColor: var(--color-primary);
   --baseTextColor: var(--color-navy);
@@ -221,7 +221,7 @@ button.b:has(> .button__filler) {
   box-shadow: none;
 }
 
-button.b.button--dark:has(> .button__filler) {
+:is(button, a).b.button--dark:has(> .button__filler) {
   --baseColor: rgba(217, 228, 252, 0.1);
   --fillerColor: var(--color-blue-soft);
   --baseTextColor: #e8ecff;
@@ -230,23 +230,23 @@ button.b.button--dark:has(> .button__filler) {
   box-shadow: none;
 }
 
-button.b:has(> .button__filler) .button__filler {
+:is(button, a).b:has(> .button__filler) .button__filler {
   background: var(--fillerColor);
 }
 
-button.hover-in:has(> .button__filler) .button__text {
+:is(button, a).hover-in:has(> .button__filler) .button__text {
   animation: textHoverIn 0.3s forwards;
 }
 
-button.hover-in:has(> .button__filler) .button__filler {
+:is(button, a).hover-in:has(> .button__filler) .button__filler {
   animation: fillerHoverIn 0.3s forwards;
 }
 
-button.hover-out:has(> .button__filler) .button__text {
+:is(button, a).hover-out:has(> .button__filler) .button__text {
   animation: textHoverOut 0.3s forwards;
 }
 
-button.hover-out:has(> .button__filler) .button__filler {
+:is(button, a).hover-out:has(> .button__filler) .button__filler {
   animation: fillerHoverOut 0.3s forwards;
 }
 

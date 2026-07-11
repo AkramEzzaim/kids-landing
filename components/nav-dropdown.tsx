@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import Link from "next/link";
 import { LuChevronDown, LuArrowRight } from "react-icons/lu";
 
 /**
@@ -15,6 +16,7 @@ export type ListItem = {
   icon?: ComponentType<{ size?: number }>;
   title: string;
   sub?: string;
+  href?: string;
 };
 export type LangItem = { code: string; name: string };
 
@@ -81,13 +83,8 @@ export function NavDropdown(props: Props) {
           {variant === "list"
             ? props.items.map((c, i) => {
                 const Icon = c.icon;
-                return (
-                  <button
-                    key={c.title}
-                    className="bw-row"
-                    role="menuitem"
-                    style={{ transitionDelay: open ? `${0.06 + i * 0.05}s` : "0s" }}
-                  >
+                const row = (
+                  <>
                     {Icon && (
                       <span className="bw-row-ico">
                         <Icon size={21} />
@@ -98,6 +95,28 @@ export function NavDropdown(props: Props) {
                       {c.sub && <span className="bw-row-sub">{c.sub}</span>}
                     </span>
                     <LuArrowRight className="bw-row-arrow" size={18} />
+                  </>
+                );
+                const rowClass = "bw-row";
+                const rowStyle = { transitionDelay: open ? `${0.06 + i * 0.05}s` : "0s" };
+                return c.href ? (
+                  <Link
+                    key={c.title}
+                    href={c.href}
+                    className={rowClass}
+                    role="menuitem"
+                    style={rowStyle}
+                  >
+                    {row}
+                  </Link>
+                ) : (
+                  <button
+                    key={c.title}
+                    className={rowClass}
+                    role="menuitem"
+                    style={rowStyle}
+                  >
+                    {row}
                   </button>
                 );
               })

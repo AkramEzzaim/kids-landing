@@ -11,6 +11,7 @@ import {
   type TextChip,
 } from "@/components/patterns/floating-stat-chips";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { KEC_SPEC_CHIPS } from "@/components/kids/_kids-english-course-data";
 import { useKidsRocketHeroMotion, KidsRocketHeroArt } from "@/components/kids/kids-rocket-hero-art";
@@ -93,7 +94,7 @@ export function KidsEnglishCourseHero() {
 
             <div data-reveal className="mt-[clamp(28px,3.4vw,40px)] flex flex-wrap gap-3.5 max-[899px]:justify-center">
               <Button variant="primary">Enroll Now</Button>
-              <Button variant="ghost" dark>
+              <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
                 Take Free Level Test
               </Button>
             </div>

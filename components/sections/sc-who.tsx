@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, M, ScrollTrigger } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
@@ -883,7 +884,7 @@ export function ScWho() {
               </div>
               <div className="wh-ctas mt-[clamp(32px,5vh,48px)] flex flex-wrap items-center justify-center gap-3.5">
                 <Button variant="primary">Enroll Now</Button>
-                <Button variant="ghost">Take Free Level Test</Button>
+                <Button variant="ghost" href={LEVEL_TEST_HREF}>Take Free Level Test</Button>
               </div>
             </div>
           </div>
@@ -909,7 +910,7 @@ export function ScWho() {
             <p className="mt-10 text-center font-bold text-[var(--color-navy)]">{LEDE}</p>
             <div className="mt-6 flex justify-center gap-3">
               <Button variant="primary">Enroll Now</Button>
-              <Button variant="ghost">Take Free Level Test</Button>
+              <Button variant="ghost" href={LEVEL_TEST_HREF}>Take Free Level Test</Button>
             </div>
           </div>
         </div>
@@ -957,7 +958,7 @@ export function ScWho() {
             </p>
             <div data-reveal className="mt-6 flex flex-wrap justify-center gap-3">
               <Button variant="primary">Enroll Now</Button>
-              <Button variant="ghost">Take Free Level Test</Button>
+              <Button variant="ghost" href={LEVEL_TEST_HREF}>Take Free Level Test</Button>
             </div>
           </div>
         </div>

@@ -7,6 +7,8 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
+import Link from "next/link";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
@@ -387,7 +389,10 @@ export function ScRoutes() {
           </span>
           <p className="m-0 font-[family-name:var(--font-inter)] text-[14px] text-[var(--color-text-muted)]">
             Not sure which fits?{" "}
-            <span className="font-semibold text-navy">Take the free level test</span> and we will point you to the right route.
+            <Link href={LEVEL_TEST_HREF} className="font-semibold text-navy underline-offset-2 hover:underline">
+              Take the free level test
+            </Link>{" "}
+            and we will point you to the right route.
           </p>
         </div>
       </PageRail>

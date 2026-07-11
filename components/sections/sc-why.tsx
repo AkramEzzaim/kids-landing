@@ -5,6 +5,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { Button } from "@/components/ui/button";
 import { IconBadge } from "@/components/patterns/icon-badge";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, useScrollReveal } from "@/lib/motion";
 import { LuMessageCircle, LuTimer, LuActivity, LuShieldCheck } from "react-icons/lu";
 
@@ -127,7 +128,7 @@ export function ScWhy() {
 
           <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 48 }}>
             <Button variant="primary">Enroll Now</Button>
-            <Button variant="ghost">Take Free Level Test</Button>
+            <Button variant="ghost" href={LEVEL_TEST_HREF}>Take Free Level Test</Button>
           </div>
         </div>
       </Container>

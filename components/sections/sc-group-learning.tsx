@@ -25,6 +25,7 @@ import {
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 import {
@@ -300,7 +301,7 @@ function IntroColumn({
           <Button variant="primary" dark className="min-w-[148px]">
             Enroll Now
           </Button>
-          <Button variant="ghost" dark>
+          <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
             Take Free Level Test
           </Button>
         </div>

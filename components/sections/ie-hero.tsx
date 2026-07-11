@@ -12,6 +12,7 @@ import {
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import {
   getIntensiveContent,
   getIntensiveSnapshot,
@@ -115,7 +116,7 @@ export function IeHero({ segment = "adults" }: { segment?: PageSegment }) {
 
         <div className="mt-[clamp(22px,3vw,32px)] flex flex-wrap items-center justify-center gap-3.5">
           <MagneticButton variant="primary">Enroll Now</MagneticButton>
-          <Button variant="ghost" dark>
+          <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
             Take Free Level Test
           </Button>
         </div>

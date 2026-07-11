@@ -7,6 +7,7 @@ import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { Starfield, type Pointer } from "@/components/starfield";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
@@ -117,7 +118,7 @@ export function IeFinalCta({ segment = "adults" }: { segment?: PageSegment }) {
           <MagneticButton variant="primary" strength={0.5}>
             Enroll Now
           </MagneticButton>
-          <Button variant="ghost" dark>
+          <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
             Take Free Level Test
           </Button>
         </div>

@@ -4,6 +4,7 @@ import { DarkBandStars } from "@/components/patterns/dark-band-stars";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
 import { PageRail } from "@/components/ui/page-rail";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
 
 registerGsap();
@@ -63,7 +64,7 @@ export function WbFinalCta() {
           />
           <div data-reveal className="mt-[clamp(32px,4vw,44px)] flex flex-wrap justify-center gap-3.5">
             <Button variant="primary">Get Started</Button>
-            <Button variant="ghost" dark>
+            <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
               Test Your Level
             </Button>
           </div>

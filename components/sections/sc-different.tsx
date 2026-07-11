@@ -11,6 +11,7 @@ import type { IconType } from "react-icons";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 
 registerGsap();
@@ -511,7 +512,7 @@ export function ScDifferent() {
 
             <div className="df-ctas pointer-events-auto flex flex-wrap items-center justify-center gap-3.5">
               <Button variant="primary">Enroll now</Button>
-              <Button variant="ghost">Free level test</Button>
+              <Button variant="ghost" href={LEVEL_TEST_HREF}>Free level test</Button>
             </div>
           </div>
         </div>

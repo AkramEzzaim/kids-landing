@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
@@ -67,7 +68,7 @@ export function KidsIndividualFinalCta() {
 
           <div className="mt-[clamp(32px,4vw,44px)] flex flex-wrap items-center justify-center gap-3.5 min-[900px]:justify-start">
             <Button variant="primary">Enroll Now</Button>
-            <Button variant="ghost" dark>
+            <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
               Take Free Level Test
             </Button>
           </div>

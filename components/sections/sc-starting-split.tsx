@@ -13,6 +13,7 @@ import {
 } from "@/components/sections/_starting-point-data";
 import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
 import { ScLevelFramework } from "@/components/sections/sc-level-framework";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 
@@ -600,7 +601,7 @@ export function ScStartingSplit({ segment = "adults" }: { segment?: PageSegment 
               </ScrollReveal>
             </div>
             <div data-sp-intro className="sp-intro-cta">
-              <Button variant="primary">Take Free Level Test</Button>
+              <Button variant="primary" href={LEVEL_TEST_HREF}>Take Free Level Test</Button>
             </div>
           </div>
         </header>

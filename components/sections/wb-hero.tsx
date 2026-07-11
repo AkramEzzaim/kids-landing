@@ -6,6 +6,7 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Button } from "@/components/ui/button";
 import ScrollReveal from "@/components/ui/scroll-reveal";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { useGSAP, heroReveal } from "@/lib/motion";
 
 export function WbHero() {
@@ -57,7 +58,7 @@ export function WbHero() {
 
         <div data-reveal className="mt-[42px] flex flex-wrap justify-center gap-3.5">
           <Button variant="primary">Get Started</Button>
-          <Button variant="ghost" dark>
+          <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
             Test Your Level
           </Button>
         </div>

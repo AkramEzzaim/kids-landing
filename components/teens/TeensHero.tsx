@@ -9,6 +9,7 @@ import { PageRail } from "@/components/ui/page-rail";
 import { Button } from "@/components/ui/button";
 import { TEENS_PATHS } from "@/components/teens/_teens-data";
 import { TeensHeroBadge } from "@/components/teens/teens-ui";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { useGSAP, heroReveal } from "@/lib/motion";
 
 export function TeensHero() {
@@ -60,7 +61,7 @@ export function TeensHero() {
           className="mt-[clamp(32px,4vw,44px)] flex flex-wrap justify-center gap-3.5"
         >
           <Button variant="primary">Get Started</Button>
-          <Button variant="ghost" dark>
+          <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
             Test Your Level
           </Button>
         </div>

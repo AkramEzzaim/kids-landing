@@ -7,6 +7,7 @@ import { LuArrowUpRight, LuCircleCheck, LuUsers } from "react-icons/lu";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import {
   KidCloud,
@@ -187,7 +188,7 @@ export function KidsIndividualWho() {
         </p>
         <div data-reveal className="mt-[clamp(32px,4vw,44px)] flex flex-wrap gap-3.5">
           <Button variant="primary">Enroll Now</Button>
-          <Button variant="ghost" className="!border-0 !text-white hover:!bg-white/10">Take Free Level Test</Button>
+          <Button variant="ghost" className="!border-0 !text-white hover:!bg-white/10" href={LEVEL_TEST_HREF}>Take Free Level Test</Button>
         </div>
         <p data-reveal className="mt-4 font-[family-name:var(--font-inter)] text-[13px] text-[#93c5fd]">
           <Link href="#" className="font-medium text-[#bfdbfe] underline-offset-2 hover:text-white hover:underline">Not sure? Get Started</Link>

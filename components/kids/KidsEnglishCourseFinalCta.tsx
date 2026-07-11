@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
@@ -88,7 +89,7 @@ export function KidsEnglishCourseFinalCta() {
             <MagneticButton variant="primary" strength={0.45}>
               Enroll Now
             </MagneticButton>
-            <Button variant="ghost" dark>
+            <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
               Take Free Level Test
             </Button>
           </div>

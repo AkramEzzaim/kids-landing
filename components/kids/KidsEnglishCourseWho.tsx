@@ -6,6 +6,7 @@ import { LuArrowUpRight, LuCircleCheck, LuTriangleAlert } from "react-icons/lu";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { MissionBadge } from "@/components/kids/kids-space-decor";
 import { KidsLabelDetailReveal } from "@/components/kids/kids-label-detail-reveal";
@@ -176,7 +177,7 @@ export function KidsEnglishCourseWho() {
 
         <div data-reveal className="mt-[clamp(32px,4vw,44px)] flex flex-wrap gap-3.5">
           <Button variant="primary">Enroll Now</Button>
-          <Button variant="ghost">Take Free Level Test</Button>
+          <Button variant="ghost" href={LEVEL_TEST_HREF}>Take Free Level Test</Button>
         </div>
       </PageRail>
     </section>

@@ -14,6 +14,7 @@ import {
 } from "react-icons/lu";
 import { Logo } from "./ui/logo";
 import { NavDropdown, type ListItem, type LangItem } from "./nav-dropdown";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 
 const COURSES: ListItem[] = [
   { icon: PiBabyBold, title: "For your kids", sub: "Fun and engaging English for kids" },
@@ -23,8 +24,8 @@ const COURSES: ListItem[] = [
 
 const RESOURCES: ListItem[] = [
   { icon: LuMail, title: "Contact", sub: "Get in touch with us" },
-  { icon: LuNewspaper, title: "Blog", sub: "Articles designed to help you grow" },
-  { icon: LuCircleHelp, title: "FAQs", sub: "Quick answers to common questions" },
+  { icon: LuNewspaper, title: "Blog", sub: "Articles designed to help you grow", href: "/blog" },
+  { icon: LuCircleHelp, title: "FAQs", sub: "Quick answers to common questions", href: "/faq" },
 ];
 
 const LANGS: LangItem[] = [
@@ -78,7 +79,7 @@ export function SiteHeader() {
           <NavDropdown label="English Courses" variant="list" items={COURSES} />
           <PlainNav label="Why us?" href="/why-bridgeway" />
           <NavDropdown label="Resources" variant="list" items={RESOURCES} width={420} />
-          <PlainNav label="Test your level" />
+          <PlainNav label="Test your level" href={LEVEL_TEST_HREF} />
         </nav>
 
         <div className="hidden items-center lg:flex">
@@ -146,7 +147,7 @@ export function SiteHeader() {
               ))}
             </MobileAccordion>
 
-            <MobilePlainLink label="Test your level" onNavigate={() => setMenuOpen(false)} />
+            <MobilePlainLink label="Test your level" href={LEVEL_TEST_HREF} onNavigate={() => setMenuOpen(false)} />
           </div>
 
           <div className="mt-auto border-t border-[rgba(197,200,236,0.12)] p-5">
@@ -304,12 +305,8 @@ function MobileListLink({
 }) {
   const Icon = item.icon as ComponentType<{ size?: number }> | undefined;
 
-  return (
-    <button
-      type="button"
-      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-[rgba(217,228,252,0.08)]"
-      onClick={onNavigate}
-    >
+  const inner = (
+    <>
       {Icon && (
         <span className="grid size-10 shrink-0 place-content-center rounded-[11px] border border-[rgba(150,166,235,0.3)] bg-[rgba(150,166,235,0.16)] text-white">
           <Icon size={18} />
@@ -326,6 +323,23 @@ function MobileListLink({
         )}
       </span>
       <LuArrowRight className="size-4 shrink-0 text-[rgba(197,200,236,0.45)]" aria-hidden />
+    </>
+  );
+
+  const className =
+    "flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-[rgba(217,228,252,0.08)]";
+
+  if (item.href) {
+    return (
+      <Link href={item.href} className={className} onClick={onNavigate}>
+        {inner}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" className={className} onClick={onNavigate}>
+      {inner}
     </button>
   );
 }

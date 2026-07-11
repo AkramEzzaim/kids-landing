@@ -5,6 +5,7 @@ import { HeroDark } from "@/components/hero-dark";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
 import { PageRail } from "@/components/ui/page-rail";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { useGSAP, heroReveal } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
@@ -57,7 +58,7 @@ export function AgHero({ segment = "adults" }: { segment?: PageSegment }) {
           <Button variant="primary">
             Enroll Now
           </Button>
-          <Button variant="ghost" dark>
+          <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
             Take Free Level Test
           </Button>
         </div>

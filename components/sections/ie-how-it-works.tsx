@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { PageRail } from "@/components/ui/page-rail";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { Button } from "@/components/ui/button";
+import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
@@ -395,7 +396,7 @@ export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) 
               <MagneticButton variant="primary" strength={0.5}>
                 Enroll Now
               </MagneticButton>
-              <Button variant="ghost" dark>
+              <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
                 Take Free Level Test
               </Button>
             </div>

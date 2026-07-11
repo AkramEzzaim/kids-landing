@@ -3,18 +3,22 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-function onMouseEnter(this: HTMLButtonElement) {
+type HoverTarget = HTMLButtonElement | HTMLAnchorElement;
+
+function onMouseEnter(this: HoverTarget) {
   this.classList.remove("hover-out");
   this.classList.add("hover-in");
 }
 
-function onMouseLeave(this: HTMLButtonElement) {
+function onMouseLeave(this: HoverTarget) {
   this.classList.remove("hover-in");
   this.classList.add("hover-out");
 }
 
 function bindButtonHover() {
-  const buttons = document.querySelectorAll("button");
+  const buttons = document.querySelectorAll<HoverTarget>(
+    "button, a:has(> .button__filler)",
+  );
 
   buttons.forEach((button) => {
     if (button.dataset.hoverBound === "true") return;

@@ -92,6 +92,11 @@ export const BUILT_PAGE_GROUPS: BuiltPageGroup[] = [
         title: "FAQ",
         description: "Clear answers before you start. The full index of questions.",
       },
+      {
+        href: "/level-test",
+        title: "Free Level Test",
+        description: "Estimate your CEFR level in 5–10 minutes and see a recommended next step.",
+      },
     ],
   },
 ];
