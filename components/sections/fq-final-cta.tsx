@@ -46,10 +46,7 @@ export function FqFinalCta() {
             </p>
           ))}
         </div>
-        <div
-          data-reveal
-          className="mt-[clamp(32px,4vw,44px)] flex flex-wrap justify-center gap-3.5"
-        >
+        <div className="mt-[clamp(32px,4vw,44px)] flex flex-wrap justify-center gap-3.5">
           <MagneticButton variant="primary">{FAQ_FINAL_CTA.ctas[0]}</MagneticButton>
           <MagneticButton variant="ghost" dark>
             {FAQ_FINAL_CTA.ctas[1]}

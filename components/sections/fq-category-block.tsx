@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PageRail } from "@/components/ui/page-rail";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { useScrollReveal } from "@/lib/motion";
+import { ScrollTrigger, useScrollReveal } from "@/lib/motion";
 import { FqAccordionItem } from "./fq-accordion";
 import type { FaqCategory } from "./_faq-data";
 
@@ -22,19 +22,28 @@ export function FqCategoryBlock({ category }: { category: FaqCategory }) {
       return;
     }
     if (!hash) return;
-    if (category.questions.some((q) => q.id === hash)) {
-      setOpen(hash);
-      requestAnimationFrame(() => {
-        document.getElementById(hash)?.scrollIntoView({ block: "start" });
-      });
-    }
+    if (!category.questions.some((q) => q.id === hash)) return;
+    setOpen(hash);
+    const scrollToRow = () => document.getElementById(hash)?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(scrollToRow);
+    // Re-snap once pinned layouts settle (initial ScrollTrigger refresh moves anchors).
+    const onRefresh = () => {
+      scrollToRow();
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
+    };
+    ScrollTrigger.addEventListener("refresh", onRefresh);
+    const fallback = window.setTimeout(scrollToRow, 900);
+    return () => {
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
+      window.clearTimeout(fallback);
+    };
   }, [category]);
 
   return (
     <section
       ref={ref}
       id={`cat-${category.id}`}
-      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] py-[clamp(80px,10vw,120px)] text-navy scroll-mt-24"
+      className="relative overflow-clip rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] py-[clamp(80px,10vw,120px)] text-navy scroll-mt-24"
     >
       <PageRail className="grid gap-[clamp(28px,4vw,64px)] min-[900px]:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <header data-reveal className="min-[900px]:sticky min-[900px]:top-24 min-[900px]:self-start">
@@ -47,7 +56,7 @@ export function FqCategoryBlock({ category }: { category: FaqCategory }) {
           <div className="mt-2">
             <Eyebrow>Category {category.num}</Eyebrow>
           </div>
-          <h2 className="m-0 mt-3 font-[family-name:var(--font-gotham)] text-[clamp(24px,3vw,34px)] font-bold leading-[1.08] tracking-[-0.02em] text-navy">
+          <h2 className="m-0 mt-3 font-[family-name:var(--font-gotham)] text-[clamp(24px,3vw,34px)] !font-bold leading-[1.08] tracking-[-0.02em] text-navy">
             {category.title}
           </h2>
           <p className="mt-3 font-[family-name:var(--font-inter)] text-[13px] text-[var(--color-text-muted)] tabular-nums">
@@ -56,7 +65,7 @@ export function FqCategoryBlock({ category }: { category: FaqCategory }) {
         </header>
 
         <div>
-          <ul data-reveal className="m-0 flex list-none flex-col gap-3 p-0">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {category.questions.map((item, i) => (
               <FqAccordionItem
                 key={item.id}
@@ -69,7 +78,7 @@ export function FqCategoryBlock({ category }: { category: FaqCategory }) {
               />
             ))}
           </ul>
-          <div data-reveal className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             {category.ctas.map((label) => (
               <Button key={label} variant="ghost">
                 {label}

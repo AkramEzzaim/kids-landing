@@ -75,7 +75,7 @@ export function FqHero({
           <label htmlFor="faq-search" className="sr-only">
             Search the FAQ
           </label>
-          <div className="flex h-[54px] items-center gap-3 rounded-full border border-[rgba(197,200,236,0.45)] bg-[rgba(217,228,252,0.1)] px-6 backdrop-blur-sm transition-colors focus-within:border-[rgba(197,200,236,0.8)]">
+          <div className="flex h-[54px] items-center gap-3 rounded-full border border-[rgba(197,200,236,0.45)] bg-[rgba(217,228,252,0.1)] px-6 backdrop-blur-sm transition-colors focus-within:border-[#7da0ff] focus-within:ring-2 focus-within:ring-[rgba(37,99,235,0.55)]">
             <LuSearch aria-hidden className="size-4 shrink-0 text-[#9aa0d8]" strokeWidth={2} />
             <input
               id="faq-search"

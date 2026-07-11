@@ -46,6 +46,8 @@ export function FqIndexTrack() {
       mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         const track = section.querySelector<HTMLElement>(".fq-track");
         if (!track) return;
+        const pinEl = section.querySelector<HTMLElement>(".fq-pin");
+        if (!pinEl) return;
         const panels = gsap.utils.toArray<HTMLElement>(".fq-panel", section);
         const ticks = gsap.utils.toArray<HTMLElement>(".fq-tick", section);
         const amount = () => track.scrollWidth - window.innerWidth;
@@ -54,14 +56,11 @@ export function FqIndexTrack() {
           x: () => -amount(),
           ease: "none",
           scrollTrigger: {
-            trigger: section,
-            pin: true,
-            // The section is a direct child of main.page-stack (display: flex),
-            // where ScrollTrigger auto-disables pinSpacing; restore it explicitly
-            // (same as the sc-who.tsx pins) so following sections stay pushed down.
-            pinSpacing: true,
-            scrub: 1,
+            trigger: pinEl,
+            pin: pinEl,
+            start: "top top",
             end: () => "+=" + amount(),
+            scrub: 1,
             invalidateOnRefresh: true,
             snap: {
               snapTo: 1 / (panels.length - 1),
@@ -132,6 +131,17 @@ export function FqIndexTrack() {
   );
   useCursorDrift(root);
 
+  const scrubToPanel = (i: number) => {
+    const st = stRef.current;
+    if (!st) return;
+    gsap.to(window, {
+      duration: 0.5,
+      ease: "power2.inOut",
+      scrollTo: st.start + ((st.end - st.start) * i) / (FAQ_CATEGORIES.length - 1),
+      autoKill: true,
+    });
+  };
+
   const onPanelKeyDown = (event: KeyboardEvent<HTMLAnchorElement>, i: number) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
@@ -141,16 +151,7 @@ export function FqIndexTrack() {
         : Math.max(i - 1, 0);
     const target = document.getElementById(`fq-panel-link-${next}`);
     target?.focus({ preventScroll: true });
-
-    const st = stRef.current;
-    if (st) {
-      gsap.to(window, {
-        duration: 0.5,
-        ease: "power2.inOut",
-        scrollTo: st.start + ((st.end - st.start) * next) / (FAQ_CATEGORIES.length - 1),
-        autoKill: true,
-      });
-    }
+    scrubToPanel(next);
   };
 
   return (
@@ -160,78 +161,81 @@ export function FqIndexTrack() {
       aria-label="Category index"
       className="relative hidden overflow-clip rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)] text-white min-[900px]:motion-safe:block"
     >
-      <DarkBandStars density={0.8} />
+      <div className="fq-pin relative flex min-h-[100svh] flex-col justify-center">
+        <DarkBandStars density={0.8} />
 
-      {/* depth layers */}
-      <div
-        aria-hidden
-        className="fq-dotgrid absolute inset-[-15%] [background-image:radial-gradient(rgba(197,200,236,0.13)_1px,transparent_1px)] [background-size:26px_26px]"
-      />
-      <div
-        aria-hidden
-        className="fq-accent pointer-events-none absolute right-[4%] top-[6%] select-none font-[family-name:var(--font-gotham)] text-[clamp(140px,20vw,260px)] font-bold leading-none tracking-[-0.04em] text-white/5"
-      >
-        09
-      </div>
+        {/* depth layers */}
+        <div
+          aria-hidden
+          className="fq-dotgrid absolute inset-[-15%] [background-image:radial-gradient(rgba(197,200,236,0.13)_1px,transparent_1px)] [background-size:26px_26px]"
+        />
+        <div
+          aria-hidden
+          className="fq-accent pointer-events-none absolute right-[4%] top-[6%] select-none font-[family-name:var(--font-gotham)] text-[clamp(140px,20vw,260px)] font-bold leading-none tracking-[-0.04em] text-white/5"
+        >
+          09
+        </div>
 
-      <div className="absolute left-[max(48px,calc((100vw-1280px)/2+48px))] top-10 z-[3]">
-        <Eyebrow dark>Browse the index</Eyebrow>
-      </div>
+        <div className="absolute left-[max(48px,calc((100vw-1280px)/2+48px))] top-10 z-[3]">
+          <Eyebrow dark>Browse the index</Eyebrow>
+        </div>
 
-      <div className="fq-track flex w-max items-stretch gap-4 py-[14vh] pl-[max(48px,calc((100vw-1280px)/2+48px))] pr-[20vw]">
-        {FAQ_CATEGORIES.map((cat, i) => {
-          const Icon = ICONS[cat.id] ?? LuCompass;
-          return (
-            <a
-              key={cat.id}
-              id={`fq-panel-link-${i}`}
-              href={`#cat-${cat.id}`}
-              onKeyDown={(event) => onPanelKeyDown(event, i)}
-              className="fq-panel group relative flex min-h-[52vh] w-[clamp(340px,32vw,440px)] shrink-0 flex-col justify-between rounded-[24px] border border-[rgba(160,178,255,0.16)] bg-[rgba(217,228,252,0.06)] p-8 backdrop-blur-[6px] transition-colors hover:border-[rgba(160,178,255,0.45)] focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <div className="flex items-start justify-between">
-                <span className={`${LABEL} text-[#7da0ff] tabular-nums`}>{cat.num}</span>
-                <span
-                  data-drift
-                  className="grid h-10 w-10 place-content-center rounded-lg border border-[rgba(160,178,255,0.35)] bg-[rgba(120,140,255,0.14)] text-[#cdd8ff]"
-                >
-                  <Icon aria-hidden className="size-5" strokeWidth={1.5} />
-                </span>
-              </div>
-              <div>
-                <div className="overflow-hidden">
+        <div className="fq-track flex w-max items-stretch gap-4 py-[14vh] pl-[max(48px,calc((100vw-1280px)/2+48px))] pr-[20vw]">
+          {FAQ_CATEGORIES.map((cat, i) => {
+            const Icon = ICONS[cat.id] ?? LuCompass;
+            return (
+              <a
+                key={cat.id}
+                id={`fq-panel-link-${i}`}
+                href={`#cat-${cat.id}`}
+                onKeyDown={(event) => onPanelKeyDown(event, i)}
+                onFocus={() => scrubToPanel(i)}
+                className="fq-panel group relative flex min-h-[52vh] w-[clamp(340px,32vw,440px)] shrink-0 flex-col justify-between rounded-[24px] border border-[rgba(160,178,255,0.16)] bg-[rgba(217,228,252,0.06)] p-8 backdrop-blur-[6px] transition-colors hover:border-[rgba(160,178,255,0.45)] focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <div className="flex items-start justify-between">
+                  <span className={`${LABEL} text-[#7da0ff] tabular-nums`}>{cat.num}</span>
                   <span
-                    data-panel-line
-                    className="block font-[family-name:var(--font-gotham)] text-[clamp(24px,2.4vw,32px)] font-bold leading-[1.12] tracking-[-0.02em] text-[#f3f6ff]"
+                    data-drift
+                    className="grid h-10 w-10 place-content-center rounded-lg border border-[rgba(160,178,255,0.35)] bg-[rgba(120,140,255,0.14)] text-[#cdd8ff]"
                   >
-                    {cat.title}
+                    <Icon aria-hidden className="size-5" strokeWidth={1.5} />
                   </span>
                 </div>
-                <p className={`${LABEL} mt-4 text-[#9fb0e8] tabular-nums`}>{cat.questions.length} questions</p>
-                <p
-                  className={`${LABEL} mt-6 text-[#c5d4f5] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}
-                >
-                  Open category
-                </p>
-              </div>
-            </a>
-          );
-        })}
-      </div>
+                <div>
+                  <div className="overflow-hidden">
+                    <span
+                      data-panel-line
+                      className="block font-[family-name:var(--font-gotham)] text-[clamp(24px,2.4vw,32px)] font-bold leading-[1.12] tracking-[-0.02em] text-[#f3f6ff]"
+                    >
+                      {cat.title}
+                    </span>
+                  </div>
+                  <p className={`${LABEL} mt-4 text-[#9fb0e8] tabular-nums`}>{cat.questions.length} questions</p>
+                  <p
+                    className={`${LABEL} mt-6 text-[#c5d4f5] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}
+                  >
+                    Open category
+                  </p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
 
-      {/* progress rail — 9 label ticks */}
-      <div className="absolute bottom-10 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-5">
-        {FAQ_CATEGORIES.map((cat, i) => (
-          <button
-            key={cat.id}
-            type="button"
-            data-index={i}
-            aria-label={`Go to ${cat.title}`}
-            className={`fq-tick ${LABEL} border-b-2 border-transparent pb-1 text-[#9aa0d8] tabular-nums transition-colors hover:text-[#c5c8ec] focus-visible:outline-2 focus-visible:outline-primary`}
-          >
-            {cat.num}
-          </button>
-        ))}
+        {/* progress rail — 9 label ticks */}
+        <div className="absolute bottom-10 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-5">
+          {FAQ_CATEGORIES.map((cat, i) => (
+            <button
+              key={cat.id}
+              type="button"
+              data-index={i}
+              aria-label={`Go to ${cat.title}`}
+              className={`fq-tick ${LABEL} border-b-2 border-transparent pb-1 text-[#9aa0d8] tabular-nums transition-colors hover:text-[#c5c8ec] focus-visible:outline-2 focus-visible:outline-primary`}
+            >
+              {cat.num}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

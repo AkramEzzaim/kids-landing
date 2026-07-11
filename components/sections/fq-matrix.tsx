@@ -58,7 +58,7 @@ export function FqMatrix() {
       <PageRail className="relative z-[1]">
         <header className="max-w-[640px]">
           <Eyebrow dark>Course matrix</Eyebrow>
-          <h2 className="m-0 mt-3 font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] font-bold leading-[1.08] tracking-[-0.02em] text-[#f3f6ff]">
+          <h2 className="m-0 mt-3 font-[family-name:var(--font-gotham)] text-[clamp(28px,4vw,46px)] !font-bold leading-[1.08] tracking-[-0.02em] text-[#f3f6ff]">
             Every course, <span className="text-[#7da0ff]">side by side</span>
           </h2>
         </header>
@@ -74,7 +74,7 @@ export function FqMatrix() {
                 className="fq-stack-card rounded-[28px] bg-white p-[clamp(24px,3vw,40px)] text-navy shadow-[0_30px_60px_-25px_rgba(10,15,76,0.45)] ring-1 ring-[rgba(10,15,76,0.06)]"
               >
                 <div className="flex items-baseline justify-between border-b border-[rgba(10,15,76,0.08)] pb-5">
-                  <h3 className="m-0 font-[family-name:var(--font-gotham)] text-[clamp(20px,2.2vw,28px)] font-bold text-navy">
+                  <h3 className="m-0 font-[family-name:var(--font-gotham)] text-[clamp(20px,2.2vw,28px)] !font-bold text-navy">
                     {seg.title}
                   </h3>
                   <span className={`${LABEL} text-[var(--color-text-muted)] tabular-nums`}>

@@ -38,7 +38,7 @@ export function FqAccordionItem({
           onClick={onToggle}
           className="flex w-full items-center gap-4 px-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <span className={`${LABEL} text-[11px] text-primary/70 tabular-nums`}>{num}</span>
+          <span className={`${LABEL} text-[11px] text-primary tabular-nums`}>{num}</span>
           <span className="flex-1 font-[family-name:var(--font-gotham)] text-[clamp(15px,1.6vw,18px)] font-bold text-navy">
             {renderText(question)}
           </span>
@@ -48,7 +48,7 @@ export function FqAccordionItem({
               isOpen ? "rotate-45" : "rotate-0"
             }`}
           >
-            <LuPlus className="size-[15px]" strokeWidth={2.5} aria-hidden />
+            <LuPlus className="size-[15px]" strokeWidth={2.5} />
           </span>
         </button>
       </h3>
