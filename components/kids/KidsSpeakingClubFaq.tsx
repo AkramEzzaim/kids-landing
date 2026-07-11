@@ -70,7 +70,7 @@ export function KidsSpeakingClubFaq() {
                         <>
                           Usually not. For a full structured route from the beginning,{" "}
                           <Link
-                            href="/kids"
+                            href="/kids/english-course"
                             className="font-semibold text-[#2563eb] underline-offset-2 hover:underline"
                           >
                             the Kids English Course is the better first step

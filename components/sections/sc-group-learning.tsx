@@ -26,6 +26,11 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import type { PageSegment } from "@/lib/page-segment";
+import {
+  getLevelsGroupsContent,
+  type LevelsGroupsContent,
+} from "@/components/sections/_levels-groups-data";
 
 registerGsap();
 
@@ -36,35 +41,6 @@ const SECTION_BG =
 
 const GLASS =
   "rounded-[var(--radius-card)] border border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.07)] backdrop-blur-[16px] backdrop-saturate-[1.35] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.35)]";
-
-const FEATURES: { label: string; icon: IconType }[] = [
-  { label: "Groups of 5–8 peers", icon: LuUsers },
-  { label: "3 Live online classes / week", icon: LuVideo },
-  { label: "Focused 8-week cycles", icon: LuCalendarRange },
-];
-
-const POINTS: { title: string; body: string; icon: IconType }[] = [
-  {
-    title: "Protected Momentum",
-    body: "An 8-week cycle gives you a clear finish line instead of an endless obligation.",
-    icon: LuFlag,
-  },
-  {
-    title: "Active Volume",
-    body: "Regular live sessions provide the real-time speaking practice solo study can't match.",
-    icon: LuMic,
-  },
-  {
-    title: "Respects Your Time",
-    body: "3 classes a week keep your skills sharp without causing scheduling chaos.",
-    icon: LuClock,
-  },
-  {
-    title: "Built-In Accountability",
-    body: "Small, level-matched groups keep the pace alive when life gets busy.",
-    icon: LuUserCheck,
-  },
-];
 
 const WEEK_BARS = [
   { label: "Mon", h: 72 },
@@ -295,9 +271,11 @@ const PanelCard = memo(function PanelCard({
 });
 
 function IntroColumn({
+  content,
   titlePlay,
   titleImmediate = false,
 }: {
+  content: LevelsGroupsContent["groupLearning"];
   titlePlay: boolean;
   titleImmediate?: boolean;
 }) {
@@ -305,8 +283,8 @@ function IntroColumn({
     <div className="flex w-[60vw] shrink-0 flex-col justify-center xl:w-[40vw]">
       <div className="flex flex-col gap-5">
         <HedCursorEntry
-          lead="Built for"
-          accent="adult reality."
+          lead={content.lead}
+          accent={content.accent}
           size="clamp(32px, 4.5vw, 52px)"
           align="left"
           tone="dark"
@@ -315,8 +293,7 @@ function IntroColumn({
         />
 
         <p className="max-w-[36ch] font-[family-name:var(--font-inter)] text-[clamp(14px,1.35vw,16px)] font-normal leading-[1.68] text-[#aab2e0]">
-          Group learning isn&apos;t the &quot;cheaper option.&quot; Designed well, it is
-          the most practical path to fluency for busy adults.
+          {content.body}
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -355,7 +332,8 @@ function getSectionRadius(section: HTMLElement) {
   return radius;
 }
 
-export function ScGroupLearning() {
+export function ScGroupLearning({ segment = "adults" }: { segment?: PageSegment }) {
+  const groupLearning = getLevelsGroupsContent(segment).groupLearning;
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -561,7 +539,7 @@ export function ScGroupLearning() {
               </h3>
             </div>
             <ul className="flex flex-col gap-3">
-              {FEATURES.map(({ label, icon: Icon }) => (
+              {groupLearning.features.map(({ label, icon: Icon }) => (
                 <li
                   key={label}
                   className="flex items-center gap-3 rounded-full border border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.08)] px-4 py-2.5 font-[family-name:var(--font-inter)] text-[clamp(13px,1.2vw,15px)] text-[#e8ebff] transition-colors duration-300 group-hover:border-[rgba(147,197,253,0.35)]"
@@ -595,7 +573,7 @@ export function ScGroupLearning() {
             </h3>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {POINTS.map((point) => {
+            {groupLearning.points.map((point) => {
               const Icon = point.icon;
               return (
                 <li
@@ -632,8 +610,7 @@ export function ScGroupLearning() {
               <IconBadge icon={LuRoute} size={48} tone="navy" />
             </div>
             <p className="max-w-[34ch] font-[family-name:var(--font-inter)] text-[clamp(15px,1.5vw,18px)] leading-[1.62] text-[#d5daf5]">
-              You don&apos;t need more content. You need a better system around the
-              effort you are already willing to make.
+              {groupLearning.enrollLine}
             </p>
           </div>
           <PathIllustration />
@@ -667,7 +644,11 @@ export function ScGroupLearning() {
         {!isDesktop ? (
           <>
             <div className="mb-10 flex flex-col gap-4 px-[clamp(20px,4vw,48px)]">
-              <IntroColumn titlePlay={titlePlay} titleImmediate={isDesktop} />
+              <IntroColumn
+                content={groupLearning}
+                titlePlay={titlePlay}
+                titleImmediate={isDesktop}
+              />
             </div>
             <div className="flex w-full flex-col gap-8 px-[clamp(20px,4vw,48px)]">
               {panelCards}
@@ -678,7 +659,11 @@ export function ScGroupLearning() {
             ref={trackRef}
             className="gl-track flex w-max items-center px-[clamp(20px,4vw,48px)] will-change-transform"
           >
-            <IntroColumn titlePlay={titlePlay} titleImmediate={isDesktop} />
+            <IntroColumn
+              content={groupLearning}
+              titlePlay={titlePlay}
+              titleImmediate={isDesktop}
+            />
             {panelCards}
           </div>
         )}

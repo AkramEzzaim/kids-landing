@@ -13,6 +13,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
@@ -27,6 +28,7 @@ export function registerGsap() {
   if (registered || typeof window === "undefined") return;
   gsap.registerPlugin(
     ScrollTrigger,
+    ScrollToPlugin,
     SplitText,
     CustomEase,
     DrawSVGPlugin,
@@ -124,14 +126,69 @@ export function heroReveal(
   return bodyTl;
 }
 
+export type ScrollRevealMode = "once" | "inOut";
+
+export type ScrollRevealOptions = {
+  /** `once` = fade in on first enter. `inOut` = scrub in while entering, out while leaving. */
+  mode?: ScrollRevealMode;
+};
+
+const SCROLL_IN_END = 0.38;
+const SCROLL_OUT_START = 0.62;
+
+/** Scrub-linked enter + exit for `[data-reveal]` children inside a section root. */
+export function scrollRevealInOut(
+  root: HTMLElement,
+  items: HTMLElement[],
+  opts: { scrub?: number; start?: string; end?: string } = {},
+) {
+  const n = items.length;
+  const enterSlice = SCROLL_IN_END / Math.max(n, 1);
+  const exitSlice = (1 - SCROLL_OUT_START) / Math.max(n, 1);
+
+  gsap.set(items, { autoAlpha: 0, y: M.dist, x: 0 });
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: root,
+      start: opts.start ?? "top 88%",
+      end: opts.end ?? "bottom 12%",
+      scrub: opts.scrub ?? 0.65,
+      invalidateOnRefresh: true,
+    },
+  });
+
+  items.forEach((item, i) => {
+    const exitY = i % 2 === 0 ? -M.distSm : M.distSm * 0.65;
+    const exitX = i % 3 === 0 ? -M.distSm * 0.75 : i % 3 === 1 ? M.distSm * 0.75 : 0;
+
+    tl.fromTo(
+      item,
+      { autoAlpha: 0, y: M.dist, x: 0 },
+      { autoAlpha: 1, y: 0, x: 0, ease: "none", duration: enterSlice * 0.9 },
+      i * enterSlice,
+    );
+    tl.to(
+      item,
+      { autoAlpha: 0, y: exitY, x: exitX, ease: "none", duration: exitSlice * 0.9 },
+      SCROLL_OUT_START + i * exitSlice,
+    );
+  });
+
+  return tl;
+}
+
 /**
  * Scroll-reveal for content sections. Returns a ref to attach to the section
  * root; on enter, [data-reveal] children fade + rise (staggered). Content is
  * visible by default — reveals only hide just-in-time, and reduced-motion or a
  * missing GSAP shows everything immediately. One ScrollTrigger per section.
  */
-export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
+export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
+  options: ScrollRevealOptions = {},
+) {
   const ref = useRef<T>(null);
+  const mode = options.mode ?? "once";
 
   useGSAP(
     () => {
@@ -144,6 +201,14 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
 
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (mode === "inOut") {
+          const tl = scrollRevealInOut(root, items);
+          return () => {
+            tl.scrollTrigger?.kill();
+            tl.kill();
+          };
+        }
+
         gsap.from(items, {
           autoAlpha: 0,
           y: M.dist,
@@ -159,7 +224,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    { scope: ref, dependencies: [mode] },
   );
 
   return ref;
@@ -168,6 +233,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>() {
 export {
   gsap,
   ScrollTrigger,
+  ScrollToPlugin,
   SplitText,
   CustomEase,
   DrawSVGPlugin,

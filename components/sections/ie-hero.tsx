@@ -12,7 +12,11 @@ import {
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
-import { INTENSIVE_SNAPSHOT } from "@/components/sections/_intensive-data";
+import {
+  getIntensiveContent,
+  getIntensiveSnapshot,
+} from "@/components/sections/_intensive-data";
+import type { PageSegment } from "@/lib/page-segment";
 
 /** Scattered hero positions — organic, avoids the headline column. */
 const IE_FLOAT_PLACEMENTS: FloatPlacement[] = [
@@ -52,7 +56,9 @@ const IE_FLOAT_PLACEMENTS: FloatPlacement[] = [
    Phase 2 adds the count-up animation.
    ============================================================ */
 
-export function IeHero() {
+export function IeHero({ segment = "adults" }: { segment?: PageSegment }) {
+  const hero = getIntensiveContent(segment).hero;
+  const snapshot = getIntensiveSnapshot(segment);
   const scope = useRef<HTMLDivElement>(null);
   const [subPlay, setSubPlay] = useState(false);
 
@@ -60,7 +66,7 @@ export function IeHero() {
     <HeroDark minHeight={720} bottomRounded>
       <div className="relative flex-1 w-full">
         <FloatingStatChips
-          chips={INTENSIVE_SNAPSHOT}
+          chips={snapshot}
           placements={IE_FLOAT_PLACEMENTS}
         />
 
@@ -70,7 +76,7 @@ export function IeHero() {
         >
         <span className="hero-badge">
           <span className="hero-badge-dot" />
-          INTENSIVE ENGLISH · ADULTS
+          {hero.badge}
         </span>
 
         <HedCursorEntry
@@ -79,8 +85,8 @@ export function IeHero() {
           align="center"
           tone="dark"
           immediate
-          lead="Real momentum"
-          accent="in five weeks."
+          lead={hero.lead}
+          accent={hero.accent}
           size="clamp(40px, 6.6vw, 74px)"
           style={{ lineHeight: 1.06, letterSpacing: "-0.03em", textWrap: "balance" }}
           onComplete={() => setSubPlay(true)}
@@ -99,8 +105,7 @@ export function IeHero() {
             containerClassName="w-full"
             textClassName="!font-normal !leading-[1.58] text-center"
           >
-            An intensive English course for adults who want the language active almost
-            every day, inside a structure that keeps the pace clear, not chaotic.
+            {hero.sub}
           </ScrollReveal>
         </div>
 
@@ -117,7 +122,7 @@ export function IeHero() {
 
         {/* hero showcase image */}
         <MediaSlot
-          label="Hero: adult learner in a live class"
+          label={hero.mediaLabel}
           ratio="21/8"
           rounded={22}
           priority

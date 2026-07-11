@@ -7,22 +7,13 @@ import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal } from "@/lib/motion";
 import { Placeholder } from "@/components/placeholder";
-import { INTENSIVE_MEANS } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();
 
-/* ============================================================
-   "What changes — and what doesn't." — navy.
-   Pinned scrubbed section: full-bleed image panels swap one at a time.
-   Each incoming card alternates from right / left, fades in with its own
-   entry rotation, while the outgoing card fades out. Title/body roll up via
-   SplitText line masks. Finale lands on "Speed isn't the product. Rhythm is."
-
-   Reveal-safe: mount-gate + matchMedia. Touch / reduced-motion / no-JS get
-   the readable vertical stack below.
-   ============================================================ */
-
-const PANELS = INTENSIVE_MEANS;
+type IntensiveMeansItem = ReturnType<typeof getIntensiveContent>["means"][number];
+type IntensiveMeansCoda = ReturnType<typeof getIntensiveContent>["meansCoda"];
 
 /** Entry rotation (deg) per panel index — each card lands at a different angle. */
 const ENTER_ROT: Record<number, number> = { 1: 7, 2: -10 };
@@ -37,7 +28,7 @@ function BigPanel({
   index,
   total,
 }: {
-  item: (typeof PANELS)[number];
+  item: IntensiveMeansItem;
   index: number;
   total: number;
 }) {
@@ -69,13 +60,13 @@ function BigPanel({
  * Finale back-layer: sits BEHIND the card stack. Its navy bg is revealed when
  * the last card throws away, then the text appears per-word (handled in GSAP).
  */
-function CodaPanel() {
+function CodaPanel({ coda }: { coda: IntensiveMeansCoda }) {
   return (
     <div className="im-coda-panel absolute inset-0 flex items-center justify-center overflow-hidden rounded-[clamp(28px,3vw,44px)] bg-[linear-gradient(180deg,#0a0f4c_0%,#00053e_100%)]">
       <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_120%,rgba(37,99,235,0.4)_0%,transparent_60%)]" />
       <p className="im-coda relative px-8 text-center font-[family-name:var(--font-gotham)] text-[clamp(30px,5vw,68px)] font-bold leading-[1.05] tracking-[-0.02em] text-[#f3f6ff]">
-        Speed isn&apos;t the product.{" "}
-        <span className="text-[#7da0ff]">Rhythm is.</span>
+        {coda.lead}{" "}
+        <span className="text-[#7da0ff]">{coda.accent}</span>
       </p>
     </div>
   );
@@ -83,7 +74,7 @@ function CodaPanel() {
 
 /* ── Static fallback pieces (mobile / no-JS / reduced motion) ── */
 
-function FallbackCard({ item }: { item: (typeof PANELS)[number] }) {
+function FallbackCard({ item }: { item: IntensiveMeansItem }) {
   return (
     <article
       data-reveal
@@ -121,7 +112,8 @@ function Header({ dark = true, reveal = true }: { dark?: boolean; reveal?: boole
   );
 }
 
-export function IeIntensiveMeans() {
+export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment }) {
+  const { means: panels, meansCoda } = getIntensiveContent(segment);
   const revealRef = useScrollReveal<HTMLElement>();
   const stagePinRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -311,9 +303,9 @@ export function IeIntensiveMeans() {
             ref={stageRef}
             className="relative h-[min(68vh,640px)] w-full max-w-[1120px]"
           >
-            <CodaPanel />
-            {PANELS.map((item, i) => (
-              <BigPanel key={item.title} item={item} index={i} total={PANELS.length} />
+            <CodaPanel coda={meansCoda} />
+            {panels.map((item, i) => (
+              <BigPanel key={item.title} item={item} index={i} total={panels.length} />
             ))}
           </div>
         </div>
@@ -328,7 +320,7 @@ export function IeIntensiveMeans() {
         <PageRail>
           <Header />
           <div className="mt-[clamp(40px,5vw,64px)] grid grid-cols-1 gap-5 min-[760px]:grid-cols-3">
-            {PANELS.map((item) => (
+            {panels.map((item) => (
               <FallbackCard key={item.title} item={item} />
             ))}
           </div>

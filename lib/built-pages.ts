@@ -32,17 +32,65 @@ export const BUILT_PAGE_GROUPS: BuiltPageGroup[] = [
     ],
   },
   {
+    label: "Teens",
+    pages: [
+      {
+        href: "/teens",
+        title: "Teens Hub",
+        description:
+          "Online English for teenagers who need to actually use it. Structured groups, clearer progression, and stronger speaking.",
+      },
+      {
+        href: "/teens/levels-groups",
+        title: "Teens English Course",
+        description:
+          "Main structured group course for teenagers. 8 weeks, 3 classes per week, groups of 5–8.",
+      },
+      {
+        href: "/teens/intensive-english-course",
+        title: "Intensive English Course for Teens",
+        description:
+          "Five-week intensive route for teenagers ready for a stronger weekly rhythm.",
+      },
+    ],
+  },
+  {
     label: "Kids",
     pages: [
       {
         href: "/kids",
+        title: "Kids Hub",
+        description: "Kids landing hub with course overview and paths.",
+      },
+      {
+        href: "/kids/english-course",
         title: "Kids English Course",
-        description: "Main kids course landing page.",
+        description: "Main structured group course for children. 8 weeks, 3 classes per week.",
       },
       {
         href: "/kids/speaking-club",
         title: "Kids Speaking Club",
         description: "Speaking practice format for children.",
+      },
+      {
+        href: "/kids/individual",
+        title: "Kids Private Lessons",
+        description: "One-to-one English lessons for children who need a more personal route.",
+      },
+    ],
+  },
+  {
+    label: "Company",
+    pages: [
+      {
+        href: "/why-bridgeway",
+        title: "Why Bridgeway",
+        description: "A better system. The connected path from entry to progression.",
+      },
+      {
+        href: "/faq",
+        title: "FAQ",
+        description: "Clear answers before you start. The full index of questions.",
       },
     ],
   },

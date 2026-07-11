@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
+import Link from "next/link";
 import { PiBabyBold, PiBriefcaseBold, PiBackpackBold } from "react-icons/pi";
 import {
   LuMail,
@@ -75,7 +76,7 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-8 overflow-visible xl:gap-10 lg:flex" aria-label="Main">
           <NavDropdown label="English Courses" variant="list" items={COURSES} />
-          <PlainNav label="Why us?" />
+          <PlainNav label="Why us?" href="/why-bridgeway" />
           <NavDropdown label="Resources" variant="list" items={RESOURCES} width={420} />
           <PlainNav label="Test your level" />
         </nav>
@@ -137,7 +138,7 @@ export function SiteHeader() {
               ))}
             </MobileAccordion>
 
-            <MobilePlainLink label="Why us?" onNavigate={() => setMenuOpen(false)} />
+            <MobilePlainLink label="Why us?" href="/why-bridgeway" onNavigate={() => setMenuOpen(false)} />
 
             <MobileAccordion title="Resources">
               {RESOURCES.map((item) => (
@@ -206,12 +207,18 @@ function LoginLangPill() {
   );
 }
 
-function PlainNav({ label }: { label: string }) {
+function PlainNav({ label, href }: { label: string; href?: string }) {
+  const className =
+    "bw-nav cursor-pointer border-none bg-transparent p-0 font-[var(--font-inter),sans-serif] text-[15px] text-[#dfe4ff] transition-colors hover:text-white";
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {label}
+      </Link>
+    );
+  }
   return (
-    <button
-      type="button"
-      className="bw-nav cursor-pointer border-none bg-transparent p-0 font-[var(--font-inter),sans-serif] text-[15px] text-[#dfe4ff] transition-colors hover:text-white"
-    >
+    <button type="button" className={className}>
       {label}
     </button>
   );
@@ -257,15 +264,33 @@ function MobileAccordion({
   );
 }
 
-function MobilePlainLink({ label, onNavigate }: { label: string; onNavigate: () => void }) {
-  return (
-    <button
-      type="button"
-      className="flex w-full items-center justify-between rounded-[14px] px-3 py-3.5 text-left font-[var(--font-inter),sans-serif] text-[16px] text-white transition-colors hover:bg-[rgba(217,228,252,0.06)]"
-      onClick={onNavigate}
-    >
+function MobilePlainLink({
+  label,
+  href,
+  onNavigate,
+}: {
+  label: string;
+  href?: string;
+  onNavigate: () => void;
+}) {
+  const className =
+    "flex w-full items-center justify-between rounded-[14px] px-3 py-3.5 text-left font-[var(--font-inter),sans-serif] text-[16px] text-white transition-colors hover:bg-[rgba(217,228,252,0.06)]";
+  const inner = (
+    <>
       {label}
       <LuArrowRight className="size-4 text-[rgba(197,200,236,0.55)]" aria-hidden />
+    </>
+  );
+  if (href) {
+    return (
+      <Link href={href} className={className} onClick={onNavigate}>
+        {inner}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" className={className} onClick={onNavigate}>
+      {inner}
     </button>
   );
 }

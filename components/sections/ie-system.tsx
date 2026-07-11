@@ -7,9 +7,13 @@ import { PageRail } from "@/components/ui/page-rail";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
-import { SYSTEM_STEPS } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();
+
+type SystemContent = ReturnType<typeof getIntensiveContent>["system"];
+type SystemStep = SystemContent["steps"][number];
 
 /* ============================================================
    "The System" — Capsule Showcase horizontal scroll on desktop:
@@ -18,17 +22,25 @@ registerGsap();
    reduced-motion: static card stack.
    ============================================================ */
 
-function Header({ dark = false, reveal = true }: { dark?: boolean; reveal?: boolean }) {
+function Header({
+  system,
+  dark = false,
+  reveal = true,
+}: {
+  system: SystemContent;
+  dark?: boolean;
+  reveal?: boolean;
+}) {
   return (
     <div {...(reveal ? { "data-reveal": true } : {})} className="max-w-[720px]">
       <div className="mb-4">
         <Eyebrow dark={dark} tick={false}>
-          The system
+          {system.eyebrow}
         </Eyebrow>
       </div>
       <CaretScrub
-        lead="Frequency only works"
-        accent="with structure."
+        lead={system.lead}
+        accent={system.accent}
         size="clamp(28px, 4vw, 46px)"
         tone={dark ? "dark" : "light"}
       />
@@ -37,7 +49,7 @@ function Header({ dark = false, reveal = true }: { dark?: boolean; reveal?: bool
           dark ? "text-[#aebbe6]" : "text-[var(--color-text-muted)]"
         }`}
       >
-        More classes don&apos;t fix anything on their own. The system around them does.
+        {system.body}
       </p>
     </div>
   );
@@ -63,7 +75,7 @@ function ShowcaseCard({
   index,
   total,
 }: {
-  step: (typeof SYSTEM_STEPS)[number];
+  step: SystemStep;
   index: number;
   total: number;
 }) {
@@ -104,7 +116,7 @@ function StepCard({
   index,
   reveal = false,
 }: {
-  step: (typeof SYSTEM_STEPS)[number];
+  step: SystemStep;
   index: number;
   reveal?: boolean;
 }) {
@@ -134,7 +146,9 @@ function StepCard({
   );
 }
 
-export function IeSystem() {
+export function IeSystem({ segment = "adults" }: { segment?: PageSegment }) {
+  const system = getIntensiveContent(segment).system;
+  const systemSteps = system.steps;
   const revealRef = useScrollReveal<HTMLElement>();
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -203,7 +217,7 @@ export function IeSystem() {
       />
 
       <PageRail className="relative z-[1] hidden pt-[clamp(48px,6vw,72px)] pb-[clamp(28px,4vw,40px)] min-[900px]:block">
-        <Header dark reveal={false} />
+        <Header system={system} dark reveal={false} />
       </PageRail>
 
       {mounted && (
@@ -215,12 +229,12 @@ export function IeSystem() {
             ref={trackRef}
             className="sys-show-track flex h-[min(68vh,680px)] items-stretch gap-[clamp(16px,2vw,24px)] will-change-transform"
           >
-            {SYSTEM_STEPS.map((step, i) => (
+            {systemSteps.map((step, i) => (
               <ShowcaseCard
                 key={step.term}
                 step={step}
                 index={i}
-                total={SYSTEM_STEPS.length}
+                total={systemSteps.length}
               />
             ))}
           </div>
@@ -233,9 +247,9 @@ export function IeSystem() {
         }`}
       >
         <PageRail>
-          <Header dark />
+          <Header system={system} dark />
           <div className="mt-[clamp(40px,5vw,64px)] grid grid-cols-1 gap-5 min-[760px]:grid-cols-2">
-            {SYSTEM_STEPS.map((step, i) => (
+            {systemSteps.map((step, i) => (
               <StepCard key={step.term} step={step} index={i} reveal />
             ))}
           </div>

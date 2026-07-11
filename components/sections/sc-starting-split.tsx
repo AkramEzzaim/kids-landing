@@ -8,11 +8,13 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import {
-  STARTING_STEPS,
+  getStartingSteps,
   type StartingStep,
 } from "@/components/sections/_starting-point-data";
+import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
 import { ScLevelFramework } from "@/components/sections/sc-level-framework";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
+import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();
 
@@ -273,10 +275,12 @@ function StepColumnRail({
   columnsRef,
   activeIndex,
   onActiveChange,
+  steps,
 }: {
   columnsRef: RefObject<HTMLDivElement | null>;
   activeIndex: number;
   onActiveChange: (index: number) => void;
+  steps: readonly StartingStep[];
 }) {
   return (
     <>
@@ -413,7 +417,7 @@ function StepColumnRail({
         className="sp-step-columns relative z-[1] mt-40"
         onMouseLeave={() => onActiveChange(0)}
       >
-        {STARTING_STEPS.map((step, i) => (
+        {steps.map((step, i) => (
           <StepColumn
             key={step.num}
             step={step}
@@ -427,7 +431,9 @@ function StepColumnRail({
   );
 }
 
-export function ScStartingSplit() {
+export function ScStartingSplit({ segment = "adults" }: { segment?: PageSegment }) {
+  const startingCopy = getLevelsGroupsContent(segment).starting;
+  const steps = getStartingSteps(segment);
   const root = useRef<HTMLElement>(null);
   const columnsRef = useRef<HTMLDivElement>(null);
   const subtitleTriggered = useRef(false);
@@ -564,13 +570,13 @@ export function ScStartingSplit() {
         <header className="sp-intro w-full">
           <div data-sp-intro className="mb-4">
             <Eyebrow tick={false} dark={isDarkBg}>
-              How your starting point is determined
+              {startingCopy.eyebrow}
             </Eyebrow>
           </div>
 
           <HedCursorEntry
-            lead="How we determine"
-            accent="your starting point"
+            lead={startingCopy.lead}
+            accent={startingCopy.accent}
             size="clamp(28px, 4.2vw, 48px)"
             tone={isDarkBg ? "dark" : "light"}
             onComplete={triggerSubtitle}
@@ -590,8 +596,7 @@ export function ScStartingSplit() {
                 containerClassName="w-full"
                 textClassName="!font-normal !leading-[1.68] text-right max-[899px]:!text-left"
               >
-                You should not have to guess your level before choosing a course. Each
-                step below narrows the fit before you ever pay.
+                {startingCopy.subtitle}
               </ScrollReveal>
             </div>
             <div data-sp-intro className="sp-intro-cta">
@@ -604,9 +609,10 @@ export function ScStartingSplit() {
           columnsRef={columnsRef}
           activeIndex={activeIndex}
           onActiveChange={setActiveIndex}
+          steps={steps}
         />
 
-        <ScLevelFramework />
+        <ScLevelFramework segment={segment} />
       </PageRail>
     </section>
   );

@@ -6,14 +6,11 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { useScrollReveal } from "@/lib/motion";
-import { INTENSIVE_FAQ } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import type { PageSegment } from "@/lib/page-segment";
 
-/* ============================================================
-   FAQ — light-cool. Calm accordion, accent indicator rotates on open.
-   Deliberately quiet (no scrub theatrics). Reveal-safe + accessible.
-   ============================================================ */
-
-export function IeFaq() {
+export function IeFaq({ segment = "adults" }: { segment?: PageSegment }) {
+  const faq = getIntensiveContent(segment).faq;
   const ref = useScrollReveal<HTMLElement>();
   const [open, setOpen] = useState<number | null>(0);
 
@@ -31,7 +28,7 @@ export function IeFaq() {
         </div>
 
         <ul className="mt-[clamp(36px,4vw,52px)] m-0 flex list-none flex-col gap-3 p-0">
-          {INTENSIVE_FAQ.map((item, i) => {
+          {faq.map((item, i) => {
             const isOpen = open === i;
             return (
               <li

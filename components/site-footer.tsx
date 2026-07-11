@@ -17,7 +17,7 @@ import { PAGE_RAIL_CLASS } from "@/components/ui/page-rail";
 const COURSE_LINKS = [
   { label: "For your kids", href: "#" },
   { label: "For Adults", href: "#" },
-  { label: "For Teens", href: "#" },
+  { label: "For Teens", href: "/teens" },
 ] as const;
 
 const RESOURCE_LINKS = [
@@ -26,7 +26,7 @@ const RESOURCE_LINKS = [
   { label: "Contact", href: "#" },
 ] as const;
 
-const BRIDGEWAY_LINKS = [{ label: "Why us?", href: "#" }] as const;
+const BRIDGEWAY_LINKS = [{ label: "Why us?", href: "/why-bridgeway" }] as const;
 
 const LEGAL_LINKS = [
   { label: "Privacy", href: "#" },
