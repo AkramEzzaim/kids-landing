@@ -17,6 +17,7 @@ registerGsap();
  * elements with [data-reveal] / [data-h1] for their own entrance timelines.
  */
 export function HeroDark({
+  id,
   minHeight = 760,
   header = true,
   bottomRounded = false,
@@ -25,6 +26,7 @@ export function HeroDark({
   starDensity = 1,
   children,
 }: {
+  id?: string;
   minHeight?: number;
   header?: boolean;
   /** Round all section corners (clips the starfield/glow with overflow:hidden). */
@@ -88,6 +90,7 @@ export function HeroDark({
 
   return (
     <div
+      id={id}
       ref={root}
       className={[
         "hero-dark flex flex-col",

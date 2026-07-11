@@ -32,7 +32,7 @@ export function FqHero({
   );
 
   return (
-    <HeroDark minHeight={680} bottomRounded>
+    <HeroDark id="faq-hero" minHeight={680} bottomRounded>
       <div
         ref={scope}
         className="mx-auto flex w-full max-w-[1000px] flex-col items-center px-[clamp(20px,5vw,80px)] pb-[clamp(80px,10vw,120px)] pt-[clamp(64px,9vw,110px)] text-center"

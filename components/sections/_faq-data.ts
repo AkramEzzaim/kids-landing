@@ -688,12 +688,8 @@ export const COURSE_MATRIX = {
 };
 
 export const FAQ_FINAL_CTA = {
-  headline: "Still have questions?",
-  sub: "Start with the clearest next step.",
-  body: [
-    "Get Started for a guided recommendation.",
-    "Take Free Level Test to check your level.",
-    "Talk to us on WhatsApp to ask directly.",
-  ],
-  ctas: ["Get Started", "Take Free Level Test", "Talk to us on WhatsApp"],
+  lead: "Still have",
+  accent: "questions?",
+  sub: "Get a guided recommendation or check your level first.",
+  ctas: ["Get Started", "Take Free Level Test"] as const,
 };

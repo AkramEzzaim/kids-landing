@@ -25,6 +25,7 @@ const STACK_SCALE = 0.045;
 const BLUR_STEP = 6;
 const CARD_TILTS = [-1.5, 1.5] as const;
 const STACK_Z = ["z-[1]", "z-[2]"] as const;
+const STACK_HEIGHT = "h-[min(720px,calc(100svh-120px))]";
 const SCROLL_PER_STEP = 520;
 const PIN_HOLD = 840;
 
@@ -98,7 +99,7 @@ function MeaningCard({
       data-lt-stack-card={stacked ? true : undefined}
       className={`${stacked ? CARD_SHELL_STAGE : CARD_SHELL} ${
         stacked
-          ? `absolute inset-x-0 top-0 mx-auto w-full max-w-[min(100%,580px)] will-change-[transform,filter] ${STACK_Z[0]}`
+          ? `absolute inset-0 mx-auto overflow-y-auto overscroll-contain w-full max-w-[min(100%,580px)] will-change-[transform,filter] ${STACK_Z[0]}`
           : ""
       }`}
     >
@@ -152,7 +153,7 @@ function RecCard({
       data-lt-stack-card={stacked ? true : undefined}
       className={`${stacked ? CARD_SHELL_STAGE : CARD_SHELL} ${
         stacked
-          ? `absolute inset-x-0 top-0 mx-auto w-full max-w-[min(100%,580px)] will-change-[transform,filter] ${STACK_Z[1]}`
+          ? `absolute inset-0 mx-auto overflow-y-auto overscroll-contain w-full max-w-[min(100%,580px)] will-change-[transform,filter] ${STACK_Z[1]}`
           : ""
       }`}
     >
@@ -215,7 +216,9 @@ export function LtResultsDetailAdults({
   const [mounted, setMounted] = useState(false);
 
   const rootRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
+  const headerRef = useScrollReveal<HTMLDivElement>({ start: LT_MOBILE.scrollRevealStart });
   const progressRef = useRef<HTMLDivElement>(null);
   const mobileRef = useScrollReveal<HTMLDivElement>({ start: LT_MOBILE.scrollRevealStart });
 
@@ -233,7 +236,7 @@ export function LtResultsDetailAdults({
     () => {
       if (!mounted) return;
 
-      const section = rootRef.current;
+      const pin = pinRef.current;
       const stack = stackRef.current;
       const progress = progressRef.current;
       const reduce = prefersReducedMotion();
@@ -248,18 +251,7 @@ export function LtResultsDetailAdults({
       });
 
       mm.add("(min-width: 960px)", () => {
-        if (!section || !stack) return;
-
-        const kicker = section.querySelector<HTMLElement>(".lt-detail-kicker");
-        const mainTitle = section.querySelector<HTMLElement>(".lt-detail-main-title");
-        const sub = section.querySelector<HTMLElement>(".lt-detail-sub");
-        const syncStackHeight = () => {
-          const stackCards = gsap.utils.toArray<HTMLElement>("[data-lt-stack-card]", stack);
-          if (!stackCards.length) return;
-          const maxCardHeight = Math.max(...stackCards.map((card) => card.scrollHeight));
-          const available = Math.max(460, window.innerHeight - 200);
-          stack.style.minHeight = `${Math.min(maxCardHeight + 24, available)}px`;
-        };
+        if (!pin || !stack) return;
 
         const cards = gsap.utils.toArray<HTMLElement>("[data-lt-stack-card]", stack);
         const recCard = cards[1];
@@ -278,9 +270,6 @@ export function LtResultsDetailAdults({
 
         if (reduce || cards.length < 2) {
           showProgress(false);
-          if (kicker) gsap.set(kicker, { autoAlpha: 1, y: 0 });
-          if (mainTitle) driveCaretReveal(mainTitle, 1);
-          if (sub) gsap.set(sub, { autoAlpha: 1, y: 0 });
           gsap.set(cards, { autoAlpha: 1, y: 0, scale: 1, rotation: 0, filter: "blur(0px)" });
           if (card1Bits.length) gsap.set(card1Bits, { autoAlpha: 1, y: 0 });
           if (recTitle) driveCaretReveal(recTitle, 1);
@@ -292,9 +281,6 @@ export function LtResultsDetailAdults({
 
         const cardTilt = (i: number) => CARD_TILTS[i % CARD_TILTS.length] ?? 0;
 
-        if (kicker) gsap.set(kicker, { autoAlpha: 0, y: 16 });
-        if (mainTitle) driveCaretReveal(mainTitle, 0);
-        if (sub) gsap.set(sub, { autoAlpha: 0, y: 14 });
         if (card1Bits.length) gsap.set(card1Bits, { autoAlpha: 0, y: 18 });
 
         cards.forEach((card) => gsap.set(card, { transformOrigin: "50% 0%" }));
@@ -318,8 +304,6 @@ export function LtResultsDetailAdults({
         if (detailTiles.length) gsap.set(detailTiles, { autoAlpha: 0, y: 24, scale: 0.96 });
         if (ctas) gsap.set(ctas, { autoAlpha: 0, y: 20 });
 
-        syncStackHeight();
-        ScrollTrigger.addEventListener("refreshInit", syncStackHeight);
         ScrollTrigger.refresh();
 
         const stepDur = 1;
@@ -333,36 +317,6 @@ export function LtResultsDetailAdults({
         tl.addLabel(stackLabel, stepDur);
         tl.addLabel(revealLabel, stepDur * 2);
 
-        if (kicker) {
-          tl.to(
-            kicker,
-            { autoAlpha: 1, y: 0, ease: "power2.out", duration: stepDur * 0.35 },
-            introLabel,
-          );
-        }
-
-        if (mainTitle) {
-          const titleP = { p: 0 };
-          tl.to(
-            titleP,
-            {
-              p: 1,
-              ease: "none",
-              duration: stepDur * 0.55,
-              onUpdate: () => driveCaretReveal(mainTitle, titleP.p),
-            },
-            `${introLabel}+=0.04`,
-          );
-        }
-
-        if (sub) {
-          tl.to(
-            sub,
-            { autoAlpha: 1, y: 0, ease: "power2.out", duration: stepDur * 0.4 },
-            `${introLabel}+=0.12`,
-          );
-        }
-
         if (card1Bits.length) {
           tl.to(
             card1Bits,
@@ -373,7 +327,7 @@ export function LtResultsDetailAdults({
               ease: "power2.out",
               duration: stepDur * 0.55,
             },
-            `${introLabel}+=0.18`,
+            introLabel,
           );
         }
 
@@ -456,10 +410,10 @@ export function LtResultsDetailAdults({
         const pinScroll = Math.ceil(tl.duration() * SCROLL_PER_STEP) + PIN_HOLD;
 
         const st = ScrollTrigger.create({
-          trigger: section,
+          trigger: pin,
           start: "top top",
           end: `+=${pinScroll}`,
-          pin: section,
+          pin: true,
           pinSpacing: true,
           scrub: 0.55,
           anticipatePin: 1,
@@ -477,7 +431,6 @@ export function LtResultsDetailAdults({
         refreshLtScrollTriggers();
 
         return () => {
-          ScrollTrigger.removeEventListener("refreshInit", syncStackHeight);
           st.kill();
           tl.kill();
           showProgress(false);
@@ -486,14 +439,14 @@ export function LtResultsDetailAdults({
 
       return () => mm.revert();
     },
-    { scope: rootRef, dependencies: [mounted, level, meaning, rec.path] },
+    { scope: pinRef, dependencies: [mounted, level, meaning, rec.path] },
   );
 
   return (
     <section
       id="lt-results-detail"
       ref={rootRef}
-      className={`${LT_MOBILE.section} !overflow-visible bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] text-navy min-[960px]:min-h-[100svh]`}
+      className={`${LT_MOBILE.section} overflow-x-clip bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] pb-[clamp(28px,4vw,40px)] pt-[clamp(48px,6vw,72px)] text-navy`}
     >
       <div
         ref={progressRef}
@@ -501,41 +454,46 @@ export function LtResultsDetailAdults({
         aria-hidden
       />
 
-      {mounted ? (
-        <div className="lt-detail-stage relative hidden min-h-[100svh] w-full flex-col justify-center py-[clamp(24px,4vh,48px)] min-[960px]:flex">
-          <PageRail className="w-full">
-            <div className="mx-auto w-full max-w-[820px] shrink-0 text-center">
-              <p className="lt-detail-kicker font-[family-name:var(--font-inter)] text-[12px] font-bold uppercase tracking-[0.18em] text-primary">
-                Level {level}
-              </p>
-              <h2 className="lt-detail-main-title mt-2 font-[family-name:var(--font-gotham)] text-[clamp(24px,3.2vw,38px)] font-bold leading-[1.06] tracking-[-0.03em] text-navy">
-                <CaretRevealText lead={`${copy.meaningLead.trim()} `} accent={copy.meaningAccent.trim()} />
-              </h2>
-              <p className="lt-detail-sub mx-auto mt-2 max-w-[52ch] font-[family-name:var(--font-inter)] text-[14px] leading-[1.55] text-[var(--color-text-muted)]">
-                {copy.meaningSub}
-              </p>
-            </div>
+      <div ref={headerRef} className="relative z-[1] hidden min-[960px]:block">
+        <PageRail>
+          <div data-reveal className="mx-auto max-w-[820px] text-center">
+          <p className="lt-detail-kicker font-[family-name:var(--font-inter)] text-[12px] font-bold uppercase tracking-[0.18em] text-primary">
+            Level {level}
+          </p>
+          <h2 className="lt-detail-main-title mt-2 font-[family-name:var(--font-gotham)] text-[clamp(24px,3.2vw,38px)] font-bold leading-[1.06] tracking-[-0.03em] text-navy">
+            <CaretRevealText lead={`${copy.meaningLead.trim()} `} accent={copy.meaningAccent.trim()} />
+          </h2>
+          <p className="lt-detail-sub mx-auto mt-2 max-w-[52ch] font-[family-name:var(--font-inter)] text-[14px] leading-[1.55] text-[var(--color-text-muted)]">
+            {copy.meaningSub}
+          </p>
+          </div>
+        </PageRail>
+      </div>
 
-            <div
-              ref={stackRef}
-              className="lt-detail-stack relative mx-auto mt-[clamp(16px,2.5vh,28px)] w-full max-w-[620px] overflow-visible px-2 pb-8"
-            >
-              <MeaningCard level={level} meaning={meaning} meaningClose={copy.meaningClose} stacked />
-              <RecCard
-                copy={copy}
-                tiles={tiles}
-                courseHref={courseHref}
-                onRetake={onRetake}
-                stacked
-              />
-            </div>
-          </PageRail>
+      {mounted ? (
+        <div
+          ref={pinRef}
+          className="lt-detail-pin relative z-[1] mt-[clamp(24px,3vw,40px)] hidden min-h-[100svh] w-full items-center justify-center py-6 min-[960px]:flex"
+        >
+          <div
+            ref={stackRef}
+            className={`lt-detail-stack relative mx-auto ${STACK_HEIGHT} w-full max-w-[620px] overflow-hidden px-[clamp(12px,2vw,24px)]`}
+          >
+            <MeaningCard level={level} meaning={meaning} meaningClose={copy.meaningClose} stacked />
+            <RecCard
+              copy={copy}
+              tiles={tiles}
+              courseHref={courseHref}
+              onRetake={onRetake}
+              stacked
+            />
+          </div>
         </div>
       ) : null}
 
       <div
         ref={mobileRef}
-        className={`${LT_MOBILE.sectionCenter} py-[clamp(48px,8vw,88px)] ${mounted ? "min-[960px]:hidden" : ""}`}
+        className={`py-[clamp(48px,8vw,88px)] min-[960px]:hidden ${mounted ? "" : ""}`}
       >
         <PageRail className="w-full">
           <div data-reveal className="mx-auto max-w-[720px] text-center">

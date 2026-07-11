@@ -9,7 +9,7 @@ export function FqJumpList() {
   return (
     <nav
       aria-label="Jump to category"
-      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[var(--color-bg)] py-[clamp(40px,6vw,64px)] text-navy"
+      className="relative overflow-hidden rounded-[var(--radius-section)] bg-[var(--color-bg)] py-[clamp(40px,6vw,64px)] text-navy lg:hidden"
     >
       <PageRail>
         <Eyebrow>Jump to category</Eyebrow>
