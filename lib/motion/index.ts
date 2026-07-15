@@ -11,6 +11,9 @@ export {
 } from "./reveal";
 export { useMotionMedia, type MotionMediaBranches } from "./match";
 export { scrubDrift, type ScrubDriftOpts } from "./scrub";
+export { pinnedTimeline, type PinnedTimelineOpts } from "./pin";
+export { hoverTilt, type HoverTiltOpts } from "./hover";
+export { pointerParallax, type PointerParallaxOpts } from "./pointer";
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
