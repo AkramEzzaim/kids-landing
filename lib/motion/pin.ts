@@ -7,9 +7,18 @@ export type PinnedTimelineOpts = {
   trigger: HTMLElement;
   start?: string;
   /** Pins must state their scroll distance explicitly (e.g. "+=1600"). */
-  end: string;
-  scrub?: number;
+  end: string | (() => string);
+  scrub?: number | boolean;
   anticipatePin?: number;
+  /**
+   * Extra ScrollTrigger config (e.g. `onUpdate`, `snap`, `onLeave`,
+   * `onEnterBack`, `onRefresh`), merged in AFTER the fixed options above —
+   * those stay owned by this primitive and can't be overridden here.
+   */
+  vars?: Omit<
+    ScrollTrigger.Vars,
+    "trigger" | "pin" | "start" | "end" | "scrub" | "anticipatePin" | "invalidateOnRefresh"
+  >;
   build: (tl: gsap.core.Timeline) => void;
 };
 
@@ -24,6 +33,7 @@ export function pinnedTimeline({
   end,
   scrub = M.scrub,
   anticipatePin = 1,
+  vars,
   build,
 }: PinnedTimelineOpts) {
   const tl = gsap.timeline({
@@ -35,6 +45,7 @@ export function pinnedTimeline({
       scrub,
       anticipatePin,
       invalidateOnRefresh: true,
+      ...vars,
     },
   });
   build(tl);

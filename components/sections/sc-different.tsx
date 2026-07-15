@@ -12,7 +12,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, pinnedTimeline, M } from "@/lib/motion";
 
 registerGsap();
 
@@ -126,8 +126,9 @@ export function ScDifferent() {
   // `desktop` would wrongly drop the animation below 900px; folding the
   // reduce branch onto `static` would wrongly override that mobile animation
   // too (static's query also matches mobile+motion-allowed). Kept as a direct
-  // gsap.matchMedia. The pin also keeps a live `onUpdate` (drives `.is-lit`
-  // card highlighting), which pinnedTimeline's typed options don't expose.
+  // gsap.matchMedia. This file keeps its raw gsap.matchMedia wrapper
+  // (documented 767px carve-out); only the pin construction below uses
+  // pinnedTimeline.
   useGSAP(
     () => {
       const scope = root.current!;
@@ -212,14 +213,11 @@ export function ScDifferent() {
         const CTA_START = QUOTE_B_START + QUOTE_REVEAL + QUOTE_B_HOLD;
         const cardRevealStep = (CARD_REVEAL_END - CARD_START) / CARDS.length;
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pinEl,
-            start: "top top",
-            end: mobileCards ? "+=6400" : "+=10500",
-            pin: true,
-            scrub: M.scrub,
-            anticipatePin: 1,
+        const pinCleanup = pinnedTimeline({
+          trigger: pinEl,
+          end: mobileCards ? "+=6400" : "+=10500",
+          scrub: M.scrub,
+          vars: {
             onUpdate: (self) => {
               const p = (self.animation as gsap.core.Timeline | undefined)?.progress() ?? self.progress;
 
@@ -240,7 +238,7 @@ export function ScDifferent() {
               });
             },
           },
-        });
+          build: (tl) => {
 
         const switchBg = (active: HTMLElement | null, at: number) => {
           if (!active) return;
@@ -404,6 +402,10 @@ export function ScDifferent() {
         if (ctas) {
           tl.to(ctas, { autoAlpha: 1, y: 0, ease: "none", duration: 0.05 }, CTA_START);
         }
+          },
+        });
+
+        return () => pinCleanup();
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {

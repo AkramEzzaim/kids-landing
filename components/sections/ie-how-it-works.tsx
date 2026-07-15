@@ -5,7 +5,7 @@ import { PageRail } from "@/components/ui/page-rail";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { Button } from "@/components/ui/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, pinnedTimeline, M } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useGSAP, pinnedTimeline, scrubDrift, M } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
@@ -254,25 +254,19 @@ export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) 
         });
       });
 
+      let ctaDriftCleanup: (() => void) | undefined;
+
       if (reduce) {
         gsap.set(".hiw-cta", { scale: 1, opacity: 1 });
         gsap.set(".hiw-cta-item", { y: 0, opacity: 1, filter: "blur(0px)" });
       } else {
-        gsap.fromTo(
-          ".hiw-cta",
-          { scale: 0.86, opacity: 0.35 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".hiw-cta",
-              start: "top 95%",
-              end: "top 45%",
-              scrub: 1,
-            },
-          },
-        );
+        ctaDriftCleanup = scrubDrift(".hiw-cta", {
+          from: { scale: 0.86, opacity: 0.35 },
+          to: { scale: 1, opacity: 1 },
+          start: "top 95%",
+          end: "top 45%",
+          scrub: 1,
+        });
         gsap.fromTo(
           ".hiw-cta-item",
           { y: 26, opacity: 0, filter: "blur(6px)" },
@@ -296,7 +290,10 @@ export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) 
         window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
       }
 
-      return () => mm.revert();
+      return () => {
+        ctaDriftCleanup?.();
+        mm.revert();
+      };
     },
     { scope: root, dependencies: [mounted] },
   );

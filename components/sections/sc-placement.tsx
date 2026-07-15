@@ -14,7 +14,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, useMotionMedia, M } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useGSAP, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 import {
   getLevelsGroupsContent,
@@ -893,10 +893,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
   // Main pinned camera-rig sequence: the one exact-match desktop query
   // (min-width: 900px, prefers-reduced-motion: no-preference) folds into
   // useMotionMedia's `desktop` branch. The bespoke camera-rig timeline body
-  // moves in unchanged (do not redesign). It stays a direct gsap.timeline
-  // rather than pinnedTimeline: this pin needs a live `snap` config and an
-  // `onUpdate` callback (drives nav highlighting + the difference-flip loop),
-  // neither of which pinnedTimeline's typed options expose.
+  // moves in unchanged (do not redesign).
   useMotionMedia(
     root,
     {
@@ -991,15 +988,11 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
         let diffFlipLoop: gsap.core.Timeline | null = null;
         let diffLoopRunning = false;
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pinEl,
-            start: "top top",
-            end: `+=${TOTAL_SCROLL}`,
-            pin: true,
-            scrub: 0.5,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
+        const pinCleanup = pinnedTimeline({
+          trigger: pinEl,
+          end: `+=${TOTAL_SCROLL}`,
+          scrub: 0.5,
+          vars: {
             snap: {
               snapTo: (progress) => {
                 if (progress >= TRANSITION_START) return progress;
@@ -1039,8 +1032,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
               }
             },
           },
-        });
-
+          build: (tl) => {
         for (let i = 1; i < PANEL_COUNT; i++) {
           const at = i * SEGMENT;
           const prev = panels[i - 1];
@@ -1217,10 +1209,13 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
             bgNavy,
           );
         }
+          },
+        });
 
         window.addEventListener("resize", refresh);
 
         return () => {
+          pinCleanup();
           diffFlipLoop = stopDifferenceFlipLoop(diffFlipLoop, diffInners);
           window.removeEventListener("resize", refresh);
         };

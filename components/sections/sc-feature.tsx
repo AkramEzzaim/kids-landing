@@ -6,7 +6,7 @@ import type { IconType } from "react-icons";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
-import { registerGsap, gsap, useGSAP, useMotionMedia, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
 
 registerGsap();
 
@@ -509,18 +509,11 @@ export function ScFeature() {
           const CHIP_HOLD = 0.95;
           const chipStep = (CHIP_END - CHIP_START) / rows.length;
 
-          // Not pinnedTimeline: this pin's scrollTrigger needs a live
-          // `onUpdate` callback (drives node-pulse start/stop and the tilt
-          // effect's progress gate below), which pinnedTimeline's typed
-          // options don't expose. Kept as a direct gsap.timeline().
-          const pinTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: cardViewport,
-              start: "top top",
-              end: "+=5400",
-              pin: true,
-              scrub: M.scrub,
-              anticipatePin: 1,
+          const pinCleanup = pinnedTimeline({
+            trigger: cardViewport,
+            end: "+=5400",
+            scrub: M.scrub,
+            vars: {
               onUpdate: (self) => {
                 const p =
                   (self.animation as gsap.core.Timeline | undefined)?.progress() ?? self.progress;
@@ -529,51 +522,54 @@ export function ScFeature() {
                 else stopNodePulse();
               },
             },
+            build: (tl) => {
+              if (stageGlow) {
+                tl.to(stageGlow, { autoAlpha: 1, scale: 1, ease: "none", duration: CARD_IN }, 0);
+              }
+              if (cardSpin) {
+                tl.to(
+                  cardSpin,
+                  { autoAlpha: 1, scale: 1, rotation: -8, ease: "none", duration: CARD_IN },
+                  0.02,
+                );
+                tl.to(
+                  cardSpin,
+                  { rotationY: "+=360", ease: "none", duration: CARD_SPIN },
+                  CARD_SPIN_START,
+                );
+              }
+
+              rows.forEach((_, i) => {
+                const at = CHIP_START + i * chipStep;
+                const d = chipStep;
+                const side = sides[i];
+                const line = lines[i];
+                const node = nodes[i];
+                const chip = chips[i];
+
+                if (line) {
+                  tl.to(
+                    line,
+                    {
+                      scaleX: 1,
+                      transformOrigin: side === "right" ? "right center" : "left center",
+                      ease: "none",
+                      duration: d * 0.4,
+                    },
+                    at,
+                  );
+                }
+                if (node) {
+                  tl.to(node, { scale: 1, autoAlpha: 1, ease: "none", duration: d * 0.3 }, at + d * 0.28);
+                }
+                if (chip) {
+                  tl.to(chip, { autoAlpha: 1, x: 0, ease: "none", duration: d * 0.42 }, at + d * 0.32);
+                }
+              });
+            },
           });
 
-          if (stageGlow) {
-            pinTl.to(stageGlow, { autoAlpha: 1, scale: 1, ease: "none", duration: CARD_IN }, 0);
-          }
-          if (cardSpin) {
-            pinTl.to(
-              cardSpin,
-              { autoAlpha: 1, scale: 1, rotation: -8, ease: "none", duration: CARD_IN },
-              0.02,
-            );
-            pinTl.to(
-              cardSpin,
-              { rotationY: "+=360", ease: "none", duration: CARD_SPIN },
-              CARD_SPIN_START,
-            );
-          }
-
-          rows.forEach((_, i) => {
-            const at = CHIP_START + i * chipStep;
-            const d = chipStep;
-            const side = sides[i];
-            const line = lines[i];
-            const node = nodes[i];
-            const chip = chips[i];
-
-            if (line) {
-              pinTl.to(
-                line,
-                {
-                  scaleX: 1,
-                  transformOrigin: side === "right" ? "right center" : "left center",
-                  ease: "none",
-                  duration: d * 0.4,
-                },
-                at,
-              );
-            }
-            if (node) {
-              pinTl.to(node, { scale: 1, autoAlpha: 1, ease: "none", duration: d * 0.3 }, at + d * 0.28);
-            }
-            if (chip) {
-              pinTl.to(chip, { autoAlpha: 1, x: 0, ease: "none", duration: d * 0.42 }, at + d * 0.32);
-            }
-          });
+          cleanups.push(pinCleanup);
 
           if (stageGlow) {
             gsap.to(stageGlow, {

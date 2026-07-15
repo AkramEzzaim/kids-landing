@@ -6,7 +6,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { MediaSlot } from "@/components/patterns/media-slot";
-import { registerGsap, gsap, ScrollTrigger, useScrollReveal, useMotionMedia } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useScrollReveal, useMotionMedia, pinnedTimeline } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
@@ -158,10 +158,6 @@ export function IeSystem({ segment = "adults" }: { segment?: PageSegment }) {
   useMotionMedia(
     viewportRef,
     {
-      // Not pinnedTimeline: this pin's `end` must be a live callback (track
-      // width changes on refresh) and `scrub: true` (no lag) — both outside
-      // pinnedTimeline's typed `end: string` / numeric `scrub` API. Kept as a
-      // direct pinned tween to preserve the exact recompute-on-refresh behavior.
       desktop: () => {
         const viewport = viewportRef.current;
         const track = trackRef.current;
@@ -181,28 +177,18 @@ export function IeSystem({ segment = "adults" }: { segment?: PageSegment }) {
         syncCenterPadding();
         ScrollTrigger.addEventListener("refreshInit", syncCenterPadding);
 
-        const tween = gsap.fromTo(
-          track,
-          { x: 0 },
-          {
-            x: () => -getDistance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: viewport,
-              start: "top top",
-              end: () => `+=${Math.max(getDistance(), viewport.clientWidth * 0.35)}`,
-              scrub: true,
-              pin: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
+        const pinCleanup = pinnedTimeline({
+          trigger: viewport,
+          end: () => `+=${Math.max(getDistance(), viewport.clientWidth * 0.35)}`,
+          scrub: true,
+          build: (tl) => {
+            tl.fromTo(track, { x: 0 }, { x: () => -getDistance(), ease: "none" });
           },
-        );
+        });
 
         return () => {
           ScrollTrigger.removeEventListener("refreshInit", syncCenterPadding);
-          tween.scrollTrigger?.kill();
-          tween.kill();
+          pinCleanup();
         };
       },
       // a11y fix: on desktop the pinned viewport is shown by width alone
