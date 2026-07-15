@@ -5,7 +5,7 @@ import { Eyebrow } from "@/components/core/eyebrow";
 import { IconBadge } from "@/components/core/icon-badge";
 import { PageRail } from "@/components/core/page-rail";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
-import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal, pinnedTimeline, M } from "@/lib/motion";
 import { Placeholder } from "@/components/core/placeholder";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
@@ -286,20 +286,29 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
   // stacked with no gsap.set() ever run to park/order them — only the
   // topmost panel is visible, the rest (and the coda) are lost behind it.
   // Swap to the readable fallback stack instead (same swap used for mobile).
-  useMotionMedia(
-    stagePinRef,
-    {
-      static: () => {
-        const viewport = stagePinRef.current;
-        if (!viewport) return;
-        const header = viewport.previousElementSibling as HTMLElement | null;
-        const fallback = viewport.nextElementSibling as HTMLElement | null;
-        gsap.set(viewport, { display: "none" });
-        if (header) gsap.set(header, { display: "none" });
-        if (fallback) gsap.set(fallback, { display: "flex" });
-      },
+  // Bespoke query (not the shared MQ.staticFallback): also catches ≥900px
+  // coarse-pointer devices (e.g. iPad landscape). The desktop branch above
+  // requires `(pointer: fine)`, so a ≥900px touch device with motion allowed
+  // would otherwise match neither branch and the `.im-panel`s would render
+  // stacked/broken with no gsap.set() ever run to park/order them.
+  useGSAP(
+    () => {
+      const viewport = stagePinRef.current;
+      if (!viewport) return;
+      const mm = gsap.matchMedia();
+      mm.add(
+        "(max-width: 899px), (prefers-reduced-motion: reduce), (min-width: 900px) and (pointer: coarse)",
+        () => {
+          const header = viewport.previousElementSibling as HTMLElement | null;
+          const fallback = viewport.nextElementSibling as HTMLElement | null;
+          gsap.set(viewport, { display: "none" });
+          if (header) gsap.set(header, { display: "none" });
+          if (fallback) gsap.set(fallback, { display: "flex" });
+        },
+      );
+      return () => mm.revert();
     },
-    [mounted],
+    { scope: stagePinRef, dependencies: [mounted] },
   );
 
   return (
