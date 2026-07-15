@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { KidsIndividualFaq } from "@/components/kids/KidsIndividualFaq";
-import { KidsIndividualFinalCta } from "@/components/kids/KidsIndividualFinalCta";
-import { KidsIndividualFormat } from "@/components/kids/KidsIndividualFormat";
-import { KidsIndividualHero } from "@/components/kids/KidsIndividualHero";
-import { KidsIndividualHow } from "@/components/kids/KidsIndividualHow";
-import { KidsIndividualPlatform } from "@/components/kids/KidsIndividualPlatform";
-import { KidsIndividualTargets } from "@/components/kids/KidsIndividualTargets";
-import { KidsIndividualWho } from "@/components/kids/KidsIndividualWho";
+import { KidsIndividualFaq } from "@/components/features/kids-individual/kids-individual-faq";
+import { KidsIndividualFinalCta } from "@/components/features/kids-individual/kids-individual-final-cta";
+import { KidsIndividualFormat } from "@/components/features/kids-individual/kids-individual-format";
+import { KidsIndividualHero } from "@/components/features/kids-individual/kids-individual-hero";
+import { KidsIndividualHow } from "@/components/features/kids-individual/kids-individual-how";
+import { KidsIndividualPlatform } from "@/components/features/kids-individual/kids-individual-platform";
+import { KidsIndividualTargets } from "@/components/features/kids-individual/kids-individual-targets";
+import { KidsIndividualWho } from "@/components/features/kids-individual/kids-individual-who";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {

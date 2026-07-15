@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { KidsCourse } from "@/components/kids/KidsCourse";
-import { KidsFaq } from "@/components/kids/KidsFaq";
-import { KidsFinalCta } from "@/components/kids/KidsFinalCta";
-import { KidsHero } from "@/components/kids/KidsHero";
-import { KidsHowItWorks } from "@/components/kids/KidsHowItWorks";
-import { KidsPlatform } from "@/components/kids/KidsPlatform";
+import { KidsCourse } from "@/components/features/kids-hub/kids-course";
+import { KidsFaq } from "@/components/features/kids-hub/kids-faq";
+import { KidsFinalCta } from "@/components/features/kids-hub/kids-final-cta";
+import { KidsHero } from "@/components/features/kids-hub/kids-hero";
+import { KidsHowItWorks } from "@/components/features/kids-hub/kids-how-it-works";
+import { KidsPlatform } from "@/components/features/kids-hub/kids-platform";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {

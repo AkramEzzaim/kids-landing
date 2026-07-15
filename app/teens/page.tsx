@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { TeensConfidence } from "@/components/teens/TeensConfidence";
-import { TeensFaq } from "@/components/teens/TeensFaq";
-import { TeensFinalCta } from "@/components/teens/TeensFinalCta";
-import { TeensHero } from "@/components/teens/TeensHero";
-import { TeensHowItWorks } from "@/components/teens/TeensHowItWorks";
-import { TeensPlatform } from "@/components/teens/TeensPlatform";
-import { TeensStructure } from "@/components/teens/TeensStructure";
-import { TeensWhy } from "@/components/teens/TeensWhy";
+import { TeensConfidence } from "@/components/features/teens/teens-confidence";
+import { TeensFaq } from "@/components/features/teens/teens-faq";
+import { TeensFinalCta } from "@/components/features/teens/teens-final-cta";
+import { TeensHero } from "@/components/features/teens/teens-hero";
+import { TeensHowItWorks } from "@/components/features/teens/teens-how-it-works";
+import { TeensPlatform } from "@/components/features/teens/teens-platform";
+import { TeensStructure } from "@/components/features/teens/teens-structure";
+import { TeensWhy } from "@/components/features/teens/teens-why";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {

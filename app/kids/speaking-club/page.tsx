@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { KidsSpeakingClubFaq } from "@/components/kids/KidsSpeakingClubFaq";
-import { KidsSpeakingClubFinalCta } from "@/components/kids/KidsSpeakingClubFinalCta";
-import { KidsSpeakingClubFormat } from "@/components/kids/KidsSpeakingClubFormat";
-import { KidsSpeakingClubHero } from "@/components/kids/KidsSpeakingClubHero";
-import { KidsSpeakingClubHow } from "@/components/kids/KidsSpeakingClubHow";
-import { KidsSpeakingClubWho } from "@/components/kids/KidsSpeakingClubWho";
-import { KidsSpeakingClubWhy, KidsSpeakingClubWhyClose } from "@/components/kids/KidsSpeakingClubWhy";
+import { KidsSpeakingClubFaq } from "@/components/features/kids-speaking-club/kids-speaking-club-faq";
+import { KidsSpeakingClubFinalCta } from "@/components/features/kids-speaking-club/kids-speaking-club-final-cta";
+import { KidsSpeakingClubFormat } from "@/components/features/kids-speaking-club/kids-speaking-club-format";
+import { KidsSpeakingClubHero } from "@/components/features/kids-speaking-club/kids-speaking-club-hero";
+import { KidsSpeakingClubHow } from "@/components/features/kids-speaking-club/kids-speaking-club-how";
+import { KidsSpeakingClubWho } from "@/components/features/kids-speaking-club/kids-speaking-club-who";
+import { KidsSpeakingClubWhy, KidsSpeakingClubWhyClose } from "@/components/features/kids-speaking-club/kids-speaking-club-why";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
