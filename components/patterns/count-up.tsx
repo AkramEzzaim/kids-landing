@@ -33,6 +33,7 @@ export function CountUp({
       const el = ref.current;
       if (!el || target === null) return;
 
+      // Raw matchMedia kept: motion-preference-only gate (reduce case is implicit: no animation).
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const obj = { n: 0 };

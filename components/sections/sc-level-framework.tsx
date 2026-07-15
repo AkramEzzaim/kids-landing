@@ -154,6 +154,8 @@ export function ScLevelFramework({ segment = "adults" }: { segment?: PageSegment
       const section = root.current;
       if (!section) return;
 
+      // Raw matchMedia kept: width-independent motion-preference branches (no-preference vs. reduce).
+      // Doesn't map onto useMotionMedia's desktop/staticFallback pair.
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const floats = gsap.utils.toArray<HTMLElement>("[data-lf-block]", section);
