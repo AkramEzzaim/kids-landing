@@ -9,7 +9,7 @@ import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { BorderGlow } from "@/components/ui/border-glow";
-import { registerGsap, gsap, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M, MQ } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
@@ -216,7 +216,7 @@ export function IeIsThisYou({ segment = "adults" }: { segment?: PageSegment }) {
 
   useEffect(() => {
     setMounted(true);
-    const mq = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+    const mq = window.matchMedia(MQ.desktop);
     const sync = () => setCinematic(mq.matches);
     sync();
     mq.addEventListener("change", sync);
