@@ -9,6 +9,8 @@ export {
   type ScrollRevealMode,
   type ScrollRevealOptions,
 } from "./reveal";
+export { useMotionMedia, type MotionMediaBranches } from "./match";
+export { scrubDrift, type ScrubDriftOpts } from "./scrub";
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
