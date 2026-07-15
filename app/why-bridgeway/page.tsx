@@ -1,26 +1,32 @@
 import type { Metadata } from "next";
 import { WbHero } from "@/components/features/why-bridgeway/wb-hero";
-import { WbPath } from "@/components/features/why-bridgeway/wb-path";
-import { WbPillars } from "@/components/features/why-bridgeway/wb-pillars";
-import { WbVsGeneric } from "@/components/features/why-bridgeway/wb-vs-generic";
-import { WbProof } from "@/components/features/why-bridgeway/wb-proof";
+import { WbDifference } from "@/components/features/why-bridgeway/wb-difference";
+import { WbSystem } from "@/components/features/why-bridgeway/wb-system";
+import { WbOnline } from "@/components/features/why-bridgeway/wb-online";
+import { WbQuote } from "@/components/features/why-bridgeway/wb-quote";
+import { WbProgress } from "@/components/features/why-bridgeway/wb-progress";
+import { WbTrust } from "@/components/features/why-bridgeway/wb-trust";
+import { WbComparison } from "@/components/features/why-bridgeway/wb-comparison";
 import { WbFinalCta } from "@/components/features/why-bridgeway/wb-final-cta";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
-  title: "Why Bridgeway | A Better System for Learning English | Bridgeway",
+  title: "Why Bridgeway | English Improves Faster Inside a Better System | Bridgeway",
   description:
-    "English improves faster when the whole path holds together. See how Bridgeway connects entry, placement, delivery, continuity, and progression into one system.",
+    "English improves faster inside a better system. See how Bridgeway connects entry, placement, delivery, continuity, and progression into one learning system, not just a course.",
 };
 
 export default function WhyBridgewayPage() {
   return (
     <main className="page-stack">
       <WbHero />
-      <WbPath />
-      <WbPillars />
-      <WbVsGeneric />
-      <WbProof />
+      <WbDifference />
+      <WbSystem />
+      <WbOnline />
+      <WbQuote />
+      <WbProgress />
+      <WbTrust />
+      <WbComparison />
       <WbFinalCta />
       <SiteFooter />
     </main>

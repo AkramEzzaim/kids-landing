@@ -1,62 +1,60 @@
 "use client";
 
-import { useRef } from "react";
 import { HeroDark } from "@/components/shells/hero-dark";
-import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
-import { Eyebrow } from "@/components/core/eyebrow";
 import { Button } from "@/components/core/button";
-import ScrollReveal from "@/components/core/scroll-reveal";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { useGSAP, heroReveal } from "@/lib/motion";
+import { useWbScrollFx } from "./wb-motion";
+
+/** Concentric glowing dot inside the hero eyebrow pill. */
+function EyebrowDot() {
+  return (
+    <span className="relative grid size-4 place-items-center" aria-hidden>
+      <span className="absolute size-4 rounded-full bg-[#2563eb]/25 blur-[2px]" />
+      <span className="absolute size-[10px] rounded-full bg-[#2563eb]" />
+      <span className="size-[5px] rounded-full bg-[#bcd0ff]" />
+    </span>
+  );
+}
 
 export function WbHero() {
-  const scope = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      heroReveal(scope.current!, { h1: false });
-    },
-    { scope },
-  );
+  const ref = useWbScrollFx<HTMLDivElement>();
 
   return (
-    <HeroDark minHeight={680} bottomRounded>
+    <HeroDark minHeight={720} bottomRounded>
       <div
-        ref={scope}
-        className="mx-auto flex max-w-[1000px] flex-col items-center px-[clamp(20px,5vw,80px)] pb-[clamp(80px,10vw,120px)] pt-[clamp(64px,9vw,110px)] text-center"
+        ref={ref}
+        className="mx-auto flex max-w-[1240px] flex-col items-center px-[clamp(20px,5vw,64px)] pb-[clamp(80px,10vw,120px)] pt-[clamp(48px,7vw,88px)] text-center"
       >
-        <div data-reveal>
-          <Eyebrow dark>Why Bridgeway</Eyebrow>
+        <div
+          data-reveal
+          className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 backdrop-blur-sm"
+        >
+          <EyebrowDot />
+          <span className="font-[family-name:var(--font-inter)] text-[12px] font-semibold uppercase tracking-[0.18em] text-[#c3ccf5]">
+            Why Bridgeway
+          </span>
         </div>
 
-        <HedCursorEntry
-          className="mt-[30px] max-w-[880px]"
-          as="h1"
-          align="center"
-          tone="dark"
-          immediate
-          lead="A"
-          accent="better system."
-          size="clamp(40px, 7vw, 76px)"
-          style={{ lineHeight: 1.02, letterSpacing: "-0.03em", textWrap: "balance" }}
-        />
+        <h1
+          data-reveal
+          data-fx="drift"
+          data-fx-amt="4"
+          className="mt-[clamp(24px,3.5vw,34px)] font-[family-name:var(--font-gotham)] text-[clamp(42px,8vw,96px)] font-bold leading-[1.0] tracking-[-0.03em] [text-wrap:balance]"
+        >
+          <span className="block text-[#f3f6ff]">English improves faster</span>
+          <span className="block text-white/55">inside a better system</span>
+        </h1>
 
-        <div className="mt-[26px] max-w-[600px]">
-          <ScrollReveal
-            as="div"
-            baseOpacity={0.1}
-            enableBlur
-            baseRotation={3}
-            blurStrength={4}
-            size="clamp(16px, 2vw, 20px)"
-            color="#aab2e0"
-            textClassName="!font-normal !leading-[1.6] text-center"
-          >
-            English improves faster when the whole path holds together.
-          </ScrollReveal>
-        </div>
+        <p
+          data-reveal
+          className="mt-[clamp(22px,2.6vw,30px)] max-w-[840px] font-[family-name:var(--font-inter)] text-[clamp(16px,2.1vw,20px)] leading-[1.6] text-[#aab2e0]"
+        >
+          Lessons alone do not build progress. Bridgeway connects placement, live
+          classes, and follow-through into one path, so every step makes sense from
+          the first week.
+        </p>
 
-        <div data-reveal className="mt-[42px] flex flex-wrap justify-center gap-3.5">
+        <div data-reveal className="mt-[clamp(34px,4.5vw,44px)] flex flex-wrap justify-center gap-3.5">
           <Button variant="primary">Get Started</Button>
           <Button variant="ghost" dark href={LEVEL_TEST_HREF}>
             Test Your Level

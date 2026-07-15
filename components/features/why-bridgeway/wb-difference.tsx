@@ -4,7 +4,8 @@ import { useRef, useState, type ComponentType } from "react";
 import { LuTarget, LuRoute, LuLaptop, LuTrendingUp, LuCheck, LuChevronDown } from "react-icons/lu";
 import { MediaSlot } from "@/components/core/media-slot";
 import { PageRail } from "@/components/core/page-rail";
-import { WbSectionHead, WbCtaRow } from "./wb-shared";
+import { CaretScrub } from "@/components/core/caret-scrub";
+import { WbSectionHead, WbCtaRow, WB_SUBTITLE_STYLE, WB_SUBTITLE_SIZE } from "./wb-shared";
 import {
   gsap,
   ScrollTrigger,
@@ -51,7 +52,7 @@ const SLIDES: Slide[] = [
     src: "/why-bridgeway/slider/better-fit.png",
     icon: LuTarget,
     overlayClass:
-      "[background:linear-gradient(150deg,rgba(37,99,235,0.78)_0%,rgba(30,67,207,0.82)_55%,rgba(23,35,178,0.88)_100%)]",
+      "[background:linear-gradient(150deg,rgba(37,99,235,0.5)_0%,rgba(30,67,207,0.55)_55%,rgba(23,35,178,0.62)_100%)]",
   },
   {
     no: "02",
@@ -71,7 +72,7 @@ const SLIDES: Slide[] = [
     src: "/why-bridgeway/slider/learning-system.png",
     icon: LuRoute,
     overlayClass:
-      "[background:radial-gradient(130%_120%_at_18%_0%,rgba(0,35,158,0.8)_0%,rgba(17,25,130,0.88)_100%)]",
+      "[background:radial-gradient(130%_120%_at_18%_0%,rgba(0,35,158,0.5)_0%,rgba(17,25,130,0.6)_100%)]",
   },
   {
     no: "03",
@@ -88,9 +89,10 @@ const SLIDES: Slide[] = [
       "The lesson matters. What happens between lessons matters too. Bridgeway keeps access, materials, structure, and continuity more organised so learners and parents do not lose momentum.",
     points: ["Access and materials organised", "Structure between lessons", "Momentum that holds"],
     slotLabel: "Isometric platform screens bridging two lessons",
+    src: "/why-bridgeway/slider/pilar3.png",
     icon: LuLaptop,
     overlayClass:
-      "[background:linear-gradient(150deg,rgba(30,67,207,0.8)_0%,rgba(17,25,130,0.85)_55%,rgba(10,15,76,0.9)_100%)]",
+      "[background:linear-gradient(150deg,rgba(30,67,207,0.55)_0%,rgba(17,25,130,0.6)_55%,rgba(10,15,76,0.65)_100%)]",
   },
   {
     no: "04",
@@ -107,9 +109,10 @@ const SLIDES: Slide[] = [
       "No inflated claims. No vague promises. Just better placement, clearer progression, structured checkpoints, and a stronger sense of where the learner is and what comes next.",
     points: ["Better placement", "Clearer progression", "Structured checkpoints"],
     slotLabel: "Isometric ascending checkpoints with clear markers",
+    src: "/why-bridgeway/slider/pilar4.png",
     icon: LuTrendingUp,
     overlayClass:
-      "[background:radial-gradient(130%_130%_at_80%_10%,rgba(17,25,130,0.85)_0%,rgba(0,5,62,0.92)_100%)]",
+      "[background:radial-gradient(130%_130%_at_80%_10%,rgba(17,25,130,0.6)_0%,rgba(0,5,62,0.68)_100%)]",
   },
 ];
 
@@ -196,15 +199,24 @@ export function WbDifference() {
         <WbSectionHead
           tagline="What makes the difference"
           title={
-            <h2 className="font-[family-name:var(--font-gotham)] text-[clamp(38px,7vw,84px)] font-bold leading-[0.98] tracking-[-0.03em] [text-wrap:balance]">
-              Four things{" "}
-              <span className="bg-[linear-gradient(90deg,#0a0f4c_0%,#2563eb_100%)] bg-clip-text text-transparent">
-                Bridgeway
-              </span>{" "}
-              <span className="text-navy/75">gets right from the start.</span>
-            </h2>
+            <CaretScrub
+              lead="Four things Bridgeway"
+              once
+              accent="gets right from the start."
+              size="clamp(38px,7vw,84px)"
+              style={{ lineHeight: 0.98, letterSpacing: "-0.03em" }}
+            />
           }
-          body="The strongest learning experience is not built on one feature. It is built on the way the whole system works together."
+          body={
+            <CaretScrub
+              as="p"
+              lead="The strongest learning experience is not built on one feature. It is built on the way the whole system works together."
+              once
+              size={WB_SUBTITLE_SIZE}
+              color="var(--color-navy)"
+              style={WB_SUBTITLE_STYLE}
+            />
+          }
           cta={<WbCtaRow secondary="see-how" />}
         />
       </PageRail>
@@ -247,8 +259,15 @@ export function WbDifference() {
                   aria-hidden={!isActive}
                   className={`wbd-slide relative overflow-hidden min-[900px]:h-full min-[900px]:w-1/4 min-[900px]:shrink-0 max-[899px]:absolute max-[899px]:inset-0 max-[899px]:transition-opacity max-[899px]:duration-500 motion-reduce:max-[899px]:transition-none ${mobileState}`}
                 >
-                  {/* Layer 1 — background image (placeholder until src lands). */}
-                  <MediaSlot label={s.slotLabel} src={s.src} rounded={0} className="!absolute !inset-0" />
+                  {/* Layer 1 — background image (placeholder until src lands).
+                     Fill the slide: neutralise MediaSlot's default aspect-ratio
+                     so the image covers the real card box, centered. */}
+                  <MediaSlot
+                    label={s.slotLabel}
+                    src={s.src}
+                    rounded={0}
+                    className="!absolute !inset-0 !aspect-auto !h-full !w-full [&_img]:!object-center"
+                  />
 
                   {/* Layer 2 — per-slide tint overlay (alpha: the image shows through). */}
                   <div className={`absolute inset-0 ${s.overlayClass}`} aria-hidden />

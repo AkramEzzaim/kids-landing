@@ -7,58 +7,90 @@ import { applyCaretRevealProgress, resetCaretRevealResting } from "@/components/
 registerGsap();
 
 /* ============================================================
-   CaretScrub — a two-tone headline whose characters reveal by SCROLL
-   PROGRESS (scrubbed + reversible), with the site's blinking caret riding
-   the reveal frontier and parking at the end when complete.
+   CaretScrub — a headline (or body line) whose characters reveal by SCROLL
+   PROGRESS (scrubbed + reversible), with the site's blinking caret riding the
+   reveal frontier and parking at the end when complete.
 
-   Sibling of HedCursorEntry (which plays once with the caret parked at the
-   end). Same caret look / blink rate / two-tone color logic.
+   Two modes:
+     • Two-tone title  — pass `lead` + `accent` (stacked lead/accent lines).
+     • Single-tone line — pass only `lead` (one line, one caret). Use for a
+       subtitle / body paragraph: set `as="p"`, a body `size`, `color`, and a
+       body `style` (Inter, normal weight/tracking).
+
+   Characters are grouped into whole words (nowrap) so multi-line body text
+   never breaks mid-word; spaces stay as break opportunities.
+
+   Sibling of HedCursorEntry (which plays once on enter). Same caret look /
+   blink rate / two-tone color logic.
 
    Reveal-safety: the resting DOM is ALL characters visible. The scrub hide
    only happens once GSAP runs inside the matchMedia branch — so no-JS,
-   reduced-motion, and touch all show the full headline immediately.
+   reduced-motion, and touch all show the full line immediately.
    ============================================================ */
 
 type Tone = "light" | "dark";
 
-function chars(text: string, kind: "lead" | "accent", tone: Tone) {
-  const leadColor = tone === "dark" ? "#f3f6ff" : "var(--color-navy)";
-  const accentColor = tone === "dark" ? "#8ea6ff" : "var(--color-primary)";
-  return [...text].map((ch, i) => (
-    <span
-      key={`${kind}-${i}`}
-      className="cs-char"
-      style={{ color: kind === "lead" ? leadColor : accentColor }}
-      aria-hidden={ch === " "}
-    >
-      {ch === " " ? "\u00A0" : ch}
-    </span>
-  ));
+function renderChars(text: string, color: string) {
+  const parts = text.split(/(\s+)/);
+  return parts.map((part, pi) => {
+    if (!part) return null;
+    if (/^\s+$/.test(part)) {
+      return (
+        <span key={`sp-${pi}`} className="cs-space" aria-hidden>
+          {" "}
+        </span>
+      );
+    }
+    return (
+      <span key={`w-${pi}`} className="cs-word">
+        {[...part].map((ch, ci) => (
+          <span key={ci} className="cs-char" style={{ color }}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    );
+  });
 }
 
 export function CaretScrub({
   lead,
-  accent,
+  accent = "",
   as: As = "h2",
   align = "left",
   tone = "light",
   size = "clamp(28px, 4.2vw, 48px)",
+  color,
   className = "",
   style,
-  /** Scroll runway for the reveal. Larger = slower type. */
+  /** Scroll runway for the scrub reveal. Larger = slower type. */
   endVh = 80,
+  /**
+   * Play once on enter instead of scrubbing with scroll: the line types in a
+   * single time when it reaches the viewport, then latches (never reverses or
+   * re-runs). Ignores `endVh`.
+   */
+  once = false,
 }: {
   lead: string;
-  accent: string;
-  as?: "h1" | "h2" | "h3";
+  /** Second (blue) line. Omit for a single-tone line (subtitle/body). */
+  accent?: string;
+  as?: "h1" | "h2" | "h3" | "p";
   align?: "left" | "center";
   tone?: Tone;
   size?: string;
+  /** Override the (single-tone) text color, e.g. a muted subtitle color. */
+  color?: string;
   className?: string;
   style?: CSSProperties;
   endVh?: number;
+  once?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
+
+  const twoTone = accent.length > 0;
+  const leadColor = color ?? (tone === "dark" ? "#f3f6ff" : "var(--color-navy)");
+  const accentColor = tone === "dark" ? "#8ea6ff" : "var(--color-primary)";
 
   useMotionMedia(
     root,
@@ -69,36 +101,87 @@ export function CaretScrub({
         const charEls = gsap.utils.toArray<HTMLElement>(".cs-char", el);
         const leadCaret = el.querySelector<HTMLElement>(".cs-caret--lead");
         const accentCaret = el.querySelector<HTMLElement>(".cs-caret--accent");
-        if (!charEls.length || !accentCaret) return;
+        const singleCaret = el.querySelector<HTMLElement>(".cs-caret--single");
+        const activeCaret = accentCaret ?? singleCaret;
+        if (!charEls.length || !activeCaret) return;
 
         const leadLength =
           el.querySelector(".cs-line:first-child")?.querySelectorAll(".cs-char").length ?? 0;
+        const apply = (p: number) =>
+          applyCaretRevealProgress(charEls, { lead: leadCaret, accent: activeCaret }, p, leadLength);
 
-        gsap.set(charEls, { autoAlpha: 0 });
-        gsap.set([leadCaret, accentCaret], { autoAlpha: 0, scaleY: 0, transformOrigin: "bottom center" });
-        leadCaret?.classList.remove("cs-caret--blink");
-        accentCaret.classList.remove("cs-caret--blink");
+        // Collapse to the hidden start state (chars width 0, carets off).
+        const hideStart = () => {
+          gsap.set(charEls, { autoAlpha: 0 });
+          // Single-tone mode has no lead caret, so drop nulls before gsap.set
+          // (a null target makes GSAP throw on `null._gsap`).
+          gsap.set([leadCaret, activeCaret].filter(Boolean), {
+            autoAlpha: 0,
+            scaleY: 0,
+            transformOrigin: "bottom center",
+          });
+          leadCaret?.classList.remove("cs-caret--blink");
+          activeCaret.classList.remove("cs-caret--blink");
+        };
 
+        // ── Play once on enter: type in a single time, then latch forever.
+        if (once) {
+          const finalize = () => {
+            apply(1);
+            el.setAttribute("data-cs-played", "1");
+          };
+
+          // Already played (revisit / breakpoint flip) or reduced-motion:
+          // show the finished line, no animation.
+          if (
+            el.getAttribute("data-cs-played") === "1" ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            finalize();
+            return;
+          }
+
+          hideStart();
+          const progress = { p: 0 };
+          const tl = gsap.timeline({ paused: true, onComplete: finalize });
+          tl.to(progress, {
+            p: 1,
+            duration: Math.min(3.2, Math.max(0.9, charEls.length * 0.05)),
+            ease: "none",
+            onUpdate: () => apply(progress.p),
+          });
+
+          const strig = ScrollTrigger.create({
+            trigger: el,
+            start: "top 80%",
+            once: true,
+            onEnter: () => tl.play(0),
+          });
+          if (strig.isActive) tl.play(0);
+
+          return () => {
+            strig.kill();
+            tl.kill();
+            resetCaretRevealResting(el, charEls);
+            activeCaret.classList.add("cs-caret--blink");
+          };
+        }
+
+        // ── Reversible scroll-scrub (default; used elsewhere on the site).
+        hideStart();
         const st = ScrollTrigger.create({
           trigger: el,
           start: "top 80%",
           end: `+=${endVh}vh`,
           scrub: M.scrubSlow,
           invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            applyCaretRevealProgress(
-              charEls,
-              { lead: leadCaret, accent: accentCaret },
-              self.progress,
-              leadLength,
-            );
-          },
+          onUpdate: (self) => apply(self.progress),
         });
 
         return () => {
           st.kill();
           resetCaretRevealResting(el, charEls);
-          accentCaret.classList.add("cs-caret--blink");
+          activeCaret.classList.add("cs-caret--blink");
         };
       },
     },
@@ -124,13 +207,18 @@ export function CaretScrub({
         }}
       >
         <span className="cs-line block">
-          {chars(lead, "lead", tone)}
-          <span className="cs-caret cs-caret--lead" aria-hidden />
+          {renderChars(lead, leadColor)}
+          <span
+            className={`cs-caret ${twoTone ? "cs-caret--lead" : "cs-caret--single"}`}
+            aria-hidden
+          />
         </span>
-        <span className="cs-line mt-[0.06em] block">
-          {chars(accent, "accent", tone)}
-          <span className="cs-caret cs-caret--accent" aria-hidden />
-        </span>
+        {twoTone ? (
+          <span className="cs-line mt-[0.06em] block">
+            {renderChars(accent, accentColor)}
+            <span className="cs-caret cs-caret--accent" aria-hidden />
+          </span>
+        ) : null}
       </As>
 
       <style>{`
@@ -138,6 +226,14 @@ export function CaretScrub({
           display: inline-block;
           vertical-align: -0.02em;
           overflow: hidden;
+        }
+        .cs-word {
+          display: inline-block;
+          white-space: nowrap;
+        }
+        .cs-space {
+          display: inline-block;
+          width: 0.28em;
         }
         .cs-caret {
           display: inline-block;

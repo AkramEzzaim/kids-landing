@@ -18,23 +18,12 @@ import InteractiveWhyCard from "@/components/landing/InteractiveWhyCard";
 import ScrollStack, { ScrollStackItem } from "@/components/landing/ScrollStack";
 import NextStepAccordion from "@/components/landing/NextStepAccordion";
 import FinalCta from "@/components/landing/FinalCta";
-import SiteFooter from "@/components/landing/site-footer";
-
-const Chevron = () => (
-  <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-    <path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 const ArrowRight = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
     <path d="M5 12h13M14 7l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-const MenuIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
-    <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
@@ -107,28 +96,7 @@ export default function Home() {
         <StarParticles />
         <div className="hero-bottom-glow" aria-hidden="true" />
 
-        <header className="navbar">
-          <a className="brand" href="#" aria-label="Bridgeway home">
-            Bridgeway<span className="brand-arc" />
-          </a>
-
-          <nav className="nav-links" aria-label="Main navigation">
-            <a href="#courses">English Courses <Chevron /></a>
-            <a href="#why-us">Why us?</a>
-            <a href="#resources">Resources <Chevron /></a>
-            <a href="#level">Test your level</a>
-          </nav>
-
-          <div className="account-links">
-            <a href="#login">Login</a>
-            <span className="account-divider" />
-            <button type="button" aria-label="Change language">EN <Chevron /></button>
-          </div>
-
-          <button className="menu-button" type="button" aria-label="Open menu">
-            <MenuIcon />
-          </button>
-        </header>
+        <SiteHeader />
 
         <div className="hero-copy">
           <p className="eyebrow">ENGLISH THAT TAKES YOU FURTHER</p>
@@ -572,7 +540,9 @@ export default function Home() {
         </SectionReveal>
       </section>
     </main>
-    <SiteFooter />
+    <div className="overflow-x-clip bg-bg p-(--page-stack-inset)">
+      <SiteFooter />
+    </div>
     </div>
   );
 }

@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
       { pathname: "/logo-dark.svg" },
       // Imported landing prototype assets
       { pathname: "/landing/**" },
+      // Why Bridgeway slider / section imagery
+      { pathname: "/why-bridgeway/**" },
     ],
     remotePatterns: [
       {

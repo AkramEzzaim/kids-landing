@@ -25,6 +25,11 @@ Tokens (CSS vars in [app/globals.css](app/globals.css)):
 --color-blue-soft #D9E4FC · --color-blue-muted #C5C8EC · --color-text #0A0F4C ·
 --color-text-muted #5A5F8A`
 
+- **Never black text.** Titles and body copy never use black or near-black
+  (`#000`, `text-black`, generic dark grays). Use only the defined blue accents:
+  `text-navy` / `--color-text` (#0A0F4C) for primary text, `text-[--color-text-muted]`
+  (#5A5F8A) for muted, `text-primary`/blue for emphasis, white on dark bands. Black
+  is allowed only for non-text effects (shadows, scrims, gradient stops).
 - **Headings: real Gotham** (woff2 in [app/fonts/](app/fonts/), wired via
   `next/font/local` in [app/layout.tsx](app/layout.tsx)). Weights 400/500/700/900.
 - **Body: Inter** 400/500.
