@@ -1,69 +1,11 @@
 "use client";
 
-/* ============================================================
-   BRIDGEWAY MOTION SYSTEM — quiet luxury
-   Shared constants + signature ease. Each variant echoes the
-   constants it uses at the top of its own file so we can tune
-   live; this is the canonical reference + the CustomEase home.
-
-   Rules: transforms + autoAlpha only · one idea per section ·
-   nothing bounces or spins · 60fps.
-   ============================================================ */
-
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { SplitText } from "gsap/SplitText";
-import { CustomEase } from "gsap/CustomEase";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
-import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
-
-let registered = false;
-
-/** Register every plugin once, and define the signature "lux" ease. */
-export function registerGsap() {
-  if (registered || typeof window === "undefined") return;
-  gsap.registerPlugin(
-    ScrollTrigger,
-    ScrollToPlugin,
-    SplitText,
-    CustomEase,
-    DrawSVGPlugin,
-    MorphSVGPlugin,
-    MotionPathPlugin,
-    useGSAP,
-  );
-
-  // Signature reveal curve — a calm, weighted ease-out with a long tail.
-  // Confident settle, no overshoot. Used for headline + hero reveals.
-  CustomEase.create("lux", "0.16, 1, 0.3, 1");
-
-  registered = true;
-}
-
-/** Tuning constants — durations 0.8–1.4s, staggers 0.06–0.12s, small distances. */
-export const M = {
-  // durations
-  durFast: 0.6,
-  dur: 1.0,
-  durSlow: 1.3,
-  // eases
-  ease: "lux", // signature CustomEase (registered above)
-  easeOut: "power3.out",
-  easeExpo: "expo.out",
-  easeInOut: "power2.inOut",
-  // staggers
-  stagger: 0.09,
-  staggerTight: 0.06,
-  staggerLoose: 0.12,
-  // distances (px)
-  dist: 28,
-  distSm: 18,
-  distLg: 40,
-} as const;
+import { M } from "./constants";
 
 /**
  * Standard hero entrance timeline. Reveals [data-reveal] elements (and the
@@ -246,15 +188,3 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
 
   return ref;
 }
-
-export {
-  gsap,
-  ScrollTrigger,
-  ScrollToPlugin,
-  SplitText,
-  CustomEase,
-  DrawSVGPlugin,
-  MorphSVGPlugin,
-  MotionPathPlugin,
-  useGSAP,
-};
