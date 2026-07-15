@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       { pathname: "/small-astronaut.png" },
       { pathname: "/character_speakingclub.png" },
       { pathname: "/logo-dark.svg" },
+      // Imported landing prototype assets
+      { pathname: "/landing/**" },
     ],
     remotePatterns: [
       {
