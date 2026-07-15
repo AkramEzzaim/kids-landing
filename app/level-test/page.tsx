@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LtShell } from "@/components/level-test/lt-shell";
+import { LtShell } from "@/components/features/level-test/lt-shell";
 
 export const metadata: Metadata = {
   title: "Free Level Test | Find Your English Level | Bridgeway",

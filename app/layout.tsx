@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Inter } from "next/font/google";
-import { ButtonHoverInit } from "@/components/button-hover-init";
+import { ButtonHoverInit } from "@/components/layout/button-hover-init";
 import { BottomBlur } from "@/components/layout/bottom-blur";
-import SmoothScroll from "@/components/smooth-scroll";
+import SmoothScroll from "@/components/layout/smooth-scroll";
 import "./globals.css";
 
 // Headings — real Gotham (files in app/fonts). Weights map: Book 400, Medium 500,

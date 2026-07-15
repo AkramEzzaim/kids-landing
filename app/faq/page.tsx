@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { FqShell } from "@/components/sections/fq-shell";
-import { SiteFooter } from "@/components/site-footer";
+import { FqShell } from "@/components/features/faq/fq-shell";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "FAQ | Clear Answers Before You Start | Bridgeway",

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { KidsEnglishCourseBuild } from "@/components/kids/KidsEnglishCourseBuild";
-import { KidsEnglishCourseFaq } from "@/components/kids/KidsEnglishCourseFaq";
-import { KidsEnglishCourseFinalCta } from "@/components/kids/KidsEnglishCourseFinalCta";
-import { KidsEnglishCourseHero } from "@/components/kids/KidsEnglishCourseHero";
-import { KidsEnglishCourseHow } from "@/components/kids/KidsEnglishCourseHow";
-import { KidsEnglishCoursePlatform } from "@/components/kids/KidsEnglishCoursePlatform";
-import { KidsEnglishCourseStructure } from "@/components/kids/KidsEnglishCourseStructure";
-import { KidsEnglishCourseWho } from "@/components/kids/KidsEnglishCourseWho";
-import { SiteFooter } from "@/components/site-footer";
+import { KidsEnglishCourseBuild } from "@/components/features/kids-english-course/kids-english-course-build";
+import { KidsEnglishCourseFaq } from "@/components/features/kids-english-course/kids-english-course-faq";
+import { KidsEnglishCourseFinalCta } from "@/components/features/kids-english-course/kids-english-course-final-cta";
+import { KidsEnglishCourseHero } from "@/components/features/kids-english-course/kids-english-course-hero";
+import { KidsEnglishCourseHow } from "@/components/features/kids-english-course/kids-english-course-how";
+import { KidsEnglishCoursePlatform } from "@/components/features/kids-english-course/kids-english-course-platform";
+import { KidsEnglishCourseStructure } from "@/components/features/kids-english-course/kids-english-course-structure";
+import { KidsEnglishCourseWho } from "@/components/features/kids-english-course/kids-english-course-who";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Kids English Course Online | Small Groups, Live Classes, Clear Progress | Bridgeway",
