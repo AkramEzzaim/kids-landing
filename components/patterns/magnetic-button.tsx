@@ -2,16 +2,17 @@
 
 import { useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, hoverTilt } from "@/lib/motion";
 
 registerGsap();
 
 /* ============================================================
    MagneticButton — wraps the house Button and gives it a subtle
    cursor-follow (the button drifts toward the pointer, then springs back).
-   Smooth lag via gsap.quickTo. Disabled on touch / reduced-motion, where it
-   renders the plain Button unchanged. Reveal-safe by construction (it's an
-   interaction, not an entrance — content is always visible).
+   Smooth lag via gsap.quickTo, through hoverTilt's "drift" mode. Disabled on
+   touch / reduced-motion, where it renders the plain Button unchanged.
+   Reveal-safe by construction (it's an interaction, not an entrance —
+   content is always visible).
    ============================================================ */
 
 export function MagneticButton({
@@ -35,29 +36,19 @@ export function MagneticButton({
 
       const mm = gsap.matchMedia();
       // Only on fine pointers (mouse) with motion allowed — never on touch.
+      // Capability query, not a motion/layout breakpoint (hover/pointer type
+      // is independent of viewport width), so this stays a direct
+      // gsap.matchMedia rather than useMotionMedia's width-gated
+      // {desktop, static} pair.
       mm.add(
         "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
         () => {
-          const xTo = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" });
-          const yTo = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
-
-          const onMove = (e: PointerEvent) => {
-            const r = el.getBoundingClientRect();
-            const dx = e.clientX - (r.left + r.width / 2);
-            const dy = e.clientY - (r.top + r.height / 2);
-            xTo(dx * strength);
-            yTo(dy * strength);
-          };
-          const onLeave = () => {
-            xTo(0);
-            yTo(0);
-          };
-
-          el.addEventListener("pointermove", onMove);
-          el.addEventListener("pointerleave", onLeave);
+          // hoverTilt's "drift" mode reproduces the exact prior formula:
+          // nx * r.width * strength * 0.5 === e.clientX - (r.left + r.width/2)
+          // (distance from element center), same duration/ease.
+          const cleanup = hoverTilt(el, { mode: "drift", strength, duration: 0.5 });
           return () => {
-            el.removeEventListener("pointermove", onMove);
-            el.removeEventListener("pointerleave", onLeave);
+            cleanup();
             gsap.set(el, { x: 0, y: 0 });
           };
         },

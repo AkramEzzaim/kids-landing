@@ -22,6 +22,16 @@ export type FloatPlacement = {
   hideMobile?: boolean;
 };
 
+/**
+ * Kept bespoke (not a thin `pointerParallax` call): the depth→lag mapping
+ * here (`0.4 + depth * 0.45`) differs numerically from `pointerParallax`'s
+ * (`0.45 + depth * 0.4`), and this function also owns two things
+ * `pointerParallax` has no slot for — the staggered entrance
+ * (`gsap.from(parallaxEls, ...)`) and the per-chip infinite bounce loop
+ * (`bounceEls` timelines). Parity rule: consolidating would change the lag
+ * curve and drop the entrance/bounce animations, so the local implementation
+ * stays.
+ */
 function bindFloatingChipMotion(
   layer: HTMLElement,
   hero: HTMLElement,

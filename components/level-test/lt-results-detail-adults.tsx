@@ -246,6 +246,14 @@ export function LtResultsDetailAdults({
         if (progress) gsap.set(progress, { autoAlpha: on ? 1 : 0 });
       };
 
+      // Kept at 960 (not converged to MQ.desktop's 900): the JSX below has
+      // paired `min-[960px]:block` / `min-[960px]:flex` / `min-[960px]:hidden`
+      // classes on these exact three blocks (header / pinned stack / mobile
+      // fallback). Moving this query to 900 while the CSS stays at 960 would
+      // open a 900–959px dead zone where the desktop branch tries to pin the
+      // still `display:none` stack (broken ScrollTrigger measurements) while
+      // the mobile fallback is simultaneously visible. Documented layout
+      // breakpoint — genuinely paired to the CSS, so it stays bespoke.
       mm.add("(max-width: 959px)", () => {
         showProgress(false);
       });
