@@ -6,7 +6,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { MediaSlot } from "@/components/patterns/media-slot";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useScrollReveal, useMotionMedia } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
@@ -155,14 +155,18 @@ export function IeSystem({ segment = "adults" }: { segment?: PageSegment }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  useGSAP(
-    () => {
-      const viewport = viewportRef.current;
-      const track = trackRef.current;
-      if (!viewport || !track) return;
+  useMotionMedia(
+    viewportRef,
+    {
+      // Not pinnedTimeline: this pin's `end` must be a live callback (track
+      // width changes on refresh) and `scrub: true` (no lag) — both outside
+      // pinnedTimeline's typed `end: string` / numeric `scrub` API. Kept as a
+      // direct pinned tween to preserve the exact recompute-on-refresh behavior.
+      desktop: () => {
+        const viewport = viewportRef.current;
+        const track = trackRef.current;
+        if (!viewport || !track) return;
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         const syncCenterPadding = () => {
           const card = track.querySelector<HTMLElement>(".sys-show-card");
           if (!card) return;
@@ -200,10 +204,23 @@ export function IeSystem({ segment = "adults" }: { segment?: PageSegment }) {
           tween.scrollTrigger?.kill();
           tween.kill();
         };
-      });
-      return () => mm.revert();
+      },
+      // a11y fix: on desktop the pinned viewport is shown by width alone
+      // (`min-[900px]:flex`), independent of motion pref — so a reduced-motion
+      // desktop visitor would otherwise see an un-animated horizontal track
+      // with later steps cropped by `overflow-hidden` and unreachable. Swap to
+      // the readable step-list fallback instead (same swap used for mobile).
+      static: () => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+        const header = viewport.previousElementSibling as HTMLElement | null;
+        const fallback = viewport.nextElementSibling as HTMLElement | null;
+        gsap.set(viewport, { display: "none" });
+        if (header) gsap.set(header, { display: "none" });
+        if (fallback) gsap.set(fallback, { display: "flex" });
+      },
     },
-    { scope: viewportRef, dependencies: [mounted] },
+    [mounted],
   );
 
   return (

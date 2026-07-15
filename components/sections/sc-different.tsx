@@ -12,7 +12,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
 
@@ -118,6 +118,16 @@ export function ScDifferent() {
   const root = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
 
+  // Both branches split purely on motion preference (not the house 900px
+  // line): the motion-allowed branch runs its entrance/card/quote sequence at
+  // EVERY width, reading a local 767px check (`mobileCards`, distinct from
+  // the house breakpoint) just to shorten distances on small screens — it
+  // isn't a desktop-only experience. Folding it onto useMotionMedia's
+  // `desktop` would wrongly drop the animation below 900px; folding the
+  // reduce branch onto `static` would wrongly override that mobile animation
+  // too (static's query also matches mobile+motion-allowed). Kept as a direct
+  // gsap.matchMedia. The pin also keeps a live `onUpdate` (drives `.is-lit`
+  // card highlighting), which pinnedTimeline's typed options don't expose.
   useGSAP(
     () => {
       const scope = root.current!;
@@ -208,7 +218,7 @@ export function ScDifferent() {
             start: "top top",
             end: mobileCards ? "+=6400" : "+=10500",
             pin: true,
-            scrub: 0.65,
+            scrub: M.scrub,
             anticipatePin: 1,
             onUpdate: (self) => {
               const p = (self.animation as gsap.core.Timeline | undefined)?.progress() ?? self.progress;

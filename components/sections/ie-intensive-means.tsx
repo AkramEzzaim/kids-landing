@@ -5,7 +5,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal, useMotionMedia, M } from "@/lib/motion";
 import { Placeholder } from "@/components/placeholder";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
@@ -123,6 +123,11 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Genuinely different query: adds `(pointer: fine)` on top of the house
+  // desktop line, deliberately excluding touch devices from the heavy
+  // SplitText/pinned swap even when they're wide + motion-allowed. Folding it
+  // into useMotionMedia's `desktop` (which lacks that clause) would change
+  // which devices get the animation, so it keeps a direct gsap.matchMedia.
   useGSAP(
     () => {
       const viewport = stagePinRef.current;
@@ -183,11 +188,14 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
           ScrollTrigger.refresh();
 
           // One scrubbed, pinned timeline. Each swap = one "beat".
+          // Not pinnedTimeline: `end` must be a live callback (beat count is
+          // dynamic), outside pinnedTimeline's typed `end: string` API — kept
+          // as a direct gsap.timeline() to preserve the recompute-on-refresh.
           const STEP = 1; // relative duration per swap
           // beats: (cards.length - 1) card-to-card swaps + 1 finale beat
           const beats = cards.length;
           const tl = gsap.timeline({
-            defaults: { ease: "power2.inOut" },
+            defaults: { ease: M.easeInOut },
             scrollTrigger: {
               trigger: viewport,
               start: "top top",
@@ -226,7 +234,7 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
                 xPercent: 0,
                 rotation: 0,
                 autoAlpha: 1,
-                ease: "power3.out",
+                ease: M.easeOut,
                 duration: STEP,
               },
               label,
@@ -278,6 +286,28 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
       return () => mm.revert();
     },
     { scope: stagePinRef, dependencies: [mounted] },
+  );
+
+  // a11y fix: the pinned stage is shown by width alone (`min-[900px]:flex`),
+  // independent of motion pref, so a reduced-motion desktop visitor would
+  // otherwise see every `.im-panel` at its default full opacity, absolutely
+  // stacked with no gsap.set() ever run to park/order them — only the
+  // topmost panel is visible, the rest (and the coda) are lost behind it.
+  // Swap to the readable fallback stack instead (same swap used for mobile).
+  useMotionMedia(
+    stagePinRef,
+    {
+      static: () => {
+        const viewport = stagePinRef.current;
+        if (!viewport) return;
+        const header = viewport.previousElementSibling as HTMLElement | null;
+        const fallback = viewport.nextElementSibling as HTMLElement | null;
+        gsap.set(viewport, { display: "none" });
+        if (header) gsap.set(header, { display: "none" });
+        if (fallback) gsap.set(fallback, { display: "flex" });
+      },
+    },
+    [mounted],
   );
 
   return (

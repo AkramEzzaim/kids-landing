@@ -5,7 +5,7 @@ import { PageRail } from "@/components/ui/page-rail";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { Button } from "@/components/ui/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useGSAP, pinnedTimeline, M } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
@@ -113,6 +113,12 @@ export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Genuinely different shape: each branch is gated purely on width, then
+  // internally forks on `reduce` (a single `if (reduce) { ...static...;
+  // return; }` per branch) rather than on the house desktop/static queries.
+  // Folding this onto useMotionMedia's {desktop, static} would either drop
+  // the per-branch reduced-motion static state or duplicate it across both
+  // keys, so it keeps a direct gsap.matchMedia.
   useGSAP(
     () => {
       if (!mounted) return;
@@ -139,8 +145,8 @@ export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) 
             opacity: 1,
             y: 0,
             duration: 0.8,
-            ease: "power3.out",
-            stagger: 0.12,
+            ease: M.easeOut,
+            stagger: M.staggerLoose,
             scrollTrigger: {
               trigger: mobile.querySelector(".hiw-cards"),
               start: "top 85%",
@@ -187,75 +193,65 @@ export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) 
 
         ScrollTrigger.refresh();
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pin,
-            start: "top top",
-            end: "+=3000",
-            pin: true,
-            scrub: 1,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
+        return pinnedTimeline({
+          trigger: pin,
+          end: "+=3000",
+          scrub: 1,
+          build: (tl) => {
+          if (sub) {
+            tl.to(sub, { y: 0, opacity: 1, ease: M.easeOut, duration: 0.08 }, 0);
+          }
+
+          if (title) {
+            const titleP = { p: 0 };
+            tl.to(
+              titleP,
+              {
+                p: 1,
+                ease: "none",
+                duration: 0.18,
+                onUpdate: () => driveCaretReveal(title, titleP.p),
+              },
+              0.02,
+            );
+          }
+
+          if (ribbon) {
+            tl.to(ribbon, { strokeDashoffset: 0, ease: "none", duration: 0.5 }, 0);
+          }
+
+          tl.to(cards[0], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.08);
+          tl.to(cards[1], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.22);
+          tl.to(cards[2], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.36);
+
+          const drift = [-46, -26, -64];
+          inners.forEach((inner, i) => {
+            tl.fromTo(inner, { y: 0 }, { y: drift[i] ?? -40, ease: "none", duration: 1 }, 0);
+            tl.fromTo(
+              inner,
+              { rotate: baseTilt[i] ?? 0 },
+              { rotate: (baseTilt[i] ?? 0) * -0.5, ease: "sine.inOut", duration: 1 },
+              0,
+            );
+          });
+
+          if (head) {
+            tl.to(head, { y: -160, ease: "none", duration: 1 }, 0);
+          }
+
+          tl.to(cards[0], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.74);
+          tl.to(cards[1], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.81);
+          tl.to(cards[2], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.88);
+
+          if (svgRef.current) {
+            tl.to(
+              svgRef.current,
+              { yPercent: -120, xPercent: 12, ease: "power2.in", duration: 0.28 },
+              0.72,
+            );
+          }
           },
         });
-
-        if (sub) {
-          tl.to(sub, { y: 0, opacity: 1, ease: "power3.out", duration: 0.08 }, 0);
-        }
-
-        if (title) {
-          const titleP = { p: 0 };
-          tl.to(
-            titleP,
-            {
-              p: 1,
-              ease: "none",
-              duration: 0.18,
-              onUpdate: () => driveCaretReveal(title, titleP.p),
-            },
-            0.02,
-          );
-        }
-
-        if (ribbon) {
-          tl.to(ribbon, { strokeDashoffset: 0, ease: "none", duration: 0.5 }, 0);
-        }
-
-        tl.to(cards[0], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.08);
-        tl.to(cards[1], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.22);
-        tl.to(cards[2], { y: 0, opacity: 1, ease: "back.out(1.5)", duration: 0.22 }, 0.36);
-
-        const drift = [-46, -26, -64];
-        inners.forEach((inner, i) => {
-          tl.fromTo(inner, { y: 0 }, { y: drift[i] ?? -40, ease: "none", duration: 1 }, 0);
-          tl.fromTo(
-            inner,
-            { rotate: baseTilt[i] ?? 0 },
-            { rotate: (baseTilt[i] ?? 0) * -0.5, ease: "sine.inOut", duration: 1 },
-            0,
-          );
-        });
-
-        if (head) {
-          tl.to(head, { y: -160, ease: "none", duration: 1 }, 0);
-        }
-
-        tl.to(cards[0], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.74);
-        tl.to(cards[1], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.81);
-        tl.to(cards[2], { y: -340, opacity: 0, ease: "power3.in", duration: 0.16 }, 0.88);
-
-        if (svgRef.current) {
-          tl.to(
-            svgRef.current,
-            { yPercent: -120, xPercent: 12, ease: "power2.in", duration: 0.28 },
-            0.72,
-          );
-        }
-
-        return () => {
-          tl.scrollTrigger?.kill();
-          tl.kill();
-        };
       });
 
       if (reduce) {
@@ -285,7 +281,7 @@ export function IeHowItWorks({ segment = "adults" }: { segment?: PageSegment }) 
             opacity: 1,
             filter: "blur(0px)",
             duration: 0.8,
-            ease: "power3.out",
+            ease: M.easeOut,
             stagger: 0.1,
             scrollTrigger: {
               trigger: ".hiw-cta",

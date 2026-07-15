@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, useGSAP, M, ScrollTrigger } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useMotionMedia, M, ScrollTrigger } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { LuCheck, LuCircleCheck, LuTriangleAlert } from "react-icons/lu";
@@ -221,12 +221,19 @@ export function ScWho() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const outroPinRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const scope = root.current!;
-      const mm = gsap.matchMedia();
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+  // Main dual-pin intro→timeline→outro sequence: the one exact-match desktop
+  // query folds into useMotionMedia's `desktop` branch. Bespoke camera-rig-
+  // style body moves in unchanged (do not redesign). Both pins stay direct
+  // gsap.timeline() rather than pinnedTimeline: they rely on `onLeave` /
+  // `onEnterBack` / `onUpdate` scrollTrigger callbacks (drive the intro→
+  // timeline handoff, bloom propagation, and the scroll-tip line draw), none
+  // of which pinnedTimeline's typed options expose.
+  useMotionMedia(
+    root,
+    {
+      desktop: () => {
+        const scope = root.current;
+        if (!scope) return;
         const introEl = introRef.current;
         const timelineEl = timelineRef.current;
         const outroPinEl = outroPinRef.current;
@@ -757,7 +764,22 @@ export function ScWho() {
           updateTimeline();
           ScrollTrigger.refresh();
         });
-      });
+      },
+    },
+    [],
+  );
+
+  // The mobile+motion query is its own animated experience (not a static
+  // fallback), and the reduce-only query (no width clause) targets the
+  // `.wh-desktop` markup specifically by toggling the `wh-static` class —
+  // folding either onto useMotionMedia's `static` (which also matches
+  // mobile+motion) would wrongly swap mobile visitors onto the desktop
+  // static-fallback markup instead of the `.wh-mobile` block. Kept as a
+  // direct gsap.matchMedia.
+  useGSAP(
+    () => {
+      const scope = root.current!;
+      const mm = gsap.matchMedia();
 
       mm.add("(max-width: 899px) and (prefers-reduced-motion: no-preference)", () => {
         const items = gsap.utils.toArray<HTMLElement>(

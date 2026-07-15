@@ -26,7 +26,7 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { Button } from "@/components/ui/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 import {
   getLevelsGroupsContent,
@@ -394,6 +394,12 @@ export function ScGroupLearning({ segment = "adults" }: { segment?: PageSegment 
     }
   }, [isDesktop, measurements.scrollRange, measurements.dynamicHeight]);
 
+  // No gsap.matchMedia skeleton here to migrate: the desktop/mobile split is
+  // already a React state (`isDesktop`, watching the section's own 1280px
+  // line) driving genuinely different JSX/DOM (sticky horizontal track vs.
+  // stacked layout), and `reduceMotion` is a one-time read gating the
+  // horizontal-scroll/expand rig. Left as-is; only literal M-constant swaps
+  // applied below.
   useGSAP(
     () => {
       const section = sectionRef.current;
@@ -480,7 +486,7 @@ export function ScGroupLearning({ segment = "adults" }: { segment?: PageSegment 
 
         const xTo = gsap.quickTo(track, "x", {
           duration: 0.45,
-          ease: "power3.out",
+          ease: M.easeOut,
         });
 
         const getRange = () =>

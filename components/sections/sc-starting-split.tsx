@@ -467,6 +467,12 @@ export function ScStartingSplit({ segment = "adults" }: { segment?: PageSegment 
       const rail = columnsRef.current;
       if (!section) return;
 
+      // Both branches split purely on motion preference — the animated
+      // column-rail fade runs at every width, not just desktop — so neither
+      // query maps onto useMotionMedia's width-anchored {desktop, static}
+      // without dropping the animation on mobile or wrongly forcing mobile
+      // (which also matches `static`'s query) into the reduced-motion resting
+      // state. Kept as a direct gsap.matchMedia.
       const mm = gsap.matchMedia();
       const cols = rail
         ? gsap.utils.toArray<HTMLElement>(".sp-step-col", rail)
