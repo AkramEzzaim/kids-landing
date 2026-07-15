@@ -99,6 +99,16 @@ export const BUILT_PAGE_GROUPS: BuiltPageGroup[] = [
       },
     ],
   },
+  {
+    label: "Prototypes",
+    pages: [
+      {
+        href: "/landing",
+        title: "Bridge Landing",
+        description: "Imported landing page prototype (AkramEzzaim/bridge-landing), copied as-is.",
+      },
+    ],
+  },
 ];
 
 export const BUILT_PAGES = BUILT_PAGE_GROUPS.flatMap((group) => group.pages);
