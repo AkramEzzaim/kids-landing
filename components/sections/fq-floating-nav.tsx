@@ -35,11 +35,9 @@ function useFqActiveCategory() {
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    gsap.ticker.add(update);
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
-      gsap.ticker.remove(update);
     };
   }, []);
 

@@ -33,7 +33,6 @@ export default function SmoothScroll() {
 
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
     ScrollTrigger.refresh();
 
     return () => {

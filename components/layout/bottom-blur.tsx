@@ -14,7 +14,7 @@ export function BottomBlur() {
       position="bottom"
       height="7rem"
       strength={2}
-      divCount={5}
+      divCount={2}
       curve="bezier"
       exponential
       opacity={1}

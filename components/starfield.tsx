@@ -3,13 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Canvas starfield for the dark hero. Stars sit on 3 parallax depth layers,
- * twinkle smoothly (sine opacity), drift slowly upward, and shift opposite the
- * cursor for depth. Pure canvas + rAF — no deps, trivially portable to
- * WordPress (drop the same loop in a <canvas> + script tag).
- *
- * Reads cursor position from a shared ref the hero updates on mousemove, so the
- * heavy GSAP glow and the starfield read the same pointer without two listeners.
+ * Canvas starfield for the dark hero. Pauses when off-screen; one static frame under
+ * reduced motion. Star count capped to limit GPU load on large Retina displays.
  */
 export type Pointer = { x: number; y: number; nx: number; ny: number };
 
@@ -28,9 +23,7 @@ export function Starfield({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let w = 0;
     let h = 0;
@@ -40,10 +33,10 @@ export function Starfield({
       x: number;
       y: number;
       r: number;
-      depth: number; // 0.3 far → 1 near (parallax strength + size)
-      tw: number; // twinkle phase
+      depth: number;
+      tw: number;
       twSpeed: number;
-      drift: number; // upward drift speed
+      drift: number;
     };
     let stars: Star[] = [];
 
@@ -55,7 +48,7 @@ export function Starfield({
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.round((w * h) / 6500 * density);
+      const count = Math.min(Math.round((w * h) / 6500 * density), reduce ? 60 : 120);
       stars = new Array(count).fill(0).map(() => {
         const depth = 0.3 + Math.random() * 0.7;
         return {
@@ -72,16 +65,12 @@ export function Starfield({
 
     let raf = 0;
     let last = performance.now();
-    // smoothed pointer offset for parallax (eases toward target)
     let ox = 0;
     let oy = 0;
+    let visible = true;
 
-    const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-
+    const drawFrame = (dt: number) => {
       const p = pointer.current;
-      // target parallax offset: stars shift OPPOSITE the cursor
       const tx = p ? -p.nx * 26 : 0;
       const ty = p ? -p.ny * 26 : 0;
       ox += (tx - ox) * 0.05;
@@ -104,7 +93,6 @@ export function Starfield({
         const alpha = (0.25 + 0.75 * s.depth) * twinkle;
         const tint = `${214 + s.depth * 40}, 226, 255`;
 
-        // Soft glow halo — gives each star a luminous core rather than a flat dot.
         const glowR = s.r * 4;
         const glow = ctx.createRadialGradient(px, py, 0, px, py, glowR);
         glow.addColorStop(0, `rgba(${tint}, ${alpha})`);
@@ -115,24 +103,53 @@ export function Starfield({
         ctx.fillStyle = glow;
         ctx.fill();
 
-        // Bright pinpoint core.
         ctx.beginPath();
         ctx.arc(px, py, s.r * 0.6, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
         ctx.fill();
       }
+    };
 
+    const tick = (now: number) => {
+      if (!visible) return;
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      drawFrame(dt);
       raf = requestAnimationFrame(tick);
     };
 
     build();
-    raf = requestAnimationFrame(tick);
+    if (reduce) {
+      drawFrame(0);
+    } else {
+      raf = requestAnimationFrame(tick);
+    }
 
-    const onResize = () => build();
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !reduce && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+        if (!visible && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(canvas);
+
+    const onResize = () => {
+      build();
+      if (reduce) drawFrame(0);
+    };
     window.addEventListener("resize", onResize);
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("resize", onResize);
     };
   }, [pointer, density]);
