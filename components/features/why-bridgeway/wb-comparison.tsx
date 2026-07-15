@@ -147,7 +147,7 @@ export function WbComparison() {
           </div>
 
           {/* Tutors — featured */}
-          <div className="cmp-card w-[92%] shrink-0 snap-start rounded-[24px] border border-navy bg-white/45 p-[clamp(22px,2.4vw,33px)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] backdrop-blur-md min-[900px]:w-[clamp(560px,52vw,760px)]">
+          <div className="cmp-card relative w-[92%] shrink-0 snap-start overflow-hidden rounded-[24px] border border-navy bg-white/45 p-[clamp(22px,2.4vw,33px)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] backdrop-blur-md min-[900px]:w-[clamp(560px,52vw,760px)]">
             <div className="grid grid-cols-1 gap-8 min-[560px]:grid-cols-2">
               <div className="flex flex-col gap-4">
                 <IconChip icon={LuUsers} />
@@ -164,11 +164,10 @@ export function WbComparison() {
                   </div>
                 </div>
               </div>
-              <div className="min-h-[220px]">
+              <div className="relative min-h-[220px] overflow-hidden rounded-[8px]">
                 <MediaSlot
                   label="A collaborative learning environment with a mentor and learners"
-                  className="!h-full"
-                  ratio="1/1"
+                  className="!absolute !inset-0 !aspect-auto !h-full !w-full"
                   rounded={8}
                 />
               </div>
