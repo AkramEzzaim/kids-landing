@@ -2,7 +2,7 @@
 
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useScrollReveal, useMotionMedia, scrubDrift } from "@/lib/motion";
 
 registerGsap();
 
@@ -47,59 +47,55 @@ const PILLARS: Pillar[] = [
 export function WbPillars() {
   const ref = useScrollReveal<HTMLElement>();
 
-  useGSAP(
-    () => {
+  useMotionMedia(ref, {
+    desktop: () => {
       const root = ref.current;
       if (!root) return;
 
-      const mm = gsap.matchMedia();
+      /* Scroll parallax: narrow cells drift more than wide cells (locked to
+         the same trigger/start/end/scrub, so they stay in step). */
+      const driftCleanups = [
+        scrubDrift(".wbpl-cell-a", {
+          from: { yPercent: 6 },
+          to: { yPercent: -6 },
+          trigger: root,
+          scrub: 0.8,
+        }),
+        scrubDrift(".wbpl-cell-b", {
+          from: { yPercent: 3 },
+          to: { yPercent: -3 },
+          trigger: root,
+          scrub: 0.8,
+        }),
+      ];
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        /* Scroll parallax: narrow cells drift more than wide cells. */
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: root,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
-        });
-        tl.fromTo(".wbpl-cell-a", { yPercent: 6 }, { yPercent: -6, ease: "none", duration: 1 }, 0);
-        tl.fromTo(".wbpl-cell-b", { yPercent: 3 }, { yPercent: -3, ease: "none", duration: 1 }, 0);
-
-        /* Hover lift: quiet quickTo rise + micro-scale per cell. */
-        const cells = gsap.utils.toArray<HTMLElement>(".wbpl-cell-a, .wbpl-cell-b", root);
-        const cleanups = cells.map((cell) => {
-          const yTo = gsap.quickTo(cell, "y", { duration: 0.4, ease: "lux", overwrite: "auto" });
-          const sTo = gsap.quickTo(cell, "scale", { duration: 0.4, ease: "lux", overwrite: "auto" });
-          const enter = () => {
-            yTo(-6);
-            sTo(1.015);
-          };
-          const leave = () => {
-            yTo(0);
-            sTo(1);
-          };
-          cell.addEventListener("pointerenter", enter);
-          cell.addEventListener("pointerleave", leave);
-          return () => {
-            cell.removeEventListener("pointerenter", enter);
-            cell.removeEventListener("pointerleave", leave);
-          };
-        });
-
+      /* Hover lift: quiet quickTo rise + micro-scale per cell. */
+      const cells = gsap.utils.toArray<HTMLElement>(".wbpl-cell-a, .wbpl-cell-b", root);
+      const hoverCleanups = cells.map((cell) => {
+        const yTo = gsap.quickTo(cell, "y", { duration: 0.4, ease: "lux", overwrite: "auto" });
+        const sTo = gsap.quickTo(cell, "scale", { duration: 0.4, ease: "lux", overwrite: "auto" });
+        const enter = () => {
+          yTo(-6);
+          sTo(1.015);
+        };
+        const leave = () => {
+          yTo(0);
+          sTo(1);
+        };
+        cell.addEventListener("pointerenter", enter);
+        cell.addEventListener("pointerleave", leave);
         return () => {
-          cleanups.forEach((fn) => fn());
-          tl.scrollTrigger?.kill();
-          tl.kill();
+          cell.removeEventListener("pointerenter", enter);
+          cell.removeEventListener("pointerleave", leave);
         };
       });
 
-      return () => mm.revert();
+      return () => {
+        driftCleanups.forEach((fn) => fn());
+        hoverCleanups.forEach((fn) => fn());
+      };
     },
-    { scope: ref },
-  );
+  });
 
   return (
     <section

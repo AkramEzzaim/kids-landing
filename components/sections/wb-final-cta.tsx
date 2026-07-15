@@ -5,46 +5,22 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { Button } from "@/components/ui/button";
 import { PageRail } from "@/components/ui/page-rail";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, useScrollReveal, useMotionMedia, scrubDrift } from "@/lib/motion";
 
 registerGsap();
 
 export function WbFinalCta() {
   const ref = useScrollReveal<HTMLElement>();
 
-  useGSAP(
-    () => {
-      const root = ref.current;
-      if (!root) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const tween = gsap.fromTo(
-          ".wbf-content",
-          { yPercent: 4 },
-          {
-            yPercent: -4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-              invalidateOnRefresh: true,
-            },
-          },
-        );
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
-      });
-
-      return () => mm.revert();
-    },
-    { scope: ref },
-  );
+  useMotionMedia(ref, {
+    desktop: () =>
+      scrubDrift(".wbf-content", {
+        from: { yPercent: 4 },
+        to: { yPercent: -4 },
+        trigger: ref.current,
+        scrub: 0.8,
+      }),
+  });
 
   return (
     <section

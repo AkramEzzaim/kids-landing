@@ -2,7 +2,7 @@
 
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useMotionMedia, M } from "@/lib/motion";
 import { useRef } from "react";
 
 registerGsap();
@@ -35,58 +35,52 @@ const NODE_AT = [0.02, 0.24, 0.47, 0.7, 0.9];
 export function WbPath() {
   const ref = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
+  /* Motion only on desktop without reduced motion. Everything is visible
+     by default; the from() tweens below hide-then-reveal ONLY inside this
+     branch, and useMotionMedia's context revert restores visibility if the
+     branch exits. */
+  useMotionMedia(ref, {
+    desktop: () => {
       const root = ref.current;
       if (!root) return;
 
-      const mm = gsap.matchMedia();
+      const nodes = gsap.utils.toArray<SVGGElement>(".wbp-node", root);
+      const chips = gsap.utils.toArray<HTMLElement>(".wbp-chip", root);
 
-      /* Motion only on desktop without reduced motion. Everything is visible
-         by default; the from() tweens below hide-then-reveal ONLY inside this
-         branch, and mm.revert() restores visibility if the branch exits. */
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const nodes = gsap.utils.toArray<SVGGElement>(".wbp-node", root);
-        const chips = gsap.utils.toArray<HTMLElement>(".wbp-chip", root);
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: root,
-            start: "top 78%",
-            end: "center 50%",
-            scrub: 0.65,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        tl.fromTo(
-          [".wbp-line-soft", ".wbp-line"],
-          { drawSVG: "0%" },
-          { drawSVG: "100%", duration: 1, ease: "none" },
-          0,
-        );
-
-        /* Depth: the soft underlay drifts slightly against the crisp line.
-           Nodes/chips stay anchored; only the shadow layer moves. */
-        tl.fromTo(".wbp-line-soft", { y: 6 }, { y: -6, ease: "none", duration: 1 }, 0);
-
-        nodes.forEach((node, i) => {
-          tl.from(node, { scale: 0, transformOrigin: "50% 50%", autoAlpha: 0, duration: 0.06 }, NODE_AT[i]);
-        });
-        chips.forEach((chip, i) => {
-          tl.from(chip, { autoAlpha: 0, y: 10, duration: 0.08 }, NODE_AT[i]);
-        });
-
-        return () => {
-          tl.scrollTrigger?.kill();
-          tl.kill();
-        };
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: root,
+          start: "top 78%",
+          end: "center 50%",
+          scrub: M.scrub,
+          invalidateOnRefresh: true,
+        },
       });
 
-      return () => mm.revert();
+      tl.fromTo(
+        [".wbp-line-soft", ".wbp-line"],
+        { drawSVG: "0%" },
+        { drawSVG: "100%", duration: 1, ease: "none" },
+        0,
+      );
+
+      /* Depth: the soft underlay drifts slightly against the crisp line.
+         Nodes/chips stay anchored; only the shadow layer moves. */
+      tl.fromTo(".wbp-line-soft", { y: 6 }, { y: -6, ease: "none", duration: 1 }, 0);
+
+      nodes.forEach((node, i) => {
+        tl.from(node, { scale: 0, transformOrigin: "50% 50%", autoAlpha: 0, duration: 0.06 }, NODE_AT[i]);
+      });
+      chips.forEach((chip, i) => {
+        tl.from(chip, { autoAlpha: 0, y: 10, duration: 0.08 }, NODE_AT[i]);
+      });
+
+      return () => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      };
     },
-    { scope: ref },
-  );
+  });
 
   return (
     <section
