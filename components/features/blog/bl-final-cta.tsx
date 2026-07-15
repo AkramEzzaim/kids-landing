@@ -6,7 +6,7 @@ import { MagneticButton } from "@/components/core/magnetic-button";
 import { PageRail } from "@/components/core/page-rail";
 import ScrollReveal from "@/components/core/scroll-reveal";
 import { registerGsap, useScrollReveal, useMotionMedia, scrubDrift } from "@/lib/motion";
-import { BLOG_FINAL_CTA } from "@/components/sections/_blog-data";
+import { BLOG_FINAL_CTA } from "@/components/features/blog/_blog-data";
 
 registerGsap();
 

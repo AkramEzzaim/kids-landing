@@ -14,7 +14,7 @@ import { MediaSlot } from "@/components/core/media-slot";
 import { PageRail } from "@/components/core/page-rail";
 import ScrollReveal from "@/components/core/scroll-reveal";
 import { useGSAP, heroReveal } from "@/lib/motion";
-import { BLOG_HERO, BLOG_SNAPSHOT } from "@/components/sections/_blog-data";
+import { BLOG_HERO, BLOG_SNAPSHOT } from "@/components/features/blog/_blog-data";
 
 const BL_FLOAT_PLACEMENTS: FloatPlacement[] = [
   {

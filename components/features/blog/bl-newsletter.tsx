@@ -8,7 +8,7 @@ import { BorderGlow } from "@/components/core/border-glow";
 import { Eyebrow } from "@/components/core/eyebrow";
 import { PageRail } from "@/components/core/page-rail";
 import { useScrollReveal } from "@/lib/motion";
-import { BLOG_NEWSLETTER } from "@/components/sections/_blog-data";
+import { BLOG_NEWSLETTER } from "@/components/features/blog/_blog-data";
 
 const GLOW_FORM = {
   tone: "light" as const,

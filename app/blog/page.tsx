@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { BlHero } from "@/components/sections/bl-hero";
-import { BlFeatured } from "@/components/sections/bl-featured";
-import { BlArticles } from "@/components/sections/bl-articles";
-import { BlNewsletter } from "@/components/sections/bl-newsletter";
-import { BlFinalCta } from "@/components/sections/bl-final-cta";
+import { BlHero } from "@/components/features/blog/bl-hero";
+import { BlFeatured } from "@/components/features/blog/bl-featured";
+import { BlArticles } from "@/components/features/blog/bl-articles";
+import { BlNewsletter } from "@/components/features/blog/bl-newsletter";
+import { BlFinalCta } from "@/components/features/blog/bl-final-cta";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {

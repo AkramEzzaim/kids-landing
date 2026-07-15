@@ -15,8 +15,8 @@ import {
   BLOG_GRID,
   countArticlesForCategory,
   type BlogCategoryId,
-} from "@/components/sections/_blog-data";
-import { BlogArticleCard } from "@/components/sections/blog-ui";
+} from "@/components/features/blog/_blog-data";
+import { BlogArticleCard } from "@/components/features/blog/blog-ui";
 
 registerGsap();
 

@@ -4,8 +4,8 @@ import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { Eyebrow } from "@/components/core/eyebrow";
 import { PageRail } from "@/components/core/page-rail";
 import { useScrollReveal } from "@/lib/motion";
-import { BLOG_FEATURED, getFeaturedArticles } from "@/components/sections/_blog-data";
-import { BlogArticleCard } from "@/components/sections/blog-ui";
+import { BLOG_FEATURED, getFeaturedArticles } from "@/components/features/blog/_blog-data";
+import { BlogArticleCard } from "@/components/features/blog/blog-ui";
 
 export function BlFeatured() {
   const ref = useScrollReveal<HTMLElement>();
