@@ -10,9 +10,9 @@ import ScrollReveal from "@/components/core/scroll-reveal";
 import {
   getStartingSteps,
   type StartingStep,
-} from "@/components/sections/_starting-point-data";
-import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
-import { ScLevelFramework } from "@/components/sections/sc-level-framework";
+} from "@/components/features/levels-groups/_starting-point-data";
+import { getLevelsGroupsContent } from "@/components/features/levels-groups/_levels-groups-data";
+import { ScLevelFramework } from "@/components/features/levels-groups/sc-level-framework";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";

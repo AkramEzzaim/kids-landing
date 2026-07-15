@@ -8,7 +8,7 @@ import { PageRail } from "@/components/core/page-rail";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { useGSAP, heroReveal } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
-import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
+import { getLevelsGroupsContent } from "@/components/features/levels-groups/_levels-groups-data";
 
 export function AgHero({ segment = "adults" }: { segment?: PageSegment }) {
   const hero = getLevelsGroupsContent(segment).hero;

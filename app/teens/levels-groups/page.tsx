@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AgHero } from "@/components/sections/ag-hero";
-import { ScPlacement } from "@/components/sections/sc-placement";
-import { ScStartingSplit } from "@/components/sections/sc-starting-split";
-import { ScGroupLearning } from "@/components/sections/sc-group-learning";
+import { AgHero } from "@/components/features/levels-groups/ag-hero";
+import { ScPlacement } from "@/components/features/levels-groups/sc-placement";
+import { ScStartingSplit } from "@/components/features/levels-groups/sc-starting-split";
+import { ScGroupLearning } from "@/components/features/levels-groups/sc-group-learning";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {

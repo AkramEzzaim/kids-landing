@@ -16,7 +16,7 @@ import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import {
   getIntensiveContent,
   getIntensiveSnapshot,
-} from "@/components/sections/_intensive-data";
+} from "@/components/features/intensive/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
 /** Scattered hero positions — organic, avoids the headline column. */

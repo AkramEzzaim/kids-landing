@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { IeHero } from "@/components/sections/ie-hero";
-import { IeIsThisYou } from "@/components/sections/ie-is-this-you";
-import { IeIntensiveMeans } from "@/components/sections/ie-intensive-means";
-import { IeSystem } from "@/components/sections/ie-system";
-import { IeHowItWorks } from "@/components/sections/ie-how-it-works";
-import { IeFaq } from "@/components/sections/ie-faq";
-import { IeFinalCta } from "@/components/sections/ie-final-cta";
+import { IeHero } from "@/components/features/intensive/ie-hero";
+import { IeIsThisYou } from "@/components/features/intensive/ie-is-this-you";
+import { IeIntensiveMeans } from "@/components/features/intensive/ie-intensive-means";
+import { IeSystem } from "@/components/features/intensive/ie-system";
+import { IeHowItWorks } from "@/components/features/intensive/ie-how-it-works";
+import { IeFaq } from "@/components/features/intensive/ie-faq";
+import { IeFinalCta } from "@/components/features/intensive/ie-final-cta";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {

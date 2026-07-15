@@ -6,7 +6,7 @@ import { Eyebrow } from "@/components/core/eyebrow";
 import { PageRail } from "@/components/core/page-rail";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { useScrollReveal } from "@/lib/motion";
-import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/features/intensive/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
 export function IeFaq({ segment = "adults" }: { segment?: PageSegment }) {

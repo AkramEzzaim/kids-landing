@@ -9,7 +9,7 @@ import ScrollReveal from "@/components/core/scroll-reveal";
 import { Starfield, type Pointer } from "@/components/decor/starfield";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
-import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/features/intensive/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();

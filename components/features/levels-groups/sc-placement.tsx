@@ -19,7 +19,7 @@ import type { PageSegment } from "@/lib/page-segment";
 import {
   getLevelsGroupsContent,
   type PlacementPanel,
-} from "@/components/sections/_levels-groups-data";
+} from "@/components/features/levels-groups/_levels-groups-data";
 
 registerGsap();
 

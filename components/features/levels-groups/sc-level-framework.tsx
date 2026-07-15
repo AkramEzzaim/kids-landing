@@ -12,7 +12,7 @@ import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import ScrollReveal from "@/components/core/scroll-reveal";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
-import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";
+import { getLevelsGroupsContent } from "@/components/features/levels-groups/_levels-groups-data";
 
 registerGsap();
 

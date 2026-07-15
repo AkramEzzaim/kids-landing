@@ -10,7 +10,7 @@ import { MediaSlot } from "@/components/core/media-slot";
 import ScrollReveal from "@/components/core/scroll-reveal";
 import { BorderGlow } from "@/components/core/border-glow";
 import { registerGsap, gsap, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M, MQ } from "@/lib/motion";
-import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/features/intensive/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();

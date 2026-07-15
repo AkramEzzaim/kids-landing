@@ -7,7 +7,7 @@ import { PageRail } from "@/components/core/page-rail";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal, pinnedTimeline, M } from "@/lib/motion";
 import { Placeholder } from "@/components/core/placeholder";
-import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/features/intensive/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();

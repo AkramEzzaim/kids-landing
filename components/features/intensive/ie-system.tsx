@@ -7,7 +7,7 @@ import { PageRail } from "@/components/core/page-rail";
 import { CaretScrub } from "@/components/core/caret-scrub";
 import { MediaSlot } from "@/components/core/media-slot";
 import { registerGsap, gsap, ScrollTrigger, useScrollReveal, useMotionMedia, pinnedTimeline } from "@/lib/motion";
-import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/features/intensive/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();

@@ -8,7 +8,7 @@ import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, pinnedTimeline, scrubDrift, M } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/core/caret-reveal";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
-import { getIntensiveContent } from "@/components/sections/_intensive-data";
+import { getIntensiveContent } from "@/components/features/intensive/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
 registerGsap();

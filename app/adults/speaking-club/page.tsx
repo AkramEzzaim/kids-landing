@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ScHero } from "@/components/sections/sc-hero";
-import { ScFeature } from "@/components/sections/sc-feature";
-import { ScDifferent } from "@/components/sections/sc-different";
-import { ScWho } from "@/components/sections/sc-who";
+import { ScHero } from "@/components/features/speaking-club/sc-hero";
+import { ScFeature } from "@/components/features/speaking-club/sc-feature";
+import { ScDifferent } from "@/components/features/speaking-club/sc-different";
+import { ScWho } from "@/components/features/speaking-club/sc-who";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
