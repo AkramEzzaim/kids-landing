@@ -67,7 +67,14 @@ const MAIL_CARDS: MailCard[] = [
   },
 ];
 
-const CARD_SHADOW = "0 12px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06)";
+/**
+ * Card skin measured off live assistantly.com `.testimonial-box` @1440:
+ * 471×385 · padding 32px · radius 24px · bg white · NO shadow —
+ * border 1px solid #e8e8e8 · flex column gap 32px · header row gap 20px ·
+ * avatar 90×90 r16 · name 20/20 600 -0.2px #454545 · role 16/16 400 #343434 ·
+ * quote 20/30 400 -0.2px #454545 (Manrope there → Inter here).
+ */
+const CARD_SKIN = "rounded-[24px] border border-[#e8e8e8] bg-white p-8";
 
 /**
  * Card shape from live Assistantly (.testimonial-box @ 1440):
@@ -78,8 +85,10 @@ const CARD_SHADOW = "0 12px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23,
 // little above the opening, each card behind sits lower (deeper in) and is
 // hidden by the front flap (z-[2]). On scroll they rise up and out.
 const DECK_TUCK = 300; // front card's downward offset into the pocket (peeks at the opening)
-const DECK_PEEK = 30; // each deeper card sits this much LOWER (further inside)
-const DECK_VISIBLE = 4;
+const DECK_PEEK = 90; // each deeper card sits this much LOWER (further inside)
+// Only the next-up card shows a sliver behind the front card (like Assistantly);
+// deeper cards stay invisible so the opening never fills with a white slab.
+const DECK_VISIBLE = 1;
 
 function deckPose(i: number, front: number, n: number) {
   const depth = i - front;
@@ -102,8 +111,7 @@ function MailboxCard({ name, role, quote, avatar }: MailCard) {
     <div className="wb-mail-card wb-mail-shell pointer-events-auto absolute inset-x-0 bottom-0 mx-auto w-full">
       <article
         data-mail-card
-        className="relative z-[1] flex min-h-[385px] flex-col rounded-[24px] bg-white p-8 will-change-transform"
-        style={{ boxShadow: CARD_SHADOW }}
+        className={`relative z-[1] flex min-h-[385px] flex-col gap-8 ${CARD_SKIN} will-change-transform`}
       >
         <header className="flex items-center gap-5">
           <div
@@ -113,15 +121,15 @@ function MailboxCard({ name, role, quote, avatar }: MailCard) {
             <MediaSlot label={avatar} className="!absolute !inset-0 !aspect-auto !h-full !w-full" rounded={16} />
           </div>
           <div className="min-w-0">
-            <p className="font-[family-name:var(--font-gotham)] text-[20px] font-semibold leading-none tracking-[-0.01em] text-[#454545]">
+            <p className="font-[family-name:var(--font-inter)] text-[20px] font-semibold leading-[20px] tracking-[-0.01em] text-[#454545]">
               {name}
             </p>
-            <p className="mt-2 font-[family-name:var(--font-inter)] text-[16px] font-normal leading-none text-[#343434]">
+            <p className="mt-2 font-[family-name:var(--font-inter)] text-[16px] font-normal leading-[16px] tracking-[-0.01em] text-[#343434]">
               {role}
             </p>
           </div>
         </header>
-        <p className="mt-6 flex-1 font-[family-name:var(--font-inter)] text-[16px] font-normal leading-[1.5] text-[#343434]">
+        <p className="flex-1 font-[family-name:var(--font-inter)] text-[20px] font-normal leading-[30px] tracking-[-0.01em] text-[#454545]">
           {quote}
         </p>
       </article>
@@ -301,11 +309,10 @@ export function WbTrust() {
             After the deck empties, this whole box drops out while the title rises.
           */}
           <div className="wb-mail-box pointer-events-none absolute bottom-[-10%] left-1/2 z-[1] w-[min(92vw,720px)] -translate-x-1/2 will-change-transform">
-            {/* Back: full open envelope (triangle + body). */}
-            <div
-              className="relative z-0 [mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)]"
-              aria-hidden
-            >
+            {/* Back: full open envelope (triangle + body). Solid — the paper is
+               simply cut by the viewport bottom (like Assistantly), never faded,
+               so tucked cards can never ghost through it. */}
+            <div className="relative z-0" aria-hidden>
               <Image
                 src="/why-bridgeway/mailbox-base.png"
                 alt=""
@@ -327,11 +334,9 @@ export function WbTrust() {
               </div>
             </div>
 
-            {/* Front: pocket flaps only, above the cards. */}
-            <div
-              className="pointer-events-none absolute inset-0 z-[2] [mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)]"
-              aria-hidden
-            >
+            {/* Front: pocket flaps only, above the cards. Fully opaque so the
+               pocket completely hides whatever is tucked behind it. */}
+            <div className="pointer-events-none absolute inset-0 z-[2]" aria-hidden>
               <Image
                 src="/why-bridgeway/mailbox-front.png"
                 alt=""
@@ -390,8 +395,7 @@ export function WbTrust() {
           {MAIL_CARDS.map((card) => (
             <article
               key={`static-${card.name}`}
-              className="rounded-[24px] bg-white p-8"
-              style={{ boxShadow: CARD_SHADOW }}
+              className={`flex flex-col gap-8 ${CARD_SKIN}`}
             >
               <header className="flex items-center gap-5">
                 <div className="relative size-[90px] shrink-0 overflow-hidden rounded-[16px]">
@@ -402,15 +406,15 @@ export function WbTrust() {
                   />
                 </div>
                 <div>
-                  <p className="font-[family-name:var(--font-gotham)] text-[20px] font-semibold leading-none text-[#454545]">
+                  <p className="font-[family-name:var(--font-inter)] text-[20px] font-semibold leading-[20px] tracking-[-0.01em] text-[#454545]">
                     {card.name}
                   </p>
-                  <p className="mt-2 font-[family-name:var(--font-inter)] text-[16px] leading-none text-[#343434]">
+                  <p className="mt-2 font-[family-name:var(--font-inter)] text-[16px] font-normal leading-[16px] tracking-[-0.01em] text-[#343434]">
                     {card.role}
                   </p>
                 </div>
               </header>
-              <p className="mt-6 font-[family-name:var(--font-inter)] text-[16px] leading-[1.5] text-[#343434]">
+              <p className="font-[family-name:var(--font-inter)] text-[20px] font-normal leading-[30px] tracking-[-0.01em] text-[#454545]">
                 {card.quote}
               </p>
             </article>
