@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 
 registerGsap();
 
@@ -21,6 +21,10 @@ export function useCursorDrift(
 ) {
   useGSAP(
     () => {
+      // Kept as a direct gsap.matchMedia (not useMotionMedia): the extra
+      // `(pointer: fine)` clause deliberately excludes touch devices from the
+      // cursor-follow drift — folding onto MQ.desktop (no such clause) would
+      // enable it for touch-capable desktop-width devices too.
       const mm = gsap.matchMedia();
       mm.add(
         "(pointer: fine) and (min-width: 900px) and (prefers-reduced-motion: no-preference)",
@@ -28,8 +32,8 @@ export function useCursorDrift(
           const els = gsap.utils.toArray<HTMLElement>(selector, scope.current!);
           if (!els.length) return;
           const setters = els.map((el) => ({
-            x: gsap.quickTo(el, "x", { duration: 0.6, ease: "power3" }),
-            y: gsap.quickTo(el, "y", { duration: 0.6, ease: "power3" }),
+            x: gsap.quickTo(el, "x", { duration: M.durFast, ease: "power3" }),
+            y: gsap.quickTo(el, "y", { duration: M.durFast, ease: "power3" }),
           }));
           const onMove = (event: PointerEvent) => {
             const dx = event.clientX / window.innerWidth - 0.5;

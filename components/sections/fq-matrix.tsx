@@ -5,7 +5,7 @@ import { PageRail } from "@/components/ui/page-rail";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { DarkBandStars } from "@/components/patterns/dark-band-stars";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useMotionMedia, pinnedTimeline } from "@/lib/motion";
 import { COURSE_MATRIX } from "./_faq-data";
 import { LABEL } from "./fq-ui";
 
@@ -15,37 +15,42 @@ registerGsap();
 export function FqMatrix() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const wrap = root.current!.querySelector<HTMLElement>(".fq-stack-wrap");
-        const cards = gsap.utils.toArray<HTMLElement>(".fq-stack-card", root.current!);
-        if (!wrap || cards.length < 2) return;
+  useMotionMedia(root, {
+    desktop: () => {
+      const wrap = root.current!.querySelector<HTMLElement>(".fq-stack-wrap");
+      const cards = gsap.utils.toArray<HTMLElement>(".fq-stack-card", root.current!);
+      if (!wrap || cards.length < 2) return;
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: wrap,
-            start: "top top",
-            end: "+=" + cards.length * 400,
-            pin: true,
-            scrub: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-        cards.forEach((card, i) => {
-          if (i === 0) return;
-          tl.from(card, { yPercent: 40, autoAlpha: 0, ease: "none" }, i).to(
-            cards[i - 1],
-            { scale: 0.94, yPercent: -4, ease: "none" },
-            i,
-          );
-        });
+      return pinnedTimeline({
+        trigger: wrap,
+        end: "+=" + cards.length * 400,
+        scrub: 1,
+        build: (tl) => {
+          cards.forEach((card, i) => {
+            if (i === 0) return;
+            tl.from(card, { yPercent: 40, autoAlpha: 0, ease: "none" }, i).to(
+              cards[i - 1],
+              { scale: 0.94, yPercent: -4, ease: "none" },
+              i,
+            );
+          });
+        },
       });
-      return () => mm.revert();
     },
-    { scope: root },
-  );
+    // a11y fix: the pinned deck was already CSS-gated to desktop+motion
+    // (`min-[900px]:motion-safe:grid`) with the table as its sibling fallback
+    // (`min-[900px]:motion-safe:hidden`), but that parity lived only in
+    // Tailwind class strings, decoupled from the JS pin's own gate. Make the
+    // swap explicit here too so a desktop reduced-motion visitor is
+    // guaranteed the readable table without depending on class-string sync.
+    static: () => {
+      const wrap = root.current?.querySelector<HTMLElement>(".fq-stack-wrap");
+      if (!wrap) return;
+      const fallback = wrap.nextElementSibling as HTMLElement | null;
+      gsap.set(wrap, { display: "none" });
+      if (fallback) gsap.set(fallback, { display: "block" });
+    },
+  });
 
   return (
     <section

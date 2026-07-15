@@ -7,7 +7,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageRail } from "@/components/ui/page-rail";
-import { registerGsap, gsap, ScrollTrigger, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useScrollReveal, useMotionMedia } from "@/lib/motion";
 import {
   BLOG_ARTICLES,
   BLOG_CATEGORIES,
@@ -35,40 +35,43 @@ export function BlArticles() {
     return nonFeatured.filter((article) => article.categories.includes(active));
   }, [active]);
 
-  useEffect(() => {
-    if (!mounted) return;
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    if (!viewport || !track) return;
+  useMotionMedia(
+    viewportRef,
+    {
+      // Bespoke: needs a live-recomputed `end` (the track's scroll runway
+      // depends on content width), which scrubDrift's string-only `end`
+      // doesn't support — the fixed-string default would go stale on resize.
+      desktop: () => {
+        const viewport = viewportRef.current;
+        const track = trackRef.current;
+        if (!viewport || !track) return;
 
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-      const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+        const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 
-      const tween = gsap.fromTo(
-        track,
-        { x: 0 },
-        {
-          x: () => -getDistance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: viewport,
-            start: "top 78%",
-            end: () => `+=${Math.max(getDistance() * 1.2, viewport.clientWidth * 0.5)}`,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
+        const tween = gsap.fromTo(
+          track,
+          { x: 0 },
+          {
+            x: () => -getDistance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: viewport,
+              start: "top 78%",
+              end: () => `+=${Math.max(getDistance() * 1.2, viewport.clientWidth * 0.5)}`,
+              scrub: 0.8,
+              invalidateOnRefresh: true,
+            },
           },
-        },
-      );
+        );
 
-      return () => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
-      };
-    });
-
-    return () => mm.revert();
-  }, [mounted]);
+        return () => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+        };
+      },
+    },
+    [mounted],
+  );
 
   return (
     <>
