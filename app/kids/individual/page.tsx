@@ -7,7 +7,7 @@ import { KidsIndividualHow } from "@/components/kids/KidsIndividualHow";
 import { KidsIndividualPlatform } from "@/components/kids/KidsIndividualPlatform";
 import { KidsIndividualTargets } from "@/components/kids/KidsIndividualTargets";
 import { KidsIndividualWho } from "@/components/kids/KidsIndividualWho";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Kids Private English Lessons Online | 1:1 Classes for Children | Bridgeway",

@@ -12,7 +12,7 @@ import {
   LuChevronDown,
   LuArrowRight,
 } from "react-icons/lu";
-import { Logo } from "./ui/logo";
+import { Logo } from "./logo";
 import { NavDropdown, type ListItem, type LangItem } from "./nav-dropdown";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { LtLanding } from "./lt-landing";
 import { LtAudience } from "./lt-audience";
 import { LtQuestions } from "./lt-questions";

@@ -4,7 +4,7 @@ import { BlFeatured } from "@/components/sections/bl-featured";
 import { BlArticles } from "@/components/sections/bl-articles";
 import { BlNewsletter } from "@/components/sections/bl-newsletter";
 import { BlFinalCta } from "@/components/sections/bl-final-cta";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Blog | Clear English Guidance | Bridgeway",

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { HeroDark } from "@/components/hero-dark";
+import { HeroDark } from "@/components/shells/hero-dark";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { Button } from "@/components/core/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";

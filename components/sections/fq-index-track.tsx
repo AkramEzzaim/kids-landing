@@ -15,7 +15,7 @@ import {
   LuTrendingUp,
 } from "react-icons/lu";
 import { registerGsap, gsap, useGSAP, ScrollTrigger, M, MQ, useMotionMedia } from "@/lib/motion";
-import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { DarkBandStars } from "@/components/decor/dark-band-stars";
 import { Eyebrow } from "@/components/core/eyebrow";
 import { FAQ_CATEGORIES } from "./_faq-data";
 import { LABEL, useCursorDrift } from "./fq-ui";

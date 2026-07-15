@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import { LuClock, LuSparkles, LuTarget } from "react-icons/lu";
-import { HeroDark } from "@/components/hero-dark";
+import { HeroDark } from "@/components/shells/hero-dark";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
-import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { DarkBandStars } from "@/components/decor/dark-band-stars";
 import {
   FloatingTextChips,
   type FloatPlacement,

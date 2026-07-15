@@ -3,7 +3,7 @@ import { AgHero } from "@/components/sections/ag-hero";
 import { ScPlacement } from "@/components/sections/sc-placement";
 import { ScStartingSplit } from "@/components/sections/sc-starting-split";
 import { ScGroupLearning } from "@/components/sections/sc-group-learning";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Adults English Course | Levels & Groups | Bridgeway",

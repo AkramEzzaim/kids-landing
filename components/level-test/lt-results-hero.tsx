@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LuChevronDown } from "react-icons/lu";
-import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { DarkBandStars } from "@/components/decor/dark-band-stars";
 import { Eyebrow } from "@/components/core/eyebrow";
 import { Button } from "@/components/core/button";
 import { PageRail } from "@/components/core/page-rail";

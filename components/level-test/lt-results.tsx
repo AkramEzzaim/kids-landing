@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import Link from "next/link";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
-import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { DarkBandStars } from "@/components/decor/dark-band-stars";
 import { Button } from "@/components/core/button";
 import { PageRail } from "@/components/core/page-rail";
 import { useScrollReveal } from "@/lib/motion";

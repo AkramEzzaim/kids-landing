@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
-import { HeroDark } from "@/components/hero-dark";
+import { HeroDark } from "@/components/shells/hero-dark";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { PageRail } from "@/components/core/page-rail";
 import { Button } from "@/components/core/button";

@@ -5,7 +5,7 @@ import { KidsFinalCta } from "@/components/kids/KidsFinalCta";
 import { KidsHero } from "@/components/kids/KidsHero";
 import { KidsHowItWorks } from "@/components/kids/KidsHowItWorks";
 import { KidsPlatform } from "@/components/kids/KidsPlatform";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "English for Kids | Clear, Calm, Structured Classes | Bridgeway",

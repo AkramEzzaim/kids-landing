@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { Starfield, type Pointer } from "./starfield";
-import { SiteHeader } from "./site-header";
+import { Starfield, type Pointer } from "@/components/decor/starfield";
+import { SiteHeader } from "@/components/layout/site-header";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 
 registerGsap();

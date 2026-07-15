@@ -6,7 +6,7 @@ import { KidsSpeakingClubHero } from "@/components/kids/KidsSpeakingClubHero";
 import { KidsSpeakingClubHow } from "@/components/kids/KidsSpeakingClubHow";
 import { KidsSpeakingClubWho } from "@/components/kids/KidsSpeakingClubWho";
 import { KidsSpeakingClubWhy, KidsSpeakingClubWhyClose } from "@/components/kids/KidsSpeakingClubWhy";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Kids Speaking Club | Speaking Practice for Children | Bridgeway",

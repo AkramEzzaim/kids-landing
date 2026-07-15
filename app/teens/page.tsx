@@ -7,7 +7,7 @@ import { TeensHowItWorks } from "@/components/teens/TeensHowItWorks";
 import { TeensPlatform } from "@/components/teens/TeensPlatform";
 import { TeensStructure } from "@/components/teens/TeensStructure";
 import { TeensWhy } from "@/components/teens/TeensWhy";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "English for Teens | Structured Online Classes | Bridgeway",

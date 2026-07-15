@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { HeroDark } from "@/components/hero-dark";
+import { HeroDark } from "@/components/shells/hero-dark";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { Eyebrow } from "@/components/core/eyebrow";
 import { Button } from "@/components/core/button";

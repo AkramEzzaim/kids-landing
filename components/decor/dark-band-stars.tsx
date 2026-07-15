@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Starfield, type Pointer } from "@/components/starfield";
+import { Starfield, type Pointer } from "@/components/decor/starfield";
 
 /* ============================================================
    DarkBandStars — the hero's canvas starfield for dark content

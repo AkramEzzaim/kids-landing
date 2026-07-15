@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { GradualBlur } from "@/components/effects/gradual-blur";
+import { GradualBlur } from "@/components/decor/gradual-blur";
 
 /** Viewport-bottom edge blur — hidden on immersive flows like the level test. */
 export function BottomBlur() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { DarkBandStars } from "@/components/decor/dark-band-stars";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { MagneticButton } from "@/components/core/magnetic-button";
 import { Button } from "@/components/core/button";

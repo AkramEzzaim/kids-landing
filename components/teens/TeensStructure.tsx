@@ -3,7 +3,7 @@
 import { Eyebrow } from "@/components/core/eyebrow";
 import { IconBadge } from "@/components/core/icon-badge";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
-import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { DarkBandStars } from "@/components/decor/dark-band-stars";
 import { PageRail } from "@/components/core/page-rail";
 import {
   TEENS_STRUCTURE_MEANS,

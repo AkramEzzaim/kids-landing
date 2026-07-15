@@ -5,7 +5,7 @@ import { WbPillars } from "@/components/sections/wb-pillars";
 import { WbVsGeneric } from "@/components/sections/wb-vs-generic";
 import { WbProof } from "@/components/sections/wb-proof";
 import { WbFinalCta } from "@/components/sections/wb-final-cta";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Why Bridgeway | A Better System for Learning English | Bridgeway",

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { PageRail } from "@/components/core/page-rail";
 import { Button } from "@/components/core/button";
 import { Eyebrow } from "@/components/core/eyebrow";
-import { DarkBandStars } from "@/components/patterns/dark-band-stars";
+import { DarkBandStars } from "@/components/decor/dark-band-stars";
 import { registerGsap, gsap, useMotionMedia, pinnedTimeline } from "@/lib/motion";
 import { COURSE_MATRIX } from "./_faq-data";
 import { LABEL } from "./fq-ui";

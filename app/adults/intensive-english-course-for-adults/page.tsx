@@ -6,7 +6,7 @@ import { IeSystem } from "@/components/sections/ie-system";
 import { IeHowItWorks } from "@/components/sections/ie-how-it-works";
 import { IeFaq } from "@/components/sections/ie-faq";
 import { IeFinalCta } from "@/components/sections/ie-final-cta";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Intensive English Course for Adults | 5 Weeks, 5 Classes/Week | Bridgeway",

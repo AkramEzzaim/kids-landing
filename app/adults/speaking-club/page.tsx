@@ -3,7 +3,7 @@ import { ScHero } from "@/components/sections/sc-hero";
 import { ScFeature } from "@/components/sections/sc-feature";
 import { ScDifferent } from "@/components/sections/sc-different";
 import { ScWho } from "@/components/sections/sc-who";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Adults Speaking Club | Bridgeway",

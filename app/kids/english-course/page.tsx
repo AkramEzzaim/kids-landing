@@ -7,7 +7,7 @@ import { KidsEnglishCourseHow } from "@/components/kids/KidsEnglishCourseHow";
 import { KidsEnglishCoursePlatform } from "@/components/kids/KidsEnglishCoursePlatform";
 import { KidsEnglishCourseStructure } from "@/components/kids/KidsEnglishCourseStructure";
 import { KidsEnglishCourseWho } from "@/components/kids/KidsEnglishCourseWho";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
   title: "Kids English Course Online | Small Groups, Live Classes, Clear Progress | Bridgeway",

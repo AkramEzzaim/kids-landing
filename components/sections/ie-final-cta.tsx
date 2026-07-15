@@ -6,7 +6,7 @@ import { MagneticButton } from "@/components/core/magnetic-button";
 import { PageRail } from "@/components/core/page-rail";
 import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import ScrollReveal from "@/components/core/scroll-reveal";
-import { Starfield, type Pointer } from "@/components/starfield";
+import { Starfield, type Pointer } from "@/components/decor/starfield";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
