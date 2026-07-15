@@ -6,7 +6,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { MediaSlot } from "@/components/patterns/media-slot";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useScrollReveal, useMotionMedia, pinnedTimeline } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
@@ -155,14 +155,14 @@ export function IeSystem({ segment = "adults" }: { segment?: PageSegment }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  useGSAP(
-    () => {
-      const viewport = viewportRef.current;
-      const track = trackRef.current;
-      if (!viewport || !track) return;
+  useMotionMedia(
+    viewportRef,
+    {
+      desktop: () => {
+        const viewport = viewportRef.current;
+        const track = trackRef.current;
+        if (!viewport || !track) return;
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         const syncCenterPadding = () => {
           const card = track.querySelector<HTMLElement>(".sys-show-card");
           if (!card) return;
@@ -177,33 +177,36 @@ export function IeSystem({ segment = "adults" }: { segment?: PageSegment }) {
         syncCenterPadding();
         ScrollTrigger.addEventListener("refreshInit", syncCenterPadding);
 
-        const tween = gsap.fromTo(
-          track,
-          { x: 0 },
-          {
-            x: () => -getDistance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: viewport,
-              start: "top top",
-              end: () => `+=${Math.max(getDistance(), viewport.clientWidth * 0.35)}`,
-              scrub: true,
-              pin: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
+        const pinCleanup = pinnedTimeline({
+          trigger: viewport,
+          end: () => `+=${Math.max(getDistance(), viewport.clientWidth * 0.35)}`,
+          scrub: true,
+          build: (tl) => {
+            tl.fromTo(track, { x: 0 }, { x: () => -getDistance(), ease: "none" });
           },
-        );
+        });
 
         return () => {
           ScrollTrigger.removeEventListener("refreshInit", syncCenterPadding);
-          tween.scrollTrigger?.kill();
-          tween.kill();
+          pinCleanup();
         };
-      });
-      return () => mm.revert();
+      },
+      // a11y fix: on desktop the pinned viewport is shown by width alone
+      // (`min-[900px]:flex`), independent of motion pref — so a reduced-motion
+      // desktop visitor would otherwise see an un-animated horizontal track
+      // with later steps cropped by `overflow-hidden` and unreachable. Swap to
+      // the readable step-list fallback instead (same swap used for mobile).
+      static: () => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+        const header = viewport.previousElementSibling as HTMLElement | null;
+        const fallback = viewport.nextElementSibling as HTMLElement | null;
+        gsap.set(viewport, { display: "none" });
+        if (header) gsap.set(header, { display: "none" });
+        if (fallback) gsap.set(fallback, { display: "flex" });
+      },
     },
-    { scope: viewportRef, dependencies: [mounted] },
+    [mounted],
   );
 
   return (

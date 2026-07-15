@@ -2,7 +2,7 @@
 
 import { type RefObject, useRef } from "react";
 import { PlayfulStar } from "@/components/kids/kids-space-decor";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, scrubDrift, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -55,13 +55,10 @@ export function KidsHowItWorksBackdrop({
       const section = sectionRef.current;
       if (!section) return;
 
-      const scroll = {
-        trigger: section,
-        start: "top bottom",
-        end: "bottom top",
-        invalidateOnRefresh: true,
-      };
-
+      // Raw matchMedia kept: both branches are width-independent (static
+      // decor pose on reduce, drifts on motion, at any width) — not
+      // useMotionMedia's width-gated {desktop, static} pair. The drifts are
+      // scrubDrift (start/end equal its defaults).
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
@@ -76,19 +73,16 @@ export function KidsHowItWorksBackdrop({
         });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         SCROLL_STARS.forEach((star, i) => {
           const el = starRefs.current[i];
           if (!el) return;
-          gsap.fromTo(
-            el,
-            star.from,
-            {
-              ...star.to,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: star.scrub },
-            },
-          );
+          scrubDrift(el, {
+            from: star.from,
+            to: star.to,
+            trigger: section,
+            scrub: star.scrub,
+          });
         });
       });
 

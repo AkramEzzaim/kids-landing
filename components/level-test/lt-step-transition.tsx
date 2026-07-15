@@ -24,6 +24,9 @@ export function LtStepTransition({
       if (!el) return;
 
       const mm = gsap.matchMedia();
+      // Raw matchMedia kept: single width-independent motion-only branch
+      // (the step fade+rise runs at every width) — not useMotionMedia's
+      // width-gated {desktop, static} pair.
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           el,

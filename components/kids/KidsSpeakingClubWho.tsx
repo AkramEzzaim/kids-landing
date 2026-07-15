@@ -7,7 +7,13 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { MissionBadge } from "@/components/kids/kids-space-decor";
-import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M, MQ } from "@/lib/motion";
+
+/* Motion note: all three matchMedia scaffolds in this file are
+   width-independent (motion-only work plus a reduce restore, at any width),
+   so none fit useMotionMedia's width-gated {desktop, static} pair — they
+   stay raw with MQ.motionOk for the exact-match query. The card hovers are
+   boxShadow/borderColor lifts, not a hoverTilt shape. */
 
 registerGsap();
 
@@ -40,7 +46,7 @@ function BestFitCard({ play }: { play: boolean }) {
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         if (!play) {
           gsap.set(card, { autoAlpha: 0, x: -32, y: 24, scale: 0.96, filter: "blur(8px)" });
           return;
@@ -163,7 +169,7 @@ function LessIdealCard({ play }: { play: boolean }) {
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         if (!play) {
           gsap.set(card, { autoAlpha: 0, x: 32, y: 24, scale: 0.96, filter: "blur(8px)" });
           return;
@@ -294,7 +300,7 @@ export function KidsSpeakingClubWho() {
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         const tags = gsap.utils.toArray<HTMLElement>(".ksc-who-tag", section);
 
         gsap.from(tags, {

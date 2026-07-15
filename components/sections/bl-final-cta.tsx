@@ -5,7 +5,7 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { MagneticButton } from "@/components/patterns/magnetic-button";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, useScrollReveal, useMotionMedia, scrubDrift } from "@/lib/motion";
 import { BLOG_FINAL_CTA } from "@/components/sections/_blog-data";
 
 registerGsap();
@@ -13,38 +13,15 @@ registerGsap();
 export function BlFinalCta() {
   const ref = useScrollReveal<HTMLElement>();
 
-  useGSAP(
-    () => {
-      const root = ref.current;
-      if (!root) return;
-
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const tween = gsap.fromTo(
-          ".blf-content",
-          { yPercent: 4 },
-          {
-            yPercent: -4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-              invalidateOnRefresh: true,
-            },
-          },
-        );
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
-      });
-
-      return () => mm.revert();
-    },
-    { scope: ref },
-  );
+  useMotionMedia(ref, {
+    desktop: () =>
+      scrubDrift(".blf-content", {
+        from: { yPercent: 4 },
+        to: { yPercent: -4 },
+        trigger: ref.current,
+        scrub: 0.8,
+      }),
+  });
 
   return (
     <section

@@ -12,7 +12,14 @@ import {
   SparkleDoodle,
 } from "@/components/kids/kids-space-decor";
 import { KSC_BUILDS } from "@/components/kids/_kids-speaking-club-data";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
+import {
+  registerGsap,
+  gsap,
+  useGSAP,
+  useScrollReveal,
+  pinnedHorizontalCarousel,
+  MQ,
+} from "@/lib/motion";
 
 registerGsap();
 
@@ -119,98 +126,22 @@ export function KidsSpeakingClubWhy() {
       const track = trackRef.current;
       if (!viewport || !track) return;
 
+      // Raw matchMedia kept: the second branch is desktop+reduce (clearing
+      // any leftover transform), not useMotionMedia's staticFallback (which
+      // also fires on mobile+motion) — so the pair doesn't fit its
+      // {desktop, static} shape.
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.desktop, () => {
         const cards = gsap.utils.toArray<HTMLElement>(".ksc-build-card", track);
-        const restRots = cards.map((_, i) => (i % 2 === 0 ? -4 : 4));
-
-        const syncCenterPadding = () => {
-          const card = cards[0];
-          if (!card) return;
-          const pad = Math.max(0, (viewport.clientWidth - card.offsetWidth) / 2);
-          track.style.paddingLeft = `${pad}px`;
-          track.style.paddingRight = `${pad}px`;
-        };
-
-        const getScrollDistance = () => {
-          syncCenterPadding();
-          const last = cards[cards.length - 1];
-          if (!last) return 0;
-          const vpCenter = viewport.clientWidth / 2;
-          const lastCenter = last.offsetLeft + last.offsetWidth / 2;
-          return Math.max(0, lastCenter - vpCenter);
-        };
-
-        syncCenterPadding();
-        ScrollTrigger.addEventListener("refreshInit", syncCenterPadding);
-
-        const updateCardMotion = () => {
-          const vpRect = viewport.getBoundingClientRect();
-          const vpCenter = vpRect.left + vpRect.width / 2;
-          const halfW = vpRect.width * 0.48;
-
-          cards.forEach((card, i) => {
-            const rect = card.getBoundingClientRect();
-            const cardCenter = rect.left + rect.width / 2;
-            const dist = gsap.utils.clamp(-1, 1, (cardCenter - vpCenter) / halfW);
-            const centered = 1 - Math.abs(dist);
-            const rot = dist * 8 + restRots[i]! * (1 - centered) * 0.35;
-            const scale = gsap.utils.clamp(0.9, 1, 0.92 + centered * 0.08);
-            const rotY = dist * -5;
-
-            gsap.set(card, {
-              rotation: rot,
-              rotationY: rotY,
-              scale,
-              transformOrigin: "50% 50%",
-              transformPerspective: 1400,
-            });
-          });
-        };
-
-        cards.forEach((card, i) => {
-          gsap.set(card, {
-            rotation: restRots[i]! * 0.5,
-            rotationY: 0,
-            scale: 0.94,
-            transformOrigin: "50% 50%",
-            transformPerspective: 1400,
-          });
-        });
-
-        const tween = gsap.fromTo(
+        return pinnedHorizontalCarousel({
+          viewport,
           track,
-          { x: 0 },
-          {
-            x: () => -getScrollDistance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: viewport,
-              start: "top top",
-              end: () => {
-                const d = getScrollDistance();
-                return d > 0 ? `+=${d}` : "+=100";
-              },
-              scrub: true,
-              pin: true,
-              pinSpacing: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: () => updateCardMotion(),
-            },
-          },
-        );
-
-        updateCardMotion();
-
-        return () => {
-          ScrollTrigger.removeEventListener("refreshInit", syncCenterPadding);
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
+          cards,
+          presetRestState: true,
+        });
       });
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: reduce)", () => {
+      mm.add(MQ.desktopReduced, () => {
         gsap.utils.toArray<HTMLElement>(".ksc-build-card", track).forEach((card) => {
           gsap.set(card, { clearProps: "transform" });
         });

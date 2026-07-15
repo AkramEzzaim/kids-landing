@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -42,6 +42,9 @@ function LabelDetailRow({
       const chars = gsap.utils.toArray<HTMLElement>(".kldr-char", row);
       if (!detail || !chars.length) return;
 
+      // Raw matchMedia kept: both branches are width-independent
+      // (reduce shows details at any width, motion pre-hides at any width) —
+      // not useMotionMedia's width-gated {desktop, static} pair.
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
@@ -49,7 +52,7 @@ function LabelDetailRow({
         gsap.set(chars, { opacity: 1, filter: "blur(0px)", y: 0 });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         gsap.set(detail, { autoAlpha: 0, maxHeight: 0, marginTop: 0 });
         gsap.set(chars, { opacity: 0, filter: "blur(6px)", y: 8 });
       });
@@ -112,9 +115,13 @@ export function KidsLabelDetailReveal({
       const rows = gsap.utils.toArray<HTMLElement>("[data-kldr-row]", list);
       if (!rows.length) return;
 
+      // Raw matchMedia kept: single width-independent motion-only branch
+      // (the char-reveal scrub runs on mobile too) — useMotionMedia's
+      // desktop branch is width-gated. The timeline is a multi-target
+      // non-pinned scrub, not a scrubDrift/pinnedTimeline shape.
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         rows.forEach((row) => {
           const detail = row.querySelector<HTMLElement>(".kldr-detail");
           const chars = gsap.utils.toArray<HTMLElement>(".kldr-char", row);

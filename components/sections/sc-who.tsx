@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, useGSAP, M, ScrollTrigger } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useMotionMedia, pinnedTimeline, M, ScrollTrigger } from "@/lib/motion";
 import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
 import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { LuCheck, LuCircleCheck, LuTriangleAlert } from "react-icons/lu";
@@ -221,12 +221,15 @@ export function ScWho() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const outroPinRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const scope = root.current!;
-      const mm = gsap.matchMedia();
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+  // Main dual-pin intro→timeline→outro sequence: the one exact-match desktop
+  // query folds into useMotionMedia's `desktop` branch. Bespoke camera-rig-
+  // style body moves in unchanged (do not redesign).
+  useMotionMedia(
+    root,
+    {
+      desktop: () => {
+        const scope = root.current;
+        if (!scope) return;
         const introEl = introRef.current;
         const timelineEl = timelineRef.current;
         const outroPinEl = outroPinRef.current;
@@ -542,15 +545,13 @@ export function ScWho() {
         };
 
         // Intro pins first — timeline + navy bg reveal during handoff
-        const introTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: introEl,
-            start: "top top",
-            end: "+=920",
-            pin: true,
+        let introTl: gsap.core.Timeline;
+        pinnedTimeline({
+          trigger: introEl,
+          end: "+=920",
+          scrub: 0.35,
+          vars: {
             pinSpacing: true,
-            scrub: 0.35,
-            anticipatePin: 1,
             onLeave: finishIntro,
             onEnterBack: () => {
               introActive = true;
@@ -591,7 +592,8 @@ export function ScWho() {
               }
             },
           },
-        });
+          build: (tl) => {
+            introTl = tl;
 
         introTl.to(tags, { autoAlpha: 1, y: 0, ease: "none", duration: 0.05, stagger: 0.014 }, 0);
         introTl.fromTo(
@@ -650,6 +652,8 @@ export function ScWho() {
         });
 
         introTl.to({}, { duration: 1 - HANDOFF - 0.04 }, HANDOFF);
+          },
+        });
 
         const OUTRO_HOLD_END = 0.14;
         const OUTRO_BLOOM_END = 0.42;
@@ -658,83 +662,80 @@ export function ScWho() {
         const OUTRO_BLOOM_START = OUTRO_HOLD_END;
         const OUTRO_BLOOM_DUR = OUTRO_BLOOM_END - OUTRO_HOLD_END;
 
-        const outroTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: outroPinEl,
-            start: "top top",
-            end: "+=980",
-            pin: true,
+        pinnedTimeline({
+          trigger: outroPinEl,
+          end: "+=980",
+          scrub: 0.35,
+          vars: {
             pinSpacing: true,
-            scrub: 0.35,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
             onRefresh: syncOutroBloom,
             onEnter: syncOutroBloom,
             onUpdate(self) {
               outroPinEl.dataset.pinProgress = self.progress.toFixed(3);
             },
           },
+          build: (outroTl) => {
+            // Hold — first scrolls pin but nothing animates yet
+            outroTl.to({}, { duration: OUTRO_HOLD_END }, 0);
+
+            propagateBg(outroTl, bloomOutro, {
+              sync: syncOutroBloom,
+              at: OUTRO_BLOOM_START,
+              duration: OUTRO_BLOOM_DUR,
+              reveal: bgOutro,
+              hide: bgTimeline,
+              toColor: "var(--color-blue-soft)",
+              fromBorder: "var(--color-navy)",
+            });
+
+            if (lineTrack && lineDraw) {
+              outroTl.to(
+                [lineTrack, lineDraw],
+                { autoAlpha: 0, ease: "none", duration: 0.08 },
+                OUTRO_BLOOM_START + 0.04,
+              );
+            }
+            if (lastDot) {
+              outroTl.to(
+                lastDot,
+                { scale: 0, autoAlpha: 0, ease: "none", duration: 0.08 },
+                OUTRO_BLOOM_START + 0.04,
+              );
+            }
+
+            if (outroLedeWrap) {
+              outroTl.fromTo(
+                outroLedeWrap,
+                { rotate: SR.rotation },
+                {
+                  rotate: 0,
+                  ease: "none",
+                  duration: OUTRO_TEXT_END - OUTRO_BLOOM_END - 0.04,
+                },
+                OUTRO_BLOOM_END + 0.04,
+              );
+            }
+            if (outroWords.length) {
+              outroTl.fromTo(
+                outroWords,
+                { opacity: SR.opacity, filter: `blur(${SR.blur}px)`, y: 18 },
+                {
+                  opacity: 1,
+                  filter: "blur(0px)",
+                  y: 0,
+                  ease: "none",
+                  duration: 0.48,
+                  stagger: { each: 0.04, from: "start" },
+                },
+                OUTRO_BLOOM_END + 0.06,
+              );
+            }
+            if (outroCtas) {
+              outroTl.to(outroCtas, { autoAlpha: 1, y: 0, ease: "none", duration: 0.12 }, OUTRO_CTA_START);
+            }
+            outroTl.to({}, { duration: 1 - OUTRO_CTA_START - 0.12 }, OUTRO_CTA_START + 0.12);
+          },
         });
-
-        // Hold — first scrolls pin but nothing animates yet
-        outroTl.to({}, { duration: OUTRO_HOLD_END }, 0);
-
-        propagateBg(outroTl, bloomOutro, {
-          sync: syncOutroBloom,
-          at: OUTRO_BLOOM_START,
-          duration: OUTRO_BLOOM_DUR,
-          reveal: bgOutro,
-          hide: bgTimeline,
-          toColor: "var(--color-blue-soft)",
-          fromBorder: "var(--color-navy)",
-        });
-
-        if (lineTrack && lineDraw) {
-          outroTl.to(
-            [lineTrack, lineDraw],
-            { autoAlpha: 0, ease: "none", duration: 0.08 },
-            OUTRO_BLOOM_START + 0.04,
-          );
-        }
-        if (lastDot) {
-          outroTl.to(
-            lastDot,
-            { scale: 0, autoAlpha: 0, ease: "none", duration: 0.08 },
-            OUTRO_BLOOM_START + 0.04,
-          );
-        }
-
-        if (outroLedeWrap) {
-          outroTl.fromTo(
-            outroLedeWrap,
-            { rotate: SR.rotation },
-            {
-              rotate: 0,
-              ease: "none",
-              duration: OUTRO_TEXT_END - OUTRO_BLOOM_END - 0.04,
-            },
-            OUTRO_BLOOM_END + 0.04,
-          );
-        }
-        if (outroWords.length) {
-          outroTl.fromTo(
-            outroWords,
-            { opacity: SR.opacity, filter: `blur(${SR.blur}px)`, y: 18 },
-            {
-              opacity: 1,
-              filter: "blur(0px)",
-              y: 0,
-              ease: "none",
-              duration: 0.48,
-              stagger: { each: 0.04, from: "start" },
-            },
-            OUTRO_BLOOM_END + 0.06,
-          );
-        }
-        if (outroCtas) {
-          outroTl.to(outroCtas, { autoAlpha: 1, y: 0, ease: "none", duration: 0.12 }, OUTRO_CTA_START);
-        }
-        outroTl.to({}, { duration: 1 - OUTRO_CTA_START - 0.12 }, OUTRO_CTA_START + 0.12);
 
         // Phase 2 — line tip + cards track scroll position through timeline
         ScrollTrigger.create({
@@ -757,7 +758,22 @@ export function ScWho() {
           updateTimeline();
           ScrollTrigger.refresh();
         });
-      });
+      },
+    },
+    [],
+  );
+
+  // The mobile+motion query is its own animated experience (not a static
+  // fallback), and the reduce-only query (no width clause) targets the
+  // `.wh-desktop` markup specifically by toggling the `wh-static` class —
+  // folding either onto useMotionMedia's `static` (which also matches
+  // mobile+motion) would wrongly swap mobile visitors onto the desktop
+  // static-fallback markup instead of the `.wh-mobile` block. Kept as a
+  // direct gsap.matchMedia.
+  useGSAP(
+    () => {
+      const scope = root.current!;
+      const mm = gsap.matchMedia();
 
       mm.add("(max-width: 899px) and (prefers-reduced-motion: no-preference)", () => {
         const items = gsap.utils.toArray<HTMLElement>(

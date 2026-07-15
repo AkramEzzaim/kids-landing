@@ -3,7 +3,7 @@
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import { PageRail } from "@/components/ui/page-rail";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, useScrollReveal, useMotionMedia, scrubDrift } from "@/lib/motion";
 
 registerGsap();
 
@@ -12,39 +12,15 @@ const PROOF_CHIPS = ["CEFR", "Guided flow", "14-day refund"];
 export function WbProof() {
   const ref = useScrollReveal<HTMLElement>();
 
-  useGSAP(
-    () => {
-      const root = ref.current;
-      if (!root) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const tween = gsap.fromTo(
-          ".wbpr-media",
-          { yPercent: 5 },
-          {
-            yPercent: -5,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-              invalidateOnRefresh: true,
-            },
-          },
-        );
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
-      });
-
-      return () => mm.revert();
-    },
-    { scope: ref },
-  );
+  useMotionMedia(ref, {
+    desktop: () =>
+      scrubDrift(".wbpr-media", {
+        from: { yPercent: 5 },
+        to: { yPercent: -5 },
+        trigger: ref.current,
+        scrub: 0.8,
+      }),
+  });
 
   return (
     <section

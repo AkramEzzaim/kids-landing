@@ -9,8 +9,7 @@ import { CaretScrub } from "@/components/patterns/caret-scrub";
 import { MediaSlot } from "@/components/patterns/media-slot";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { BorderGlow } from "@/components/ui/border-glow";
-import { useScrollReveal } from "@/lib/motion";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M, MQ } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
@@ -217,7 +216,7 @@ export function IeIsThisYou({ segment = "adults" }: { segment?: PageSegment }) {
 
   useEffect(() => {
     setMounted(true);
-    const mq = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+    const mq = window.matchMedia(MQ.desktop);
     const sync = () => setCinematic(mq.matches);
     sync();
     mq.addEventListener("change", sync);
@@ -229,6 +228,9 @@ export function IeIsThisYou({ segment = "adults" }: { segment?: PageSegment }) {
       const scope = root.current;
       if (!scope || !mounted) return;
 
+      // Genuinely different query (motion pref only, no width component — it
+      // targets whichever of the pin/static trees is currently mounted), so
+      // it keeps a direct gsap.matchMedia rather than useMotionMedia.
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -245,9 +247,9 @@ export function IeIsThisYou({ segment = "adults" }: { segment?: PageSegment }) {
           const lag = 0.42 + depth * 0.38;
           return {
             side,
-            xTo: gsap.quickTo(el, "x", { duration: lag, ease: "power3.out" }),
-            yTo: gsap.quickTo(el, "y", { duration: lag, ease: "power3.out" }),
-            rotTo: gsap.quickTo(el, "rotation", { duration: lag * 1.05, ease: "power3.out" }),
+            xTo: gsap.quickTo(el, "x", { duration: lag, ease: M.easeOut }),
+            yTo: gsap.quickTo(el, "y", { duration: lag, ease: M.easeOut }),
+            rotTo: gsap.quickTo(el, "rotation", { duration: lag * 1.05, ease: M.easeOut }),
             depth,
           };
         });
@@ -285,189 +287,189 @@ export function IeIsThisYou({ segment = "adults" }: { segment?: PageSegment }) {
     { scope: root, dependencies: [mounted, cinematic] },
   );
 
-  useGSAP(
-    () => {
-      if (!cinematic) return;
-      const pinEl = pinRef.current;
-      const overlay = overlayRef.current;
-      const bannerText = bannerTextRef.current;
-      if (!pinEl || !overlay || !bannerText) return;
+  // Pinned reveal only ever mounts (pinRef/overlayRef/bannerTextRef exist in
+  // the DOM) when `cinematic` is true — i.e. exactly the useMotionMedia
+  // `desktop` condition (min-width: 900px, prefers-reduced-motion: no-preference).
+  // A reduced-motion or mobile visitor never renders this subtree at all: the
+  // `staticRef` block above renders instead, already fully visible. No
+  // `static` branch is needed here.
+  useMotionMedia(
+    root,
+    {
+      desktop: () => {
+        if (!cinematic) return;
+        const pinEl = pinRef.current;
+        const overlay = overlayRef.current;
+        const bannerText = bannerTextRef.current;
+        if (!pinEl || !overlay || !bannerText) return;
 
-      const eyebrow = pinEl.querySelector<HTMLElement>(".q-eyebrow");
-      const title = pinEl.querySelector<HTMLElement>(".q-title");
-      const subWords = gsap.utils.toArray<HTMLElement>(pinEl.querySelectorAll(".q-sub-word"));
-      const intro = pinEl.querySelector<HTMLElement>(".q-intro");
-      const cardsLayer = pinEl.querySelector<HTMLElement>(".q-cards-layer");
-      const cardLeft = pinEl.querySelector<HTMLElement>(".q-card--left");
-      const cardRight = pinEl.querySelector<HTMLElement>(".q-card--right");
+        const eyebrow = pinEl.querySelector<HTMLElement>(".q-eyebrow");
+        const title = pinEl.querySelector<HTMLElement>(".q-title");
+        const subWords = gsap.utils.toArray<HTMLElement>(pinEl.querySelectorAll(".q-sub-word"));
+        const intro = pinEl.querySelector<HTMLElement>(".q-intro");
+        const cardsLayer = pinEl.querySelector<HTMLElement>(".q-cards-layer");
+        const cardLeft = pinEl.querySelector<HTMLElement>(".q-card--left");
+        const cardRight = pinEl.querySelector<HTMLElement>(".q-card--right");
 
-      if (!eyebrow || !title || !intro || !cardsLayer || !cardLeft || !cardRight) return;
+        if (!eyebrow || !title || !intro || !cardsLayer || !cardLeft || !cardRight) return;
 
-      const throwX = () => Math.min(window.innerWidth * 0.55, 640);
+        const throwX = () => Math.min(window.innerWidth * 0.55, 640);
 
-      gsap.set(eyebrow, { autoAlpha: 0, y: 18 });
-      driveCaretReveal(title, 0);
-      gsap.set(subWords, { opacity: 0.1, filter: "blur(8px)", y: 24 });
-      gsap.set(intro, { autoAlpha: 1 });
-      gsap.set(cardsLayer, { autoAlpha: 1 });
-      gsap.set([cardLeft, cardRight], {
-        autoAlpha: 0,
-        y: 48,
-        scale: 0.9,
-        rotation: 0,
-        filter: "blur(0px)",
-      });
-      gsap.set(cardLeft, { x: -72 });
-      gsap.set(cardRight, { x: 72 });
-      gsap.set(overlay, { autoAlpha: 0 });
-      gsap.set(bannerText, {
-        autoAlpha: 0,
-        y: 28,
-        filter: "blur(10px)",
-        clipPath: "none",
-      });
+        gsap.set(eyebrow, { autoAlpha: 0, y: 18 });
+        driveCaretReveal(title, 0);
+        gsap.set(subWords, { opacity: 0.1, filter: "blur(8px)", y: 24 });
+        gsap.set(intro, { autoAlpha: 1 });
+        gsap.set(cardsLayer, { autoAlpha: 1 });
+        gsap.set([cardLeft, cardRight], {
+          autoAlpha: 0,
+          y: 48,
+          scale: 0.9,
+          rotation: 0,
+          filter: "blur(0px)",
+        });
+        gsap.set(cardLeft, { x: -72 });
+        gsap.set(cardRight, { x: 72 });
+        gsap.set(overlay, { autoAlpha: 0 });
+        gsap.set(bannerText, {
+          autoAlpha: 0,
+          y: 28,
+          filter: "blur(10px)",
+          clipPath: "none",
+        });
 
-      const EYEBROW_IN = 0.06;
-      const TITLE_IN = 0.12;
-      const SUB_IN = 0.1;
-      const CARD1_START = 0.28;
-      const CARD2_START = 0.4;
-      const CARD_REVEAL = 0.10;
-      const CARDS_HOLD = 0.56;
-      const EXIT_START = 0.6;
-      const TEXT_REVEAL = 0.14;
+        const EYEBROW_IN = 0.06;
+        const TITLE_IN = 0.12;
+        const SUB_IN = 0.1;
+        const CARD1_START = 0.28;
+        const CARD2_START = 0.4;
+        const CARD_REVEAL = 0.10;
+        const CARDS_HOLD = 0.56;
+        const EXIT_START = 0.6;
+        const TEXT_REVEAL = 0.14;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
+        return pinnedTimeline({
           trigger: pinEl,
-          start: "top top",
           end: "+=7200",
-          pin: true,
-          scrub: 0.65,
-          anticipatePin: 1,
-        },
-      });
+          scrub: M.scrub,
+          build: (tl) => {
+        tl.to(eyebrow, { autoAlpha: 1, y: 0, ease: "none", duration: EYEBROW_IN }, 0);
 
-      tl.to(eyebrow, { autoAlpha: 1, y: 0, ease: "none", duration: EYEBROW_IN }, 0);
+        const titleP = { p: 0 };
+        tl.to(
+          titleP,
+          {
+            p: 1,
+            ease: "none",
+            duration: TITLE_IN,
+            onUpdate: () => driveCaretReveal(title, titleP.p),
+          },
+          EYEBROW_IN * 0.35,
+        );
 
-      const titleP = { p: 0 };
-      tl.to(
-        titleP,
-        {
-          p: 1,
-          ease: "none",
-          duration: TITLE_IN,
-          onUpdate: () => driveCaretReveal(title, titleP.p),
-        },
-        EYEBROW_IN * 0.35,
-      );
+        tl.to(
+          subWords,
+          {
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            ease: "none",
+            duration: SUB_IN,
+            stagger: { each: 0.018, from: "start" },
+          },
+          EYEBROW_IN + TITLE_IN * 0.55,
+        );
 
-      tl.to(
-        subWords,
-        {
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          ease: "none",
-          duration: SUB_IN,
-          stagger: { each: 0.018, from: "start" },
-        },
-        EYEBROW_IN + TITLE_IN * 0.55,
-      );
+        tl.to(
+          cardLeft,
+          {
+            autoAlpha: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+            ease: "none",
+            duration: CARD_REVEAL,
+          },
+          CARD1_START,
+        );
+        tl.to(cardLeft, { y: -10, scale: 1.02, ease: "none", duration: CARD_REVEAL * 0.12 }, CARD1_START + CARD_REVEAL * 0.78);
+        tl.to(cardLeft, { y: 0, scale: 1, ease: "none", duration: CARD_REVEAL * 0.1 }, CARD1_START + CARD_REVEAL * 0.9);
 
-      tl.to(
-        cardLeft,
-        {
-          autoAlpha: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          ease: "none",
-          duration: CARD_REVEAL,
-        },
-        CARD1_START,
-      );
-      tl.to(cardLeft, { y: -10, scale: 1.02, ease: "none", duration: CARD_REVEAL * 0.12 }, CARD1_START + CARD_REVEAL * 0.78);
-      tl.to(cardLeft, { y: 0, scale: 1, ease: "none", duration: CARD_REVEAL * 0.1 }, CARD1_START + CARD_REVEAL * 0.9);
+        tl.to(
+          cardRight,
+          {
+            autoAlpha: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+            ease: "none",
+            duration: CARD_REVEAL,
+          },
+          CARD2_START,
+        );
+        tl.to(cardRight, { y: -10, scale: 1.02, ease: "none", duration: CARD_REVEAL * 0.12 }, CARD2_START + CARD_REVEAL * 0.78);
+        tl.to(cardRight, { y: 0, scale: 1, ease: "none", duration: CARD_REVEAL * 0.1 }, CARD2_START + CARD_REVEAL * 0.9);
 
-      tl.to(
-        cardRight,
-        {
-          autoAlpha: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          ease: "none",
-          duration: CARD_REVEAL,
-        },
-        CARD2_START,
-      );
-      tl.to(cardRight, { y: -10, scale: 1.02, ease: "none", duration: CARD_REVEAL * 0.12 }, CARD2_START + CARD_REVEAL * 0.78);
-      tl.to(cardRight, { y: 0, scale: 1, ease: "none", duration: CARD_REVEAL * 0.1 }, CARD2_START + CARD_REVEAL * 0.9);
+        tl.to(
+          intro,
+          {
+            autoAlpha: 0,
+            y: -32,
+            filter: "blur(8px)",
+            ease: "none",
+            duration: EXIT_START - CARDS_HOLD + 0.04,
+          },
+          CARDS_HOLD,
+        );
 
-      tl.to(
-        intro,
-        {
-          autoAlpha: 0,
-          y: -32,
-          filter: "blur(8px)",
-          ease: "none",
-          duration: EXIT_START - CARDS_HOLD + 0.04,
-        },
-        CARDS_HOLD,
-      );
+        const tx = throwX();
+        tl.to(
+          cardLeft,
+          {
+            x: -tx,
+            y: -36,
+            rotation: -18,
+            scale: 0.72,
+            autoAlpha: 0,
+            filter: "blur(10px)",
+            ease: "none",
+            duration: 0.12,
+          },
+          EXIT_START,
+        );
+        tl.to(
+          cardRight,
+          {
+            x: tx,
+            y: 36,
+            rotation: 18,
+            scale: 0.72,
+            autoAlpha: 0,
+            filter: "blur(10px)",
+            ease: "none",
+            duration: 0.12,
+          },
+          EXIT_START + 0.02,
+        );
+        tl.to(cardsLayer, { autoAlpha: 0, ease: "none", duration: 0.04 }, EXIT_START + 0.1);
 
-      const tx = throwX();
-      tl.to(
-        cardLeft,
-        {
-          x: -tx,
-          y: -36,
-          rotation: -18,
-          scale: 0.72,
-          autoAlpha: 0,
-          filter: "blur(10px)",
-          ease: "none",
-          duration: 0.12,
-        },
-        EXIT_START,
-      );
-      tl.to(
-        cardRight,
-        {
-          x: tx,
-          y: 36,
-          rotation: 18,
-          scale: 0.72,
-          autoAlpha: 0,
-          filter: "blur(10px)",
-          ease: "none",
-          duration: 0.12,
-        },
-        EXIT_START + 0.02,
-      );
-      tl.to(cardsLayer, { autoAlpha: 0, ease: "none", duration: 0.04 }, EXIT_START + 0.1);
-
-      const quoteAt = EXIT_START + 0.1;
-      tl.to(overlay, { autoAlpha: 1, ease: "none", duration: 0.04 }, quoteAt);
-      tl.to(
-        bannerText,
-        {
-          autoAlpha: 1,
-          y: 0,
-          filter: "blur(0px)",
-          ease: "none",
-          duration: TEXT_REVEAL,
-        },
-        quoteAt + 0.02,
-      );
-
-      return () => {
-        tl.scrollTrigger?.kill();
-        tl.kill();
-      };
+        const quoteAt = EXIT_START + 0.1;
+        tl.to(overlay, { autoAlpha: 1, ease: "none", duration: 0.04 }, quoteAt);
+        tl.to(
+          bannerText,
+          {
+            autoAlpha: 1,
+            y: 0,
+            filter: "blur(0px)",
+            ease: "none",
+            duration: TEXT_REVEAL,
+          },
+          quoteAt + 0.02,
+        );
+          },
+        });
+      },
     },
-    { scope: root, dependencies: [cinematic] },
+    [cinematic],
   );
 
   return (

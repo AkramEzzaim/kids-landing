@@ -16,7 +16,7 @@ import {
   SpaceStarfield,
 } from "@/components/kids/kids-space-decor";
 import { KSC_SPEC_CHIPS } from "@/components/kids/_kids-speaking-club-data";
-import { registerGsap, gsap, useGSAP, heroReveal, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, heroReveal, M, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -74,7 +74,7 @@ export function KidsSpeakingClubHero() {
       if (!hero) return;
 
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         heroReveal(root);
         const art = root.querySelector("[data-ksc-art]");
         if (art) {

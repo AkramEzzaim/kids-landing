@@ -3,15 +3,15 @@
 import Image from "next/image";
 import { useRef, type RefObject } from "react";
 import { SparkleDoodle } from "@/components/kids/kids-space-decor";
-import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M, MQ } from "@/lib/motion";
 
 registerGsap();
 
 function bindCursorParallax(hero: HTMLElement, el: HTMLElement, depth: number): () => void {
   const lag = 0.45 + depth * 0.4;
-  const xTo = gsap.quickTo(el, "x", { duration: lag, ease: "power3.out" });
-  const yTo = gsap.quickTo(el, "y", { duration: lag, ease: "power3.out" });
-  const rTo = gsap.quickTo(el, "rotation", { duration: lag * 1.15, ease: "power3.out" });
+  const xTo = gsap.quickTo(el, "x", { duration: lag, ease: M.easeOut });
+  const yTo = gsap.quickTo(el, "y", { duration: lag, ease: M.easeOut });
+  const rTo = gsap.quickTo(el, "rotation", { duration: lag * 1.15, ease: M.easeOut });
 
   const onMove = (e: PointerEvent) => {
     const r = hero.getBoundingClientRect();
@@ -88,7 +88,10 @@ export function useKidsPipHeroMotion(scope: RefObject<HTMLElement | null>) {
         });
       }
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Raw matchMedia kept: single width-independent motion-only branch
+      // (idle float + cursor parallax run on mobile too) — useMotionMedia's
+      // desktop branch is width-gated.
+      mm.add(MQ.motionOk, () => {
         if (hero && parallax) {
           cleanups.push(bindCursorParallax(hero, parallax, 0.85));
         }

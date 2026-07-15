@@ -8,7 +8,7 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { Starfield, type Pointer } from "@/components/starfield";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 
@@ -35,11 +35,11 @@ export function IeFinalCta({ segment = "adults" }: { segment?: PageSegment }) {
 
       const xTo = gsap.quickTo(glowRef.current, "x", {
         duration: 0.7,
-        ease: "power3.out",
+        ease: M.easeOut,
       });
       const yTo = gsap.quickTo(glowRef.current, "y", {
         duration: 0.7,
-        ease: "power3.out",
+        ease: M.easeOut,
       });
 
       const onMove = (e: PointerEvent) => {

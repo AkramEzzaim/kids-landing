@@ -25,6 +25,7 @@ import {
   useGSAP,
   heroReveal,
   M,
+  MQ,
 } from "@/lib/motion";
 
 registerGsap();
@@ -107,9 +108,9 @@ function bindRocketCursorParallax(
   depth: number,
 ): () => void {
   const lag = 0.45 + depth * 0.4;
-  const xTo = gsap.quickTo(el, "x", { duration: lag, ease: "power3.out" });
-  const yTo = gsap.quickTo(el, "y", { duration: lag, ease: "power3.out" });
-  const rTo = gsap.quickTo(el, "rotation", { duration: lag * 1.15, ease: "power3.out" });
+  const xTo = gsap.quickTo(el, "x", { duration: lag, ease: M.easeOut });
+  const yTo = gsap.quickTo(el, "y", { duration: lag, ease: M.easeOut });
+  const rTo = gsap.quickTo(el, "rotation", { duration: lag * 1.15, ease: M.easeOut });
 
   const onMove = (e: PointerEvent) => {
     const r = hero.getBoundingClientRect();
@@ -337,10 +338,16 @@ export function KidsHero() {
       const mm = gsap.matchMedia();
       const cleanups: (() => void)[] = [];
 
+      // Raw matchMedia kept: the branches are registered lazily inside the
+      // intro timeline's onComplete (useMotionMedia registers eagerly), and
+      // the second branch is mobile+motion — a combination useMotionMedia's
+      // {desktop, static} pair has no slot for. MQ.desktop replaces the
+      // first query (same clauses, AND order is irrelevant); mobile+motion
+      // has no MQ constant.
       const killIntro = playRocketIntro(root, reduced, () => {
         if (reduced) return;
 
-        mm.add("(prefers-reduced-motion: no-preference) and (min-width: 900px)", () => {
+        mm.add(MQ.desktop, () => {
           startRocketIdle(root, hero, cleanups, false);
         });
         mm.add("(prefers-reduced-motion: no-preference) and (max-width: 899px)", () => {

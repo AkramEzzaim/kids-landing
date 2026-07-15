@@ -6,7 +6,7 @@ import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import { MissionBadge, OrbitRing, SpacePlanet, SpaceStarfield } from "@/components/kids/kids-space-decor";
 import { KEC_STEPS } from "@/components/kids/_kids-english-course-data";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -110,7 +110,11 @@ export function KidsEnglishCourseHow() {
       const cardTilt = (el: HTMLElement) => Number.parseFloat(el.dataset.cardTilt ?? "0");
       const trackH = () => timeline.getBoundingClientRect().height;
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Raw matchMedia kept: both branches are width-independent (the
+      // timeline scrub and the reduce restore run at any width) — not
+      // useMotionMedia's width-gated {desktop, static} pair. The scrub is a
+      // multi-target choreography, not a scrubDrift/pinnedTimeline shape.
+      mm.add(MQ.motionOk, () => {
         gsap.set(lineFill, { scaleY: 0, transformOrigin: "top center" });
         gsap.set(cards, (i: number, el: Element) => ({
           autoAlpha: 0,

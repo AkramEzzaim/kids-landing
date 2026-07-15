@@ -5,7 +5,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { IconBadge } from "@/components/patterns/icon-badge";
 import { PageRail } from "@/components/ui/page-rail";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
 import { Placeholder } from "@/components/placeholder";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
@@ -123,6 +123,11 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Genuinely different query: adds `(pointer: fine)` on top of the house
+  // desktop line, deliberately excluding touch devices from the heavy
+  // SplitText/pinned swap even when they're wide + motion-allowed. Folding it
+  // into useMotionMedia's `desktop` (which lacks that clause) would change
+  // which devices get the animation, so it keeps a direct gsap.matchMedia.
   useGSAP(
     () => {
       const viewport = stagePinRef.current;
@@ -186,91 +191,86 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
           const STEP = 1; // relative duration per swap
           // beats: (cards.length - 1) card-to-card swaps + 1 finale beat
           const beats = cards.length;
-          const tl = gsap.timeline({
-            defaults: { ease: "power2.inOut" },
-            scrollTrigger: {
-              trigger: viewport,
-              start: "top top",
-              end: () => `+=${beats * 90}%`,
-              pin: true,
-              scrub: 1,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
+          const pinCleanup = pinnedTimeline({
+            trigger: viewport,
+            end: () => `+=${beats * 90}%`,
+            scrub: 1,
+            build: (tl) => {
+              tl.defaults({ ease: M.easeInOut });
+
+              // ── Card-to-card swaps: alternate enter L/R, fade in/out, unique rotation ──
+              for (let i = 1; i < cards.length; i++) {
+                const prev = cards[i - 1];
+                const next = cards[i];
+                const fromRight = i % 2 === 1;
+                const label = `swap-${i}`;
+                tl.addLabel(label);
+
+                // Outgoing card fades out with a slight counter-drift.
+                tl.to(
+                  prev,
+                  {
+                    autoAlpha: 0,
+                    xPercent: fromRight ? -12 : 12,
+                    rotation: fromRight ? -5 : 5,
+                    ease: "power2.in",
+                    duration: STEP * 0.9,
+                  },
+                  label,
+                );
+                // Incoming card slides from alternating side, fades in, rotation settles.
+                tl.to(
+                  next,
+                  {
+                    xPercent: 0,
+                    rotation: 0,
+                    autoAlpha: 1,
+                    ease: M.easeOut,
+                    duration: STEP,
+                  },
+                  label,
+                );
+                tl.to(
+                  next.querySelectorAll(".im-split-inner"),
+                  { yPercent: 0, stagger: 0.08, duration: STEP },
+                  `${label}+=${STEP * 0.2}`,
+                );
+              }
+
+              // ── Finale: last card fades out → coda text appears ──
+              const last = cards[cards.length - 1];
+              const lastIdx = cards.length - 1;
+              const lastFromRight = lastIdx % 2 === 1;
+              tl.addLabel("finale");
+              tl.to(
+                last,
+                {
+                  autoAlpha: 0,
+                  xPercent: lastFromRight ? -12 : 12,
+                  rotation: lastFromRight ? -5 : 5,
+                  ease: "power2.in",
+                  duration: STEP * 0.9,
+                },
+                "finale",
+              );
+              // text appears per-word: settle from scale + blur, accent lands last.
+              tl.to(
+                codaWords,
+                {
+                  autoAlpha: 1,
+                  scale: 1,
+                  filter: "blur(0px)",
+                  stagger: 0.1,
+                  ease: "power2.out",
+                  duration: STEP,
+                },
+                `finale+=${STEP * 0.45}`,
+              );
             },
           });
 
-          // ── Card-to-card swaps: alternate enter L/R, fade in/out, unique rotation ──
-          for (let i = 1; i < cards.length; i++) {
-            const prev = cards[i - 1];
-            const next = cards[i];
-            const fromRight = i % 2 === 1;
-            const label = `swap-${i}`;
-            tl.addLabel(label);
-
-            // Outgoing card fades out with a slight counter-drift.
-            tl.to(
-              prev,
-              {
-                autoAlpha: 0,
-                xPercent: fromRight ? -12 : 12,
-                rotation: fromRight ? -5 : 5,
-                ease: "power2.in",
-                duration: STEP * 0.9,
-              },
-              label,
-            );
-            // Incoming card slides from alternating side, fades in, rotation settles.
-            tl.to(
-              next,
-              {
-                xPercent: 0,
-                rotation: 0,
-                autoAlpha: 1,
-                ease: "power3.out",
-                duration: STEP,
-              },
-              label,
-            );
-            tl.to(
-              next.querySelectorAll(".im-split-inner"),
-              { yPercent: 0, stagger: 0.08, duration: STEP },
-              `${label}+=${STEP * 0.2}`,
-            );
-          }
-
-          // ── Finale: last card fades out → coda text appears ──
-          const last = cards[cards.length - 1];
-          const lastIdx = cards.length - 1;
-          const lastFromRight = lastIdx % 2 === 1;
-          tl.addLabel("finale");
-          tl.to(
-            last,
-            {
-              autoAlpha: 0,
-              xPercent: lastFromRight ? -12 : 12,
-              rotation: lastFromRight ? -5 : 5,
-              ease: "power2.in",
-              duration: STEP * 0.9,
-            },
-            "finale",
-          );
-          // text appears per-word: settle from scale + blur, accent lands last.
-          tl.to(
-            codaWords,
-            {
-              autoAlpha: 1,
-              scale: 1,
-              filter: "blur(0px)",
-              stagger: 0.1,
-              ease: "power2.out",
-              duration: STEP,
-            },
-            `finale+=${STEP * 0.45}`,
-          );
-
           return () => {
-            tl.scrollTrigger?.kill();
-            tl.kill();
+            pinCleanup();
             splits.forEach((s) => s.revert());
           };
         },
@@ -278,6 +278,28 @@ export function IeIntensiveMeans({ segment = "adults" }: { segment?: PageSegment
       return () => mm.revert();
     },
     { scope: stagePinRef, dependencies: [mounted] },
+  );
+
+  // a11y fix: the pinned stage is shown by width alone (`min-[900px]:flex`),
+  // independent of motion pref, so a reduced-motion desktop visitor would
+  // otherwise see every `.im-panel` at its default full opacity, absolutely
+  // stacked with no gsap.set() ever run to park/order them — only the
+  // topmost panel is visible, the rest (and the coda) are lost behind it.
+  // Swap to the readable fallback stack instead (same swap used for mobile).
+  useMotionMedia(
+    stagePinRef,
+    {
+      static: () => {
+        const viewport = stagePinRef.current;
+        if (!viewport) return;
+        const header = viewport.previousElementSibling as HTMLElement | null;
+        const fallback = viewport.nextElementSibling as HTMLElement | null;
+        gsap.set(viewport, { display: "none" });
+        if (header) gsap.set(header, { display: "none" });
+        if (fallback) gsap.set(fallback, { display: "flex" });
+      },
+    },
+    [mounted],
   );
 
   return (

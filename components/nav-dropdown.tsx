@@ -334,8 +334,6 @@ export function NavDropdown(props: Props) {
           .bw-nav-chevron {
             transition: none;
           }
-          .bw-nav-panel { opacity: 1; visibility: visible; transform: none; }
-          .bw-row { opacity: 1; transform: none; }
         }
       `}</style>
     </div>

@@ -6,7 +6,13 @@ import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
 import { MissionBadge, SpaceStarfield, SparkleDoodle } from "@/components/kids/kids-space-decor";
 import { KEC_SKILLS } from "@/components/kids/_kids-english-course-data";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
+import {
+  registerGsap,
+  gsap,
+  useMotionMedia,
+  useScrollReveal,
+  pinnedHorizontalCarousel,
+} from "@/lib/motion";
 
 registerGsap();
 
@@ -68,97 +74,23 @@ export function KidsEnglishCourseBuild() {
 
   useEffect(() => setMounted(true), []);
 
-  useGSAP(
-    () => {
-      const viewport = viewportRef.current;
-      const track = trackRef.current;
-      if (!viewport || !track) return;
-
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+  useMotionMedia(
+    viewportRef,
+    {
+      desktop: () => {
+        const viewport = viewportRef.current;
+        const track = trackRef.current;
+        if (!viewport || !track) return;
         const cards = gsap.utils.toArray<HTMLElement>(".kec-skill-card", track);
-        const restRots = cards.map((_, i) => (i % 2 === 0 ? -4 : 4));
-
-        const syncCenterPadding = () => {
-          const card = cards[0];
-          if (!card) return;
-          const pad = Math.max(0, (viewport.clientWidth - card.offsetWidth) / 2);
-          track.style.paddingLeft = `${pad}px`;
-          track.style.paddingRight = `${pad}px`;
-        };
-
-        const getScrollDistance = () => {
-          syncCenterPadding();
-          const last = cards[cards.length - 1];
-          if (!last) return 0;
-          return Math.max(0, last.offsetLeft + last.offsetWidth / 2 - viewport.clientWidth / 2);
-        };
-
-        syncCenterPadding();
-        ScrollTrigger.addEventListener("refreshInit", syncCenterPadding);
-
-        const updateCardMotion = () => {
-          const vpRect = viewport.getBoundingClientRect();
-          const vpCenter = vpRect.left + vpRect.width / 2;
-          const halfW = vpRect.width * 0.48;
-          cards.forEach((card, i) => {
-            const rect = card.getBoundingClientRect();
-            const cardCenter = rect.left + rect.width / 2;
-            const dist = gsap.utils.clamp(-1, 1, (cardCenter - vpCenter) / halfW);
-            const centered = 1 - Math.abs(dist);
-            gsap.set(card, {
-              rotation: dist * 8 + restRots[i]! * (1 - centered) * 0.35,
-              rotationY: dist * -5,
-              scale: gsap.utils.clamp(0.9, 1, 0.92 + centered * 0.08),
-              transformOrigin: "50% 50%",
-              transformPerspective: 1400,
-            });
-          });
-        };
-
-        if (afterPinRef.current) gsap.set(afterPinRef.current, { autoAlpha: 0, pointerEvents: "none" });
-
-        const tween = gsap.fromTo(
+        return pinnedHorizontalCarousel({
+          viewport,
           track,
-          { x: 0 },
-          {
-            x: () => -getScrollDistance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: viewport,
-              start: "top top",
-              end: () => {
-                const d = getScrollDistance();
-                return d > 0 ? `+=${d}` : "+=100";
-              },
-              scrub: true,
-              pin: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: updateCardMotion,
-              onLeave: () => {
-                gsap.to(viewport, { autoAlpha: 0, duration: 0.35 });
-                if (afterPinRef.current) gsap.to(afterPinRef.current, { autoAlpha: 1, pointerEvents: "auto", duration: 0.35 });
-              },
-              onEnterBack: () => {
-                gsap.to(viewport, { autoAlpha: 1, duration: 0.25 });
-                if (afterPinRef.current) gsap.set(afterPinRef.current, { autoAlpha: 0, pointerEvents: "none" });
-              },
-            },
-          },
-        );
-
-        updateCardMotion();
-        return () => {
-          ScrollTrigger.removeEventListener("refreshInit", syncCenterPadding);
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
-      });
-
-      return () => mm.revert();
+          cards,
+          afterPin: afterPinRef.current,
+        });
+      },
     },
-    { scope: viewportRef, dependencies: [mounted] },
+    [mounted],
   );
 
   return (
@@ -191,7 +123,7 @@ export function KidsEnglishCourseBuild() {
         </div>
       )}
 
-      <PageRail ref={afterPinRef} className="relative z-[1] pb-[clamp(80px,10vw,120px)] opacity-0 max-[899px]:opacity-100 max-[899px]:pointer-events-auto">
+      <PageRail ref={afterPinRef} className="relative z-[1] pb-[clamp(80px,10vw,120px)] max-[899px]:pointer-events-auto">
         <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[520px]:grid-cols-2 min-[900px]:hidden">
           {KEC_SKILLS.map((item, i) => (
             <li key={item.label}>

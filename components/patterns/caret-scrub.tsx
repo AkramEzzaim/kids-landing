@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, M, useMotionMedia } from "@/lib/motion";
 import { applyCaretRevealProgress, resetCaretRevealResting } from "@/components/patterns/caret-reveal";
 
 registerGsap();
@@ -60,20 +60,20 @@ export function CaretScrub({
 }) {
   const root = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const el = root.current;
-      if (!el) return;
-      const charEls = gsap.utils.toArray<HTMLElement>(".cs-char", el);
-      const leadCaret = el.querySelector<HTMLElement>(".cs-caret--lead");
-      const accentCaret = el.querySelector<HTMLElement>(".cs-caret--accent");
-      if (!charEls.length || !accentCaret) return;
+  useMotionMedia(
+    root,
+    {
+      desktop: () => {
+        const el = root.current;
+        if (!el) return;
+        const charEls = gsap.utils.toArray<HTMLElement>(".cs-char", el);
+        const leadCaret = el.querySelector<HTMLElement>(".cs-caret--lead");
+        const accentCaret = el.querySelector<HTMLElement>(".cs-caret--accent");
+        if (!charEls.length || !accentCaret) return;
 
-      const leadLength =
-        el.querySelector(".cs-line:first-child")?.querySelectorAll(".cs-char").length ?? 0;
+        const leadLength =
+          el.querySelector(".cs-line:first-child")?.querySelectorAll(".cs-char").length ?? 0;
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.set(charEls, { autoAlpha: 0 });
         gsap.set([leadCaret, accentCaret], { autoAlpha: 0, scaleY: 0, transformOrigin: "bottom center" });
         leadCaret?.classList.remove("cs-caret--blink");
@@ -83,7 +83,7 @@ export function CaretScrub({
           trigger: el,
           start: "top 80%",
           end: `+=${endVh}vh`,
-          scrub: 1.1,
+          scrub: M.scrubSlow,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             applyCaretRevealProgress(
@@ -100,11 +100,9 @@ export function CaretScrub({
           resetCaretRevealResting(el, charEls);
           accentCaret.classList.add("cs-caret--blink");
         };
-      });
-
-      return () => mm.revert();
+      },
     },
-    { scope: root, dependencies: [lead, accent] },
+    [lead, accent],
   );
 
   return (

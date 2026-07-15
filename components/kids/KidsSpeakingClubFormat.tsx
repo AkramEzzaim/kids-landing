@@ -20,7 +20,16 @@ import {
   KSC_RIGHT_CHIPS,
   type KscChipDef,
 } from "@/components/kids/_kids-speaking-club-data";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
+import {
+  registerGsap,
+  gsap,
+  ScrollTrigger,
+  useGSAP,
+  useMotionMedia,
+  pinnedTimeline,
+  M,
+  MQ,
+} from "@/lib/motion";
 
 registerGsap();
 
@@ -92,7 +101,7 @@ function ChipRow({
       const enter = (instant = false) => {
         killHover();
         chip.style.zIndex = "20";
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        const tl = gsap.timeline({ defaults: { ease: M.easeOut } });
         hoverTl = tl;
 
         tl.to(
@@ -188,7 +197,7 @@ function ChipRow({
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         const onEnter = () => enter(false);
         const onLeave = () => leave(false);
 
@@ -302,9 +311,17 @@ export function KidsSpeakingClubFormat() {
   useGSAP(
     () => {
       const scope = root.current!;
+
+      // Five distinct queries live in this scaffold (motion-only reveal,
+      // mobile+motion entrance, desktop+reduce, mobile+reduce, plus the
+      // desktop+motion branch below) — more than useMotionMedia's two-branch
+      // {desktop, static} shape can hold. Same structure as sc-feature.tsx:
+      // only the desktop+motion work (pin + idle float + pointer tilt, which
+      // repeated the exact query 3x) folds into the useMotionMedia call
+      // underneath; the rest stays a direct gsap.matchMedia.
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         const reveal = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll("[data-reveal]"));
         gsap.from(reveal, {
           autoAlpha: 0,
@@ -314,144 +331,6 @@ export function KidsSpeakingClubFormat() {
           ease: M.ease,
           scrollTrigger: { trigger: scope, start: "top 78%", once: true },
         });
-      });
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const cardViewport = cardViewportRef.current;
-        if (!cardViewport) return;
-
-        const cardSpin = scope.querySelector<HTMLElement>(".kft-card-spin");
-        const stageGlow = scope.querySelector<HTMLElement>(".kft-stage-glow");
-        const rows = gsap.utils.toArray<HTMLElement>(".kft-side .kft-chip-row");
-        const sides = rows.map((r) => (r.dataset.side === "right" ? "right" : "left")) as ("left" | "right")[];
-        const lines = rows.map((r) => r.querySelector<HTMLElement>(".kft-line"));
-        const nodes = rows.map((r) => r.querySelector<HTMLElement>(".kft-node"));
-        const chips = rows.map((r) => r.querySelector<HTMLElement>(".kft-chip"));
-
-        if (!rows.length) return;
-
-        if (cardSpin) {
-          gsap.set(cardSpin, {
-            autoAlpha: 1,
-            scale: 1,
-            rotation: -6,
-            rotationY: 0,
-            transformOrigin: "50% 50%",
-          });
-        }
-        if (stageGlow) gsap.set(stageGlow, { autoAlpha: 1, scale: 1 });
-        lines.forEach((ln) => ln && gsap.set(ln, { scaleX: 0 }));
-        nodes.forEach((n) => n && gsap.set(n, { scale: 0, autoAlpha: 0 }));
-        rows.forEach((_, i) => {
-          const chip = chips[i];
-          if (!chip) return;
-          gsap.set(chip, { autoAlpha: 0, x: sides[i] === "right" ? 28 : -28 });
-        });
-
-        const nodePulse: gsap.core.Tween[] = [];
-        const startNodePulse = () => {
-          if (nodePulse.length) return;
-          nodes.forEach((n, i) => {
-            if (!n) return;
-            nodePulse.push(
-              gsap.to(n, {
-                boxShadow: "0 0 18px 5px rgba(251,191,36,0.85)",
-                duration: 1.4,
-                repeat: -1,
-                yoyo: true,
-                ease: "sine.inOut",
-                delay: i * 0.22,
-              }),
-            );
-          });
-        };
-        const stopNodePulse = () => {
-          nodePulse.forEach((t) => t.kill());
-          nodePulse.length = 0;
-          nodes.forEach(
-            (n) =>
-              n &&
-              gsap.set(n, {
-                boxShadow: "0 0 10px 2px rgba(251,191,36,0.65)",
-              }),
-          );
-        };
-
-        const CARD_FLIP = 0.12;
-        const CHIP_START = CARD_FLIP + 0.06;
-        const CHIP_END = 0.92;
-        const CHIP_HOLD = 0.96;
-        const chipStep = (CHIP_END - CHIP_START) / rows.length;
-
-        const pinTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: cardViewport,
-            start: "top top",
-            end: "+=2000",
-            pin: true,
-            scrub: 0.65,
-            anticipatePin: 1,
-            onUpdate: (self) => {
-              const p =
-                (self.animation as gsap.core.Timeline | undefined)?.progress() ?? self.progress;
-              cardViewport.dataset.pinProgress = String(p);
-              if (p >= CHIP_HOLD) startNodePulse();
-              else stopNodePulse();
-            },
-          },
-        });
-
-        if (cardSpin) {
-          pinTl.fromTo(
-            cardSpin,
-            { rotationY: 0 },
-            { rotationY: 360, ease: "none", duration: CARD_FLIP },
-            0,
-          );
-          pinTl.set(cardSpin, { rotationY: 0 }, CARD_FLIP);
-        }
-
-        rows.forEach((_, i) => {
-          const at = CHIP_START + i * chipStep;
-          const d = chipStep;
-          const side = sides[i];
-          const line = lines[i];
-          const node = nodes[i];
-          const chip = chips[i];
-
-          if (line) {
-            pinTl.to(
-              line,
-              {
-                scaleX: 1,
-                transformOrigin: side === "right" ? "right center" : "left center",
-                ease: "none",
-                duration: d * 0.4,
-              },
-              at,
-            );
-          }
-          if (node) {
-            pinTl.to(node, { scale: 1, autoAlpha: 1, ease: "none", duration: d * 0.3 }, at + d * 0.28);
-          }
-          if (chip) {
-            pinTl.to(chip, { autoAlpha: 1, x: 0, ease: "none", duration: d * 0.42 }, at + d * 0.32);
-          }
-        });
-
-        if (stageGlow) {
-          gsap.to(stageGlow, {
-            scale: 1.06,
-            autoAlpha: 0.78,
-            duration: 3.8,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            delay: 1.6,
-          });
-        }
-
-        return () => stopNodePulse();
       });
 
       const runStageEntrance = (
@@ -512,7 +391,7 @@ export function KidsSpeakingClubFormat() {
         if (stageGlow) tl.to(stageGlow, { autoAlpha: 1, scale: 1, duration: 0.65 }, 0);
         if (cardSpin) {
           tl.to(cardSpin, { autoAlpha: 1, scale: 1, rotation: -6, duration: 0.55 }, 0.04);
-          tl.to(cardSpin, { rotationY: 360, duration: 0.85, ease: "power2.inOut" }, 0.12);
+          tl.to(cardSpin, { rotationY: 360, duration: 0.85, ease: M.easeInOut }, 0.12);
         }
 
         rows.forEach((_, i) => {
@@ -567,7 +446,7 @@ export function KidsSpeakingClubFormat() {
         return runStageEntrance(cardViewport, cardSpin, stageGlow, rows, sides, lines, nodes, chips);
       });
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: reduce)", () => {
+      mm.add(MQ.desktopReduced, () => {
         const cardSpin = scope.querySelector<HTMLElement>(".kft-card-spin");
         const stageGlow = scope.querySelector<HTMLElement>(".kft-stage-glow");
         gsap.set(cardSpin, { autoAlpha: 1, scale: 1, rotation: -6, rotationY: 0 });
@@ -588,71 +467,213 @@ export function KidsSpeakingClubFormat() {
         scope.querySelectorAll(".kft-chip").forEach((c) => gsap.set(c, { autoAlpha: 1, x: 0 }));
       });
 
-      // Card idle float — desktop only, after pin completes.
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const cardSpin = scope.querySelector<HTMLElement>(".kft-card-spin");
-        const viewport = cardViewportRef.current;
-        if (!cardSpin || !viewport) return;
-
-        let float: gsap.core.Tween | null = null;
-        const startFloat = () => {
-          if (float) return;
-          float = gsap.to(cardSpin, {
-            y: "+=10",
-            duration: 3.2,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-          });
-        };
-
-        const st = ScrollTrigger.create({
-          trigger: viewport,
-          start: "bottom top",
-          onEnter: startFloat,
-          once: true,
-        });
-
-        return () => {
-          float?.kill();
-          st.kill();
-        };
-      });
-
-      // Subtle tilt on pointer — desktop only, after flip progress passes halfway.
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const cardSpin = scope.querySelector<HTMLElement>(".kft-card-spin");
-        const viewport = cardViewportRef.current;
-        if (!cardSpin || !viewport) return;
-
-        const rotXTo = gsap.quickTo(cardSpin, "rotationX", { duration: 0.65, ease: "power3.out" });
-        const rotZTo = gsap.quickTo(cardSpin, "rotation", { duration: 0.65, ease: "power3.out" });
-
-        const onCardMove = (e: PointerEvent) => {
-          const p = parseFloat(viewport.dataset.pinProgress ?? "1");
-          if (p < 0.5) return;
-          const r = cardSpin.getBoundingClientRect();
-          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-          rotZTo(-6 + dx * 3);
-          rotXTo(-dy * 7);
-        };
-        const onCardLeave = () => {
-          rotXTo(0);
-          rotZTo(-6);
-        };
-
-        viewport.addEventListener("pointermove", onCardMove);
-        viewport.addEventListener("pointerleave", onCardLeave);
-        return () => {
-          viewport.removeEventListener("pointermove", onCardMove);
-          viewport.removeEventListener("pointerleave", onCardLeave);
-        };
-      });
-
       return () => mm.revert();
     },
     { scope: root },
+  );
+
+  useMotionMedia(
+    root,
+    {
+      desktop: () => {
+        const scope = root.current;
+        const cardViewport = cardViewportRef.current;
+        if (!scope || !cardViewport) return;
+
+        const cardSpin = scope.querySelector<HTMLElement>(".kft-card-spin");
+        const stageGlow = scope.querySelector<HTMLElement>(".kft-stage-glow");
+        const rows = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".kft-side .kft-chip-row"));
+        const sides = rows.map((r) => (r.dataset.side === "right" ? "right" : "left")) as ("left" | "right")[];
+        const lines = rows.map((r) => r.querySelector<HTMLElement>(".kft-line"));
+        const nodes = rows.map((r) => r.querySelector<HTMLElement>(".kft-node"));
+        const chips = rows.map((r) => r.querySelector<HTMLElement>(".kft-chip"));
+
+        const cleanups: Array<() => void> = [];
+
+        // Pinned card stage — flip, then chips one-by-one.
+        if (rows.length) {
+          if (cardSpin) {
+            gsap.set(cardSpin, {
+              autoAlpha: 1,
+              scale: 1,
+              rotation: -6,
+              rotationY: 0,
+              transformOrigin: "50% 50%",
+            });
+          }
+          if (stageGlow) gsap.set(stageGlow, { autoAlpha: 1, scale: 1 });
+          lines.forEach((ln) => ln && gsap.set(ln, { scaleX: 0 }));
+          nodes.forEach((n) => n && gsap.set(n, { scale: 0, autoAlpha: 0 }));
+          rows.forEach((_, i) => {
+            const chip = chips[i];
+            if (!chip) return;
+            gsap.set(chip, { autoAlpha: 0, x: sides[i] === "right" ? 28 : -28 });
+          });
+
+          const nodePulse: gsap.core.Tween[] = [];
+          const startNodePulse = () => {
+            if (nodePulse.length) return;
+            nodes.forEach((n, i) => {
+              if (!n) return;
+              nodePulse.push(
+                gsap.to(n, {
+                  boxShadow: "0 0 18px 5px rgba(251,191,36,0.85)",
+                  duration: 1.4,
+                  repeat: -1,
+                  yoyo: true,
+                  ease: "sine.inOut",
+                  delay: i * 0.22,
+                }),
+              );
+            });
+          };
+          const stopNodePulse = () => {
+            nodePulse.forEach((t) => t.kill());
+            nodePulse.length = 0;
+            nodes.forEach(
+              (n) =>
+                n &&
+                gsap.set(n, {
+                  boxShadow: "0 0 10px 2px rgba(251,191,36,0.65)",
+                }),
+            );
+          };
+
+          const CARD_FLIP = 0.12;
+          const CHIP_START = CARD_FLIP + 0.06;
+          const CHIP_END = 0.92;
+          const CHIP_HOLD = 0.96;
+          const chipStep = (CHIP_END - CHIP_START) / rows.length;
+
+          const pinCleanup = pinnedTimeline({
+            trigger: cardViewport,
+            end: "+=2000",
+            scrub: 0.65,
+            vars: {
+              onUpdate: (self) => {
+                const p =
+                  (self.animation as gsap.core.Timeline | undefined)?.progress() ?? self.progress;
+                cardViewport.dataset.pinProgress = String(p);
+                if (p >= CHIP_HOLD) startNodePulse();
+                else stopNodePulse();
+              },
+            },
+            build: (tl) => {
+              if (cardSpin) {
+                tl.fromTo(
+                  cardSpin,
+                  { rotationY: 0 },
+                  { rotationY: 360, ease: "none", duration: CARD_FLIP },
+                  0,
+                );
+                tl.set(cardSpin, { rotationY: 0 }, CARD_FLIP);
+              }
+
+              rows.forEach((_, i) => {
+                const at = CHIP_START + i * chipStep;
+                const d = chipStep;
+                const side = sides[i];
+                const line = lines[i];
+                const node = nodes[i];
+                const chip = chips[i];
+
+                if (line) {
+                  tl.to(
+                    line,
+                    {
+                      scaleX: 1,
+                      transformOrigin: side === "right" ? "right center" : "left center",
+                      ease: "none",
+                      duration: d * 0.4,
+                    },
+                    at,
+                  );
+                }
+                if (node) {
+                  tl.to(node, { scale: 1, autoAlpha: 1, ease: "none", duration: d * 0.3 }, at + d * 0.28);
+                }
+                if (chip) {
+                  tl.to(chip, { autoAlpha: 1, x: 0, ease: "none", duration: d * 0.42 }, at + d * 0.32);
+                }
+              });
+            },
+          });
+
+          cleanups.push(pinCleanup);
+
+          if (stageGlow) {
+            gsap.to(stageGlow, {
+              scale: 1.06,
+              autoAlpha: 0.78,
+              duration: 3.8,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              delay: 1.6,
+            });
+          }
+
+          cleanups.push(() => stopNodePulse());
+        }
+
+        // Card idle float — starts after the pin completes.
+        if (cardSpin) {
+          let float: gsap.core.Tween | null = null;
+          const startFloat = () => {
+            if (float) return;
+            float = gsap.to(cardSpin, {
+              y: "+=10",
+              duration: 3.2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            });
+          };
+
+          const st = ScrollTrigger.create({
+            trigger: cardViewport,
+            start: "bottom top",
+            onEnter: startFloat,
+            once: true,
+          });
+
+          cleanups.push(() => {
+            float?.kill();
+            st.kill();
+          });
+        }
+
+        // Subtle tilt on pointer — after flip progress passes halfway.
+        if (cardSpin) {
+          const rotXTo = gsap.quickTo(cardSpin, "rotationX", { duration: 0.65, ease: M.easeOut });
+          const rotZTo = gsap.quickTo(cardSpin, "rotation", { duration: 0.65, ease: M.easeOut });
+
+          const onCardMove = (e: PointerEvent) => {
+            const p = parseFloat(cardViewport.dataset.pinProgress ?? "1");
+            if (p < 0.5) return;
+            const r = cardSpin.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+            const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+            rotZTo(-6 + dx * 3);
+            rotXTo(-dy * 7);
+          };
+          const onCardLeave = () => {
+            rotXTo(0);
+            rotZTo(-6);
+          };
+
+          cardViewport.addEventListener("pointermove", onCardMove);
+          cardViewport.addEventListener("pointerleave", onCardLeave);
+          cleanups.push(() => {
+            cardViewport.removeEventListener("pointermove", onCardMove);
+            cardViewport.removeEventListener("pointerleave", onCardLeave);
+          });
+        }
+
+        return () => cleanups.forEach((fn) => fn());
+      },
+    },
+    [],
   );
 
   return (

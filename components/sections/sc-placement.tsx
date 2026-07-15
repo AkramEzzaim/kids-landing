@@ -14,7 +14,7 @@ import { IconBadge } from "@/components/patterns/icon-badge";
 import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
 import { PageRail } from "@/components/ui/page-rail";
 import ScrollReveal from "@/components/ui/scroll-reveal";
-import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
+import { registerGsap, gsap, ScrollTrigger, useGSAP, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 import {
   getLevelsGroupsContent,
@@ -228,7 +228,7 @@ function appendCinematicFinale(
     { 
       scale: 1.6, 
       boxShadow: "0 0 30px rgba(37,99,235,1)",
-      ease: "power2.inOut", 
+      ease: M.easeInOut, 
       duration: dofDur 
     },
     t0,
@@ -274,7 +274,7 @@ function appendCinematicFinale(
   if (bgSoft) {
     tl.to(
       bgSoft,
-      { autoAlpha: 0, ease: "power2.inOut", duration: dotDur * 0.55 },
+      { autoAlpha: 0, ease: M.easeInOut, duration: dotDur * 0.55 },
       dotAt,
     );
   }
@@ -305,14 +305,14 @@ function appendCinematicFinale(
   if (glowA) {
     tl.to(
       glowA,
-      { scale: 1.25, opacity: 0.88, ease: "power3.out", duration: finaleSpan * 0.55 },
+      { scale: 1.25, opacity: 0.88, ease: M.easeOut, duration: finaleSpan * 0.55 },
       glowAt,
     );
   }
   if (glowB) {
     tl.to(
       glowB,
-      { scale: 1.4, opacity: 0.68, ease: "power3.out", duration: finaleSpan * 0.58 },
+      { scale: 1.4, opacity: 0.68, ease: M.easeOut, duration: finaleSpan * 0.58 },
       glowAt + finaleSpan * 0.04,
     );
   }
@@ -729,14 +729,14 @@ function buildDifferenceFlipLoop(inners: HTMLElement[]) {
       rotateY: 180,
       duration: FLIP_TO_BACK,
       stagger: FLIP_STAGGER,
-      ease: "power2.inOut",
+      ease: M.easeInOut,
     })
     .to({}, { duration: FLIP_HOLD_BACK })
     .to(inners, {
       rotateY: 0,
       duration: FLIP_TO_FRONT,
       stagger: FLIP_STAGGER,
-      ease: "power2.inOut",
+      ease: M.easeInOut,
     })
     .to({}, { duration: FLIP_HOLD_FRONT });
 }
@@ -890,15 +890,18 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
     }
   }, []);
 
-  useGSAP(
-    () => {
-      const section = root.current;
-      const pinEl = pinRef.current;
-      if (!section || !pinEl) return;
+  // Main pinned camera-rig sequence: the one exact-match desktop query
+  // (min-width: 900px, prefers-reduced-motion: no-preference) folds into
+  // useMotionMedia's `desktop` branch. The bespoke camera-rig timeline body
+  // moves in unchanged (do not redesign).
+  useMotionMedia(
+    root,
+    {
+      desktop: () => {
+        const section = root.current;
+        const pinEl = pinRef.current;
+        if (!section || !pinEl) return;
 
-      const mm = gsap.matchMedia();
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         const panels = gsap.utils.toArray<HTMLElement>(".wp-panel", pinEl);
         const navItems = gsap.utils.toArray<HTMLElement>(".wp-nav-item", pinEl);
         const navDots = gsap.utils.toArray<HTMLElement>(".wp-nav-dot", pinEl);
@@ -985,15 +988,11 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
         let diffFlipLoop: gsap.core.Timeline | null = null;
         let diffLoopRunning = false;
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pinEl,
-            start: "top top",
-            end: `+=${TOTAL_SCROLL}`,
-            pin: true,
-            scrub: 0.5,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
+        const pinCleanup = pinnedTimeline({
+          trigger: pinEl,
+          end: `+=${TOTAL_SCROLL}`,
+          scrub: 0.5,
+          vars: {
             snap: {
               snapTo: (progress) => {
                 if (progress >= TRANSITION_START) return progress;
@@ -1033,8 +1032,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
               }
             },
           },
-        });
-
+          build: (tl) => {
         for (let i = 1; i < PANEL_COUNT; i++) {
           const at = i * SEGMENT;
           const prev = panels[i - 1];
@@ -1066,7 +1064,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
               filter: `blur(${PANEL_CROSSFADE_BLUR}px)`,
               x: PANEL_EXIT_X,
               y: PANEL_EXIT_Y,
-              ease: "power2.inOut",
+              ease: M.easeInOut,
               duration: PANEL_CROSSFADE,
               force3D: true,
             },
@@ -1088,7 +1086,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
               filter: "blur(0px)",
               x: 0,
               y: 0,
-              ease: "power2.inOut",
+              ease: M.easeInOut,
               duration: PANEL_CROSSFADE,
               force3D: true,
             },
@@ -1101,7 +1099,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
               {
                 autoAlpha: 0,
                 scale: 0.94,
-                ease: "power2.inOut",
+                ease: M.easeInOut,
                 duration: PANEL_CROSSFADE,
               },
               panelT,
@@ -1127,7 +1125,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
               {
                 autoAlpha: 0,
                 scale: 1.04,
-                ease: "power2.inOut",
+                ease: M.easeInOut,
                 duration: PANEL_CROSSFADE,
               },
               panelT,
@@ -1211,14 +1209,34 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
             bgNavy,
           );
         }
+          },
+        });
 
         window.addEventListener("resize", refresh);
 
         return () => {
+          pinCleanup();
           diffFlipLoop = stopDifferenceFlipLoop(diffFlipLoop, diffInners);
           window.removeEventListener("resize", refresh);
         };
-      });
+      },
+    },
+    [],
+  );
+
+  // The remaining three query shapes (desktop+reduce, mobile+motion — which
+  // is itself a whole separate animated mobile-finale pin, not a static
+  // fallback — and mobile+reduce) plus the width-independent intro reveal
+  // don't reduce onto useMotionMedia's {desktop, static} pair without either
+  // merging unrelated states or dropping one combo's fallback, so this
+  // scaffold keeps a direct gsap.matchMedia.
+  useGSAP(
+    () => {
+      const section = root.current;
+      const pinEl = pinRef.current;
+      if (!section || !pinEl) return;
+
+      const mm = gsap.matchMedia();
 
       mm.add("(min-width: 900px) and (prefers-reduced-motion: reduce)", () => {
         const pin = pinRef.current;
@@ -1446,7 +1464,7 @@ export function ScPlacement({ segment = "adults" }: { segment?: PageSegment }) {
                 {panels.map((panel, i) => (
                   <div
                     key={panel.id}
-                    className={`wp-panel absolute inset-x-0 top-6 bottom-6 flex w-full flex-col justify-center will-change-[transform,opacity,filter] ${i === 0 ? "" : "pointer-events-none invisible opacity-0"}`}
+                    className={`wp-panel absolute inset-x-0 top-6 bottom-6 flex w-full flex-col justify-center will-change-[transform,opacity,filter] ${i === 0 ? "" : "pointer-events-none invisible opacity-0 motion-reduce:visible motion-reduce:opacity-100"}`}
                     data-panel={panel.id}
                   >
                     <PanelCard panel={panel} index={i} />

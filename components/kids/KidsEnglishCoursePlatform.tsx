@@ -9,7 +9,7 @@ import { KidsPlatformBackdrop } from "@/components/kids/kids-platform-backdrop";
 import { KidsLabelDetailReveal } from "@/components/kids/kids-label-detail-reveal";
 import { MissionBadge, KidsStarShineStyles, SpaceStarfield } from "@/components/kids/kids-space-decor";
 import { KEC_PLATFORM_GAINS } from "@/components/kids/_kids-english-course-data";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useScrollReveal, scrubDrift, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -22,26 +22,21 @@ export function KidsEnglishCoursePlatform() {
       const root = scopeRef.current;
       if (!root) return;
 
+      // Raw matchMedia kept: single width-independent motion-only branch
+      // (the viewport drift runs on mobile too) — useMotionMedia's desktop
+      // branch is width-gated. The drift itself is scrubDrift (start/end
+      // equal its defaults).
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         const viewport = root.querySelector<HTMLElement>("[data-kec-viewport]");
         if (!viewport) return;
 
-        gsap.fromTo(
-          viewport,
-          { y: 24, scale: 0.94 },
-          {
-            y: -12,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-            },
-          },
-        );
+        return scrubDrift(viewport, {
+          from: { y: 24, scale: 0.94 },
+          to: { y: -12, scale: 1 },
+          trigger: root,
+          scrub: 0.8,
+        });
       });
 
       return () => mm.revert();

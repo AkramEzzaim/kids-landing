@@ -9,13 +9,15 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { LuChevronLeft, LuChevronRight, LuList } from "react-icons/lu";
-import { registerGsap, gsap } from "@/lib/motion";
+import { registerGsap, gsap, M } from "@/lib/motion";
 import { FAQ_CATEGORIES } from "./_faq-data";
 
 registerGsap();
 
 const CATEGORY_IDS = FAQ_CATEGORIES.map((cat) => `cat-${cat.id}`);
 const SCROLL_PROBE_OFFSET_PX = 112;
+// Layout breakpoint, not a motion query — matches the header's own 1024px
+// nav layout line (desktop nav vs. mobile drawer), not MQ.desktop (900px).
 const DESKTOP_MQ = "(min-width: 1024px)";
 
 function useFqActiveCategory() {
@@ -138,7 +140,7 @@ function useFqNavTransition(
     }
 
     if (navOpen) {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const tl = gsap.timeline({ defaults: { ease: M.easeOut } });
       tl.to(tab, {
         autoAlpha: 0,
         x: -14,
@@ -156,7 +158,7 @@ function useFqNavTransition(
         gsap.set(tab, { pointerEvents: "none" });
       });
     } else {
-      gsap.timeline({ defaults: { ease: "power3.out" } })
+      gsap.timeline({ defaults: { ease: M.easeOut } })
         .set(nav, { pointerEvents: "none" })
         .to(nav, {
           autoAlpha: 0,

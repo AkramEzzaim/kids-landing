@@ -14,7 +14,7 @@ import {
   LuRuler,
   LuTrendingUp,
 } from "react-icons/lu";
-import { registerGsap, gsap, useGSAP, ScrollTrigger } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, ScrollTrigger, M, MQ, useMotionMedia } from "@/lib/motion";
 import { DarkBandStars } from "@/components/patterns/dark-band-stars";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { FAQ_CATEGORIES } from "./_faq-data";
@@ -122,13 +122,18 @@ function FqPanelVisual({ categoryId }: { categoryId: string }) {
       const tilt = tiltRef.current;
       if (!stage || !tilt) return;
 
+      // Kept as a direct gsap.matchMedia (not useMotionMedia): the
+      // reduced-motion branch below is intentionally width-independent (it
+      // never fires on mobile, matching pre-migration behavior) — folding it
+      // onto MQ.staticFallback would newly apply a static rotation on mobile
+      // where none was set before.
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set(tilt, { rotationY: visual.baseRotateY, rotationX: 0, z: 0, y: 0 });
       });
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.desktop, () => {
         gsap.set(tilt, {
           transformPerspective: 1200,
           transformStyle: "preserve-3d",
@@ -145,9 +150,9 @@ function FqPanelVisual({ categoryId }: { categoryId: string }) {
           ease: "sine.inOut",
         });
 
-        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.85, ease: "power3.out" });
-        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.85, ease: "power3.out" });
-        const zTo = gsap.quickTo(tilt, "z", { duration: 0.85, ease: "power3.out" });
+        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.85, ease: M.easeOut });
+        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.85, ease: M.easeOut });
+        const zTo = gsap.quickTo(tilt, "z", { duration: 0.85, ease: M.easeOut });
 
         const onMove = (event: PointerEvent) => {
           const rect = stage.getBoundingClientRect();
@@ -219,118 +224,119 @@ export function FqIndexTrack() {
   const root = useRef<HTMLElement>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
 
-  useGSAP(
-    () => {
+  useMotionMedia(root, {
+    // Bespoke: pinned horizontal track with rail-click scrubbing, snap and
+    // an onUpdate-driven active-tick highlighter — the scroll-linked nav sync
+    // itself doesn't fit pinnedTimeline's shape, so the pin stays a raw
+    // gsap.to/ScrollTrigger below. Only the surrounding matchMedia skeleton
+    // (single exact MQ.desktop query) migrates.
+    desktop: () => {
       const section = root.current!;
-      const mm = gsap.matchMedia();
+      const track = section.querySelector<HTMLElement>(".fq-track");
+      if (!track) return;
+      const pinEl = section.querySelector<HTMLElement>(".fq-pin");
+      if (!pinEl) return;
+      const panels = gsap.utils.toArray<HTMLElement>(".fq-panel", section);
+      const ticks = gsap.utils.toArray<HTMLElement>(".fq-tick", section);
+      const amount = () => track.scrollWidth - window.innerWidth;
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const track = section.querySelector<HTMLElement>(".fq-track");
-        if (!track) return;
-        const pinEl = section.querySelector<HTMLElement>(".fq-pin");
-        if (!pinEl) return;
-        const panels = gsap.utils.toArray<HTMLElement>(".fq-panel", section);
-        const ticks = gsap.utils.toArray<HTMLElement>(".fq-tick", section);
-        const amount = () => track.scrollWidth - window.innerWidth;
-
-        const tween = gsap.to(track, {
-          x: () => -amount(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: pinEl,
-            pin: pinEl,
-            start: "top top",
-            end: () => "+=" + amount(),
-            scrub: 1,
-            invalidateOnRefresh: true,
-            snap: {
-              snapTo: 1 / (panels.length - 1),
-              duration: 0.3,
-              ease: "power1.inOut",
-            },
-            onUpdate: (self) => {
-              const active = Math.round(self.progress * (panels.length - 1));
-              ticks.forEach((tick, i) => {
-                tick.classList.toggle("!text-primary", i === active);
-                tick.classList.toggle("!border-primary", i === active);
-              });
-            },
+      const tween = gsap.to(track, {
+        x: () => -amount(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: pinEl,
+          pin: pinEl,
+          start: "top top",
+          end: () => "+=" + amount(),
+          scrub: 1,
+          invalidateOnRefresh: true,
+          snap: {
+            snapTo: 1 / (panels.length - 1),
+            duration: 0.3,
+            ease: "power1.inOut",
           },
-        });
-
-        // Line-mask title reveals fired on horizontal position.
-        panels.forEach((panel, panelIndex) => {
-          const line = panel.querySelector<HTMLElement>("[data-panel-line]");
-          if (line) {
-            gsap.from(line, {
-              yPercent: 115,
-              duration: 0.8,
-              ease: "lux",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: tween,
-                start: "left 82%",
-                once: true,
-              },
+          onUpdate: (self) => {
+            const active = Math.round(self.progress * (panels.length - 1));
+            ticks.forEach((tick, i) => {
+              tick.classList.toggle("!text-primary", i === active);
+              tick.classList.toggle("!border-primary", i === active);
             });
-          }
-
-          const stage = panel.querySelector<HTMLElement>(".fq-panel-illust-stage");
-          if (stage) {
-            const baseRotY =
-              CATEGORY_VISUALS[FAQ_CATEGORIES[panelIndex]?.id ?? "getting-started"]?.baseRotateY ?? 0;
-            gsap.from(stage, {
-              z: -120,
-              rotationY: baseRotY - 28,
-              rotationX: 22,
-              autoAlpha: 0,
-              duration: 0.9,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: tween,
-                start: "left 88%",
-                once: true,
-              },
-            });
-          }
-        });
-
-        // Depth parallax — different layers, different rates.
-        gsap.to(".fq-dotgrid", {
-          yPercent: -12,
-          ease: "none",
-          scrollTrigger: { trigger: section, scrub: true },
-        });
-        gsap.to(".fq-accent", {
-          yPercent: -24,
-          ease: "none",
-          scrollTrigger: { trigger: section, scrub: true },
-        });
-
-        // Rail click → scrub to that panel's progress.
-        const st = tween.scrollTrigger!;
-        stRef.current = st;
-        const onTick = (event: Event) => {
-          const i = Number((event.currentTarget as HTMLElement).dataset.index);
-          gsap.to(window, {
-            duration: 0.8,
-            ease: "power2.inOut",
-            scrollTo: st.start + ((st.end - st.start) * i) / (panels.length - 1),
-            autoKill: true,
-          });
-        };
-        ticks.forEach((tick) => tick.addEventListener("click", onTick));
-        return () => {
-          ticks.forEach((tick) => tick.removeEventListener("click", onTick));
-          stRef.current = null;
-        };
+          },
+        },
       });
 
-      return () => mm.revert();
+      // Line-mask title reveals fired on horizontal position.
+      panels.forEach((panel, panelIndex) => {
+        const line = panel.querySelector<HTMLElement>("[data-panel-line]");
+        if (line) {
+          gsap.from(line, {
+            yPercent: 115,
+            duration: 0.8,
+            ease: M.ease,
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: tween,
+              start: "left 82%",
+              once: true,
+            },
+          });
+        }
+
+        const stage = panel.querySelector<HTMLElement>(".fq-panel-illust-stage");
+        if (stage) {
+          const baseRotY =
+            CATEGORY_VISUALS[FAQ_CATEGORIES[panelIndex]?.id ?? "getting-started"]?.baseRotateY ?? 0;
+          gsap.from(stage, {
+            z: -120,
+            rotationY: baseRotY - 28,
+            rotationX: 22,
+            autoAlpha: 0,
+            duration: 0.9,
+            ease: M.easeOut,
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: tween,
+              start: "left 88%",
+              once: true,
+            },
+          });
+        }
+      });
+
+      // Depth parallax — different layers, different rates. Bespoke: needs
+      // scrub:true (tied 1:1 to the scrollbar), which scrubDrift's numeric-only
+      // `scrub` can't represent without adding smoothing lag that wasn't there
+      // before.
+      gsap.to(".fq-dotgrid", {
+        yPercent: -12,
+        ease: "none",
+        scrollTrigger: { trigger: section, scrub: true },
+      });
+      gsap.to(".fq-accent", {
+        yPercent: -24,
+        ease: "none",
+        scrollTrigger: { trigger: section, scrub: true },
+      });
+
+      // Rail click → scrub to that panel's progress.
+      const st = tween.scrollTrigger!;
+      stRef.current = st;
+      const onTick = (event: Event) => {
+        const i = Number((event.currentTarget as HTMLElement).dataset.index);
+        gsap.to(window, {
+          duration: 0.8,
+          ease: M.easeInOut,
+          scrollTo: st.start + ((st.end - st.start) * i) / (panels.length - 1),
+          autoKill: true,
+        });
+      };
+      ticks.forEach((tick) => tick.addEventListener("click", onTick));
+      return () => {
+        ticks.forEach((tick) => tick.removeEventListener("click", onTick));
+        stRef.current = null;
+      };
     },
-    { scope: root },
-  );
+  });
   useCursorDrift(root);
 
   const scrubToPanel = (i: number) => {
@@ -338,7 +344,7 @@ export function FqIndexTrack() {
     if (!st) return;
     gsap.to(window, {
       duration: 0.5,
-      ease: "power2.inOut",
+      ease: M.easeInOut,
       scrollTo: st.start + ((st.end - st.start) * i) / (FAQ_CATEGORIES.length - 1),
       autoKill: true,
     });
