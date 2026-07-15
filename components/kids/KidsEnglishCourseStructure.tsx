@@ -9,7 +9,7 @@ import ScrollReveal from "@/components/ui/scroll-reveal";
 import { MissionBadge, SpaceStarfield } from "@/components/kids/kids-space-decor";
 import { KidsCourseBackdrop } from "@/components/kids/kids-course-backdrop";
 import { KEC_SPEC_CARDS } from "@/components/kids/_kids-english-course-data";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useMotionMedia, pinnedTimeline, useScrollReveal } from "@/lib/motion";
 
 registerGsap();
 
@@ -59,75 +59,58 @@ export function KidsEnglishCourseStructure() {
   const specStageRef = useRef<HTMLDivElement>(null);
   const [subPlay, setSubPlay] = useState(false);
 
-  useGSAP(
-    () => {
+  useMotionMedia(specStageRef, {
+    static: () => {
       const stage = specStageRef.current;
       if (!stage) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add("(max-width: 899px), (prefers-reduced-motion: reduce)", () => {
-        gsap.set(stage.querySelectorAll(".kec-spec-card"), { autoAlpha: 1, y: 0, scale: 1, rotate: 0 });
-        const rocket = stage.querySelector<HTMLElement>(".kec-pin-rocket");
-        if (rocket) gsap.set(rocket, { autoAlpha: 0 });
-      });
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const cards = gsap.utils.toArray<HTMLElement>(".kec-spec-card", stage);
-        const rocket = stage.querySelector<HTMLElement>(".kec-pin-rocket");
-        if (!cards.length) return;
-
-        const hidden = { autoAlpha: 0, y: 50, scale: 0.85, rotate: -6 };
-        const shown = { autoAlpha: 1, y: 0, scale: 1, rotate: 0 };
-        gsap.set(cards, hidden);
-
-        if (rocket) {
-          gsap.set(rocket, { xPercent: -52, yPercent: 78, rotation: 52, scale: 0.88, opacity: 0, transformOrigin: "50% 88%" });
-        }
-
-        const revealEnd = 0.86;
-        const seg = revealEnd / CARD_COUNT;
-        const throwAt = revealEnd + 0.04;
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: stage,
-            start: "top top",
-            end: `+=${PIN_SCROLL}`,
-            pin: true,
-            scrub: 0.55,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        if (rocket) {
-          tl.fromTo(
-            rocket,
-            { xPercent: -52, yPercent: 78, rotation: 52, scale: 0.88, opacity: 0 },
-            { xPercent: 108, yPercent: 14, rotation: 34, scale: 1, opacity: 0.95, ease: "power1.inOut", duration: revealEnd * 0.96 },
-            0,
-          );
-          tl.to(rocket, { xPercent: 135, yPercent: -6, rotation: 28, scale: 1.04, opacity: 0, ease: "power3.in", duration: 0.1 }, throwAt);
-        }
-
-        cards.forEach((card, i) => {
-          tl.fromTo(card, hidden, { ...shown, ease: "back.out(1.6)", duration: seg * 0.92 }, i * seg);
-        });
-
-        tl.to({}, { duration: revealEnd * 0.14 }, revealEnd);
-        tl.to(cards, { autoAlpha: 0, y: -160, scale: 0.9, rotate: -8, ease: "power4.in", duration: 0.1, stagger: { each: 0.012, from: "start" } }, throwAt);
-
-        return () => {
-          tl.scrollTrigger?.kill();
-          tl.kill();
-        };
-      });
-
-      return () => mm.revert();
+      gsap.set(stage.querySelectorAll(".kec-spec-card"), { autoAlpha: 1, y: 0, scale: 1, rotate: 0 });
+      const rocket = stage.querySelector<HTMLElement>(".kec-pin-rocket");
+      if (rocket) gsap.set(rocket, { autoAlpha: 0 });
     },
-    { scope: specStageRef },
-  );
+    desktop: () => {
+      const stage = specStageRef.current;
+      if (!stage) return;
+      const cards = gsap.utils.toArray<HTMLElement>(".kec-spec-card", stage);
+      const rocket = stage.querySelector<HTMLElement>(".kec-pin-rocket");
+      if (!cards.length) return;
+
+      const hidden = { autoAlpha: 0, y: 50, scale: 0.85, rotate: -6 };
+      const shown = { autoAlpha: 1, y: 0, scale: 1, rotate: 0 };
+      gsap.set(cards, hidden);
+
+      if (rocket) {
+        gsap.set(rocket, { xPercent: -52, yPercent: 78, rotation: 52, scale: 0.88, opacity: 0, transformOrigin: "50% 88%" });
+      }
+
+      const revealEnd = 0.86;
+      const seg = revealEnd / CARD_COUNT;
+      const throwAt = revealEnd + 0.04;
+
+      return pinnedTimeline({
+        trigger: stage,
+        end: `+=${PIN_SCROLL}`,
+        scrub: 0.55,
+        build: (tl) => {
+          if (rocket) {
+            tl.fromTo(
+              rocket,
+              { xPercent: -52, yPercent: 78, rotation: 52, scale: 0.88, opacity: 0 },
+              { xPercent: 108, yPercent: 14, rotation: 34, scale: 1, opacity: 0.95, ease: "power1.inOut", duration: revealEnd * 0.96 },
+              0,
+            );
+            tl.to(rocket, { xPercent: 135, yPercent: -6, rotation: 28, scale: 1.04, opacity: 0, ease: "power3.in", duration: 0.1 }, throwAt);
+          }
+
+          cards.forEach((card, i) => {
+            tl.fromTo(card, hidden, { ...shown, ease: "back.out(1.6)", duration: seg * 0.92 }, i * seg);
+          });
+
+          tl.to({}, { duration: revealEnd * 0.14 }, revealEnd);
+          tl.to(cards, { autoAlpha: 0, y: -160, scale: 0.9, rotate: -8, ease: "power4.in", duration: 0.1, stagger: { each: 0.012, from: "start" } }, throwAt);
+        },
+      });
+    },
+  });
 
   return (
     <section

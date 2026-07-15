@@ -11,7 +11,7 @@ import ScrollReveal from "@/components/ui/scroll-reveal";
 import { MissionBadge } from "@/components/kids/kids-space-decor";
 import { KidsLabelDetailReveal } from "@/components/kids/kids-label-detail-reveal";
 import { KEC_GROUP_REASONS } from "@/components/kids/_kids-english-course-data";
-import { registerGsap, gsap, useGSAP, M, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M, MQ, useScrollReveal } from "@/lib/motion";
 
 registerGsap();
 
@@ -30,7 +30,7 @@ function FitCard({
       if (!card) return;
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         if (!play) {
           gsap.set(card, { autoAlpha: 0, x: variant === "best" ? -28 : 28, y: 20, scale: 0.96 });
           return;

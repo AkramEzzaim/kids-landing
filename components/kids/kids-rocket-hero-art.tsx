@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { RefObject, ReactNode } from "react";
-import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, M, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -26,9 +26,9 @@ const REVEAL_STARS: { pos: string; ox: number; oy: number; large?: boolean }[] =
 
 function bindRocketCursorParallax(hero: HTMLElement, el: HTMLElement, depth: number): () => void {
   const lag = 0.45 + depth * 0.4;
-  const xTo = gsap.quickTo(el, "x", { duration: lag, ease: "power3.out" });
-  const yTo = gsap.quickTo(el, "y", { duration: lag, ease: "power3.out" });
-  const rTo = gsap.quickTo(el, "rotation", { duration: lag * 1.15, ease: "power3.out" });
+  const xTo = gsap.quickTo(el, "x", { duration: lag, ease: M.easeOut });
+  const yTo = gsap.quickTo(el, "y", { duration: lag, ease: M.easeOut });
+  const rTo = gsap.quickTo(el, "rotation", { duration: lag * 1.15, ease: M.easeOut });
 
   const onMove = (e: PointerEvent) => {
     const r = hero.getBoundingClientRect();
@@ -122,9 +122,14 @@ export function useKidsRocketHeroMotion(scope: RefObject<HTMLDivElement | null>)
     const mm = gsap.matchMedia();
     const cleanups: (() => void)[] = [];
 
+    // Raw matchMedia kept: branches are registered lazily inside the intro's
+    // onComplete (useMotionMedia registers eagerly), and the second branch is
+    // mobile+motion — no slot in {desktop, static}. MQ.desktop replaces the
+    // first query (same clauses, AND order irrelevant); mobile+motion has no
+    // MQ constant.
     const killIntro = playRocketIntro(root, reduced, () => {
       if (reduced) return;
-      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 900px)", () => {
+      mm.add(MQ.desktop, () => {
         startRocketIdle(root, hero, cleanups, false);
       });
       mm.add("(prefers-reduced-motion: no-preference) and (max-width: 899px)", () => {

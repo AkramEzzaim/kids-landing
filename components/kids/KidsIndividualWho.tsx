@@ -26,7 +26,7 @@ import {
   SoftPanel,
 } from "@/components/kids/kids-individual-ui";
 import { KIP_WHY_REASONS } from "@/components/kids/_kids-individual-data";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useScrollReveal, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -101,7 +101,7 @@ function WhoSpaceArt() {
       const pip = pipRef.current;
       if (!art) return;
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         gsap.to(art, { rotation: 360, duration: 90, repeat: -1, ease: "none" });
         if (pip) gsap.to(pip, { y: -12, duration: 3.2, repeat: -1, yoyo: true, ease: "sine.inOut" });
       });
@@ -133,7 +133,7 @@ export function KidsIndividualWho() {
       const moon = moonRef.current;
       if (!moon) return;
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         gsap.to(moon, { y: "+=14", rotation: "+=3", duration: 6.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
       });
       return () => mm.revert();

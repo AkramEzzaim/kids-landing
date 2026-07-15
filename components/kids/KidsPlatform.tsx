@@ -22,6 +22,10 @@ import {
   gsap,
   ScrollTrigger,
   useGSAP,
+  useMotionMedia,
+  scrubDrift,
+  M,
+  MQ,
 } from "@/lib/motion";
 
 registerGsap();
@@ -153,10 +157,17 @@ function PlayfulGainCard({
 
       mm.add("(prefers-reduced-motion: reduce)", () => {});
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.55, ease: "power3.out" });
-        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.55, ease: "power3.out" });
-        const liftTo = gsap.quickTo(tilt, "y", { duration: 0.55, ease: "power3.out" });
+      // Kept bespoke (not hoverTilt): asymmetric per-axis rotation (Y 10 vs
+      // X 8), pointer listeners on the card root while tweens target the
+      // inner tilt layer (hoverTilt binds both to one element),
+      // transformPerspective 700 (hoverTilt hardcodes 800), and lift driven
+      // on move with no scale. Width-independent motion-only query, so the
+      // raw matchMedia scaffold stays (useMotionMedia's desktop branch is
+      // width-gated).
+      mm.add(MQ.motionOk, () => {
+        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.55, ease: M.easeOut });
+        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.55, ease: M.easeOut });
+        const liftTo = gsap.quickTo(tilt, "y", { duration: 0.55, ease: M.easeOut });
 
         gsap.set(tilt, { transformPerspective: 700, transformStyle: "preserve-3d" });
 
@@ -236,22 +247,23 @@ function PlatformViewport({ sectionRef }: { sectionRef: React.RefObject<HTMLElem
   const parallaxRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const section = sectionRef.current;
-      const root = parallaxRef.current;
-      const tilt = tiltRef.current;
-      if (!section || !root || !tilt) return;
+  useMotionMedia(
+    parallaxRef,
+    {
+      desktop: () => {
+        const section = sectionRef.current;
+        const root = parallaxRef.current;
+        const tilt = tiltRef.current;
+        if (!section || !root || !tilt) return;
 
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {});
-
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3.out" });
-        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3.out" });
-        const xTo = gsap.quickTo(root, "x", { duration: 1.1, ease: "power3.out" });
-        const yTo = gsap.quickTo(root, "y", { duration: 1.1, ease: "power3.out" });
+        // Kept bespoke (not hoverTilt): tracks the pointer across the whole
+        // SECTION while tweening two separate targets — the tilt layer
+        // (rotation, asymmetric Y 7 vs X 5, perspective 900, duration 0.9)
+        // and the parallax root (x/y drift, duration 1.1).
+        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: M.easeOut });
+        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: M.easeOut });
+        const xTo = gsap.quickTo(root, "x", { duration: 1.1, ease: M.easeOut });
+        const yTo = gsap.quickTo(root, "y", { duration: 1.1, ease: M.easeOut });
 
         gsap.set(tilt, { transformPerspective: 900, transformStyle: "preserve-3d" });
 
@@ -279,11 +291,9 @@ function PlatformViewport({ sectionRef }: { sectionRef: React.RefObject<HTMLElem
           section.removeEventListener("pointermove", onMove);
           section.removeEventListener("pointerleave", onLeave);
         };
-      });
-
-      return () => mm.revert();
+      },
     },
-    { scope: parallaxRef, dependencies: [sectionRef] },
+    [sectionRef],
   );
 
   return (
@@ -435,6 +445,11 @@ export function KidsPlatform() {
 
       const mm = gsap.matchMedia();
 
+      // Both branches are width-independent (a reduced-motion restore that
+      // must also run on mobile, and a motion-only choreography) — neither is
+      // useMotionMedia's width-gated desktop/staticFallback pair, so the raw
+      // matchMedia scaffold stays. Plain "(prefers-reduced-motion: reduce)"
+      // has no MQ constant (MQ.desktopReduced adds a width clause).
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set([eyebrow, headline, subhead, viewport, viewportParallax, astronaut, ...gains], {
           autoAlpha: 1,
@@ -447,7 +462,7 @@ export function KidsPlatform() {
         if (pathDot) gsap.set(pathDot, { opacity: 0.9 });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         gsap.set(eyebrow, { autoAlpha: 0, y: 28 });
         gsap.set(headline, { autoAlpha: 0, y: 36 });
         gsap.set(subhead, { autoAlpha: 0, y: 32, filter: "blur(10px)" });
@@ -528,7 +543,7 @@ export function KidsPlatform() {
         let glowTween: gsap.core.Tween | undefined;
         let pathTween: gsap.core.Tween | undefined;
         let pathDashTween: gsap.core.Tween | undefined;
-        let parallaxTween: ScrollTrigger | undefined;
+        let parallaxCleanup: (() => void) | undefined;
         let orbitTweens: gsap.core.Tween[] = [];
         let bgDriftTween: gsap.core.Tween | undefined;
         let astronautTween: gsap.core.Tween | undefined;
@@ -569,12 +584,11 @@ export function KidsPlatform() {
         }
 
         if (viewportParallax) {
-          parallaxTween = ScrollTrigger.create({
+          parallaxCleanup = scrubDrift(viewportParallax, {
+            from: { y: 24 },
+            to: { y: -36 },
             trigger: root,
-            start: "top bottom",
-            end: "bottom top",
             scrub: 0.9,
-            animation: gsap.fromTo(viewportParallax, { y: 24 }, { y: -36, ease: "none" }),
           });
         }
 
@@ -637,7 +651,7 @@ export function KidsPlatform() {
           glowTween?.kill();
           pathTween?.kill();
           pathDashTween?.kill();
-          parallaxTween?.kill();
+          parallaxCleanup?.();
           bgDriftTween?.kill();
           astronautTween?.kill();
           pathStartTrigger?.kill();

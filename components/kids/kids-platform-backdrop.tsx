@@ -8,7 +8,7 @@ import {
   PlayfulStar,
   SparkleDoodle,
 } from "@/components/kids/kids-space-decor";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, scrubDrift, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -79,13 +79,10 @@ export function KidsPlatformBackdrop({
       const section = sectionRef.current;
       if (!section) return;
 
-      const scroll = {
-        trigger: section,
-        start: "top bottom",
-        end: "bottom top",
-        invalidateOnRefresh: true,
-      };
-
+      // Raw matchMedia kept: both branches are width-independent (static
+      // decor pose on reduce, drifts on motion, at any width) — not
+      // useMotionMedia's width-gated {desktop, static} pair. The drifts are
+      // scrubDrift (start/end equal its defaults).
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
@@ -105,61 +102,45 @@ export function KidsPlatformBackdrop({
         gsap.set(sparkleBRef.current, { y: -12, rotation: -10, opacity: 0.42 });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         const twinkleTweens: gsap.core.Tween[] = [];
 
         SCROLL_STARS.forEach((star, i) => {
           const el = starRefs.current[i];
           if (!el) return;
-          gsap.fromTo(el, star.from, {
-            ...star.to,
-            ease: "none",
-            scrollTrigger: { ...scroll, scrub: star.scrub },
+          scrubDrift(el, {
+            from: star.from,
+            to: star.to,
+            trigger: section,
+            scrub: star.scrub,
           });
         });
 
         if (cometRef.current) {
-          gsap.fromTo(
-            cometRef.current,
-            { xPercent: -20, y: "34%", rotation: -8, opacity: 0.22 },
-            {
-              xPercent: 28,
-              y: "18%",
-              rotation: 6,
-              opacity: 0.55,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.1 },
-            },
-          );
+          scrubDrift(cometRef.current, {
+            from: { xPercent: -20, y: "34%", rotation: -8, opacity: 0.22 },
+            to: { xPercent: 28, y: "18%", rotation: 6, opacity: 0.55 },
+            trigger: section,
+            scrub: 1.1,
+          });
         }
 
         if (satelliteRef.current) {
-          gsap.fromTo(
-            satelliteRef.current,
-            { xPercent: 24, y: "72%", rotation: 10, opacity: 0.18 },
-            {
-              xPercent: -14,
-              y: "52%",
-              rotation: -12,
-              opacity: 0.48,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 0.95 },
-            },
-          );
+          scrubDrift(satelliteRef.current, {
+            from: { xPercent: 24, y: "72%", rotation: 10, opacity: 0.18 },
+            to: { xPercent: -14, y: "52%", rotation: -12, opacity: 0.48 },
+            trigger: section,
+            scrub: 0.95,
+          });
         }
 
         if (ringRef.current) {
-          gsap.fromTo(
-            ringRef.current,
-            { scale: 0.78, rotation: -22, opacity: 0.18 },
-            {
-              scale: 1.14,
-              rotation: 18,
-              opacity: 0.42,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.2 },
-            },
-          );
+          scrubDrift(ringRef.current, {
+            from: { scale: 0.78, rotation: -22, opacity: 0.18 },
+            to: { scale: 1.14, rotation: 18, opacity: 0.42 },
+            trigger: section,
+            scrub: 1.2,
+          });
           twinkleTweens.push(
             gsap.to(ringRef.current.querySelector("svg") ?? ringRef.current, {
               rotation: 360,
@@ -172,31 +153,21 @@ export function KidsPlatformBackdrop({
         }
 
         if (sparkleARef.current) {
-          gsap.fromTo(
-            sparkleARef.current,
-            { y: 32, rotation: -12, opacity: 0.28 },
-            {
-              y: -56,
-              rotation: 18,
-              opacity: 0.62,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 0.8 },
-            },
-          );
+          scrubDrift(sparkleARef.current, {
+            from: { y: 32, rotation: -12, opacity: 0.28 },
+            to: { y: -56, rotation: 18, opacity: 0.62 },
+            trigger: section,
+            scrub: 0.8,
+          });
         }
 
         if (sparkleBRef.current) {
-          gsap.fromTo(
-            sparkleBRef.current,
-            { y: 48, rotation: 14, opacity: 0.24 },
-            {
-              y: -44,
-              rotation: -16,
-              opacity: 0.52,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.15 },
-            },
-          );
+          scrubDrift(sparkleBRef.current, {
+            from: { y: 48, rotation: 14, opacity: 0.24 },
+            to: { y: -44, rotation: -16, opacity: 0.52 },
+            trigger: section,
+            scrub: 1.15,
+          });
         }
 
         return () => {

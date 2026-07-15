@@ -16,7 +16,7 @@ import ScrollReveal from "@/components/ui/scroll-reveal";
 import { KIP_SPEC_CHIPS } from "@/components/kids/_kids-individual-data";
 import { KidsPipHeroArt, useKidsPipHeroMotion } from "@/components/kids/kids-pip-hero-art";
 import { MissionBadge } from "@/components/kids/kids-space-decor";
-import { registerGsap, gsap, useGSAP, heroReveal, M } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, heroReveal, M, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -50,8 +50,12 @@ export function KidsIndividualHero() {
       const content = scope.current;
       if (!hero || !content) return;
 
+      // Raw matchMedia kept: single width-independent motion-only branch
+      // (the scroll-out runs on mobile too) — useMotionMedia's desktop
+      // branch is width-gated. Multi-target scrubbed exit timeline, not a
+      // scrubDrift/pinnedTimeline shape.
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         const items = gsap.utils.toArray<HTMLElement>("[data-reveal]", content);
         const chips = gsap.utils.toArray<HTMLElement>(".kids-chip", hero);
         const art = hero.querySelector<HTMLElement>(".kip-hero-art");

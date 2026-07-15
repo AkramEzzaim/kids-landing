@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { KidsHowItWorksBackdrop } from "@/components/kids/kids-how-it-works-backdrop";
 import { KidsMoon } from "@/components/kids/kids-moon";
 import { MissionBadge, SpaceStarfield } from "@/components/kids/kids-space-decor";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useMotionMedia, pinnedTimeline, useScrollReveal, M } from "@/lib/motion";
 
 registerGsap();
 
@@ -279,21 +279,21 @@ export function KidsHowItWorks() {
 
   useEffect(() => setMounted(true), []);
 
-  useGSAP(
-    () => {
-      const pin = pinRef.current;
-      const stack = stackRef.current;
-      if (!pin || !stack || !mounted) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add("(max-width: 899px), (prefers-reduced-motion: reduce)", () => {
+  useMotionMedia(
+    pinRef,
+    {
+      static: () => {
+        const stack = stackRef.current;
+        if (!stack || !mounted) return;
         gsap.set(stack.querySelectorAll(".khiw-card, .khiw-headline > *, .khiw-glass-panel, .khiw-accent-blob, .khiw-decor-hero, .khiw-squiggle"), {
           clearProps: "all",
         });
-      });
+      },
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+      desktop: () => {
+        const pin = pinRef.current;
+        const stack = stackRef.current;
+        if (!pin || !stack || !mounted) return;
         const cards = gsap.utils.toArray<HTMLElement>(".khiw-card", stack);
         if (cards.length < 2) return;
 
@@ -336,142 +336,138 @@ export function KidsHowItWorks() {
         });
 
         const section = sectionRef.current;
+        const stepDur = 1;
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pin,
-            start: "top top",
-            end: `+=${PIN_SCROLL}`,
-            pin: true,
-            scrub: 0.55,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
+        const pinCleanup = pinnedTimeline({
+          trigger: pin,
+          end: `+=${PIN_SCROLL}`,
+          scrub: 0.55,
+          vars: {
             toggleClass: section
               ? { targets: section, className: "khiw-section--pinned" }
               : undefined,
           },
+          build: (tl) => {
+            for (let i = 1; i < cards.length; i++) {
+              const label = `cover-${i}`;
+              tl.addLabel(label, (i - 1) * stepDur);
+              const incoming = cards[i];
+              const panel = incoming.querySelector<HTMLElement>(".khiw-glass-panel");
+
+              tl.fromTo(
+                incoming,
+                { y: "115%", scale: 0.94, rotation: 2.5, filter: "blur(10px)" },
+                {
+                  y: 0,
+                  scale: 1,
+                  rotation: 0,
+                  filter: "blur(0px)",
+                  ease: M.easeOut,
+                  duration: stepDur,
+                },
+                label,
+              );
+
+              tl.to(
+                headlineBits(incoming),
+                { y: 0, autoAlpha: 1, stagger: 0.07, ease: M.easeOut, duration: stepDur * 0.75 },
+                `${label}+=${stepDur * 0.12}`,
+              );
+
+              tl.to(
+                panel,
+                { scale: 1, ease: "back.out(1.4)", duration: stepDur * 0.7 },
+                `${label}+=${stepDur * 0.15}`,
+              );
+
+              tl.to(
+                glassBits(incoming),
+                { y: 0, autoAlpha: 1, stagger: 0.05, ease: M.easeOut, duration: stepDur * 0.65 },
+                `${label}+=${stepDur * 0.2}`,
+              );
+
+              tl.fromTo(
+                incoming.querySelector(".khiw-accent-blob"),
+                { scale: 0.75, autoAlpha: 0 },
+                { scale: 1, autoAlpha: 1, ease: "back.out(1.6)", duration: stepDur * 0.85 },
+                label,
+              );
+
+              tl.fromTo(
+                incoming.querySelector(".khiw-decor-hero"),
+                { y: 56, scale: 0.88 },
+                { y: 0, scale: 1, ease: M.easeOut, duration: stepDur * 0.9 },
+                `${label}+=${stepDur * 0.08}`,
+              );
+
+              tl.to(
+                incoming.querySelectorAll(".khiw-squiggle"),
+                { autoAlpha: 1, x: 0, stagger: 0.06, ease: "power2.out", duration: stepDur * 0.5 },
+                `${label}+=${stepDur * 0.25}`,
+              );
+
+              for (let j = 0; j < i; j++) {
+                const depth = i - j;
+                const buried = cards[j];
+                tl.to(
+                  buried,
+                  {
+                    y: -depth * STACK_PEEK,
+                    scale: 1 - depth * STACK_SCALE,
+                    rotation: depth * -1.8,
+                    filter: `blur(${Math.min(depth * BLUR_STEP, 20)}px)`,
+                    autoAlpha: 1 - depth * 0.1,
+                    ease: M.easeInOut,
+                    duration: stepDur,
+                  },
+                  label,
+                );
+
+                tl.to(
+                  buried.querySelector(".khiw-glass-panel"),
+                  {
+                    scale: 1 - depth * 0.03,
+                    autoAlpha: Math.max(0.2, 1 - depth * 0.25),
+                    ease: "none",
+                    duration: stepDur,
+                  },
+                  label,
+                );
+
+                tl.to(
+                  headlineBits(buried),
+                  {
+                    y: -10 * depth,
+                    autoAlpha: Math.max(0.12, 1 - depth * 0.3),
+                    stagger: 0.02,
+                    ease: "none",
+                    duration: stepDur * 0.85,
+                  },
+                  label,
+                );
+
+                const buriedHero = buried.querySelector<HTMLElement>(".khiw-decor-hero");
+                const buriedBlob = buried.querySelector<HTMLElement>(".khiw-accent-blob");
+                if (buriedHero) {
+                  tl.to(
+                    buriedHero,
+                    { y: -14 * depth, scale: 1 - depth * 0.05, ease: "none", duration: stepDur },
+                    label,
+                  );
+                }
+                if (buriedBlob) {
+                  tl.to(
+                    buriedBlob,
+                    { scale: 1 - depth * 0.06, autoAlpha: 1 - depth * 0.15, ease: "none", duration: stepDur },
+                    label,
+                  );
+                }
+              }
+            }
+
+            tl.to({}, { duration: 0.35 });
+          },
         });
-
-        const stepDur = 1;
-
-        for (let i = 1; i < cards.length; i++) {
-          const label = `cover-${i}`;
-          tl.addLabel(label, (i - 1) * stepDur);
-          const incoming = cards[i];
-          const panel = incoming.querySelector<HTMLElement>(".khiw-glass-panel");
-
-          tl.fromTo(
-            incoming,
-            { y: "115%", scale: 0.94, rotation: 2.5, filter: "blur(10px)" },
-            {
-              y: 0,
-              scale: 1,
-              rotation: 0,
-              filter: "blur(0px)",
-              ease: "power3.out",
-              duration: stepDur,
-            },
-            label,
-          );
-
-          tl.to(
-            headlineBits(incoming),
-            { y: 0, autoAlpha: 1, stagger: 0.07, ease: "power3.out", duration: stepDur * 0.75 },
-            `${label}+=${stepDur * 0.12}`,
-          );
-
-          tl.to(
-            panel,
-            { scale: 1, ease: "back.out(1.4)", duration: stepDur * 0.7 },
-            `${label}+=${stepDur * 0.15}`,
-          );
-
-          tl.to(
-            glassBits(incoming),
-            { y: 0, autoAlpha: 1, stagger: 0.05, ease: "power3.out", duration: stepDur * 0.65 },
-            `${label}+=${stepDur * 0.2}`,
-          );
-
-          tl.fromTo(
-            incoming.querySelector(".khiw-accent-blob"),
-            { scale: 0.75, autoAlpha: 0 },
-            { scale: 1, autoAlpha: 1, ease: "back.out(1.6)", duration: stepDur * 0.85 },
-            label,
-          );
-
-          tl.fromTo(
-            incoming.querySelector(".khiw-decor-hero"),
-            { y: 56, scale: 0.88 },
-            { y: 0, scale: 1, ease: "power3.out", duration: stepDur * 0.9 },
-            `${label}+=${stepDur * 0.08}`,
-          );
-
-          tl.to(
-            incoming.querySelectorAll(".khiw-squiggle"),
-            { autoAlpha: 1, x: 0, stagger: 0.06, ease: "power2.out", duration: stepDur * 0.5 },
-            `${label}+=${stepDur * 0.25}`,
-          );
-
-          for (let j = 0; j < i; j++) {
-            const depth = i - j;
-            const buried = cards[j];
-            tl.to(
-              buried,
-              {
-                y: -depth * STACK_PEEK,
-                scale: 1 - depth * STACK_SCALE,
-                rotation: depth * -1.8,
-                filter: `blur(${Math.min(depth * BLUR_STEP, 20)}px)`,
-                autoAlpha: 1 - depth * 0.1,
-                ease: "power2.inOut",
-                duration: stepDur,
-              },
-              label,
-            );
-
-            tl.to(
-              buried.querySelector(".khiw-glass-panel"),
-              {
-                scale: 1 - depth * 0.03,
-                autoAlpha: Math.max(0.2, 1 - depth * 0.25),
-                ease: "none",
-                duration: stepDur,
-              },
-              label,
-            );
-
-            tl.to(
-              headlineBits(buried),
-              {
-                y: -10 * depth,
-                autoAlpha: Math.max(0.12, 1 - depth * 0.3),
-                stagger: 0.02,
-                ease: "none",
-                duration: stepDur * 0.85,
-              },
-              label,
-            );
-
-            const buriedHero = buried.querySelector<HTMLElement>(".khiw-decor-hero");
-            const buriedBlob = buried.querySelector<HTMLElement>(".khiw-accent-blob");
-            if (buriedHero) {
-              tl.to(
-                buriedHero,
-                { y: -14 * depth, scale: 1 - depth * 0.05, ease: "none", duration: stepDur },
-                label,
-              );
-            }
-            if (buriedBlob) {
-              tl.to(
-                buriedBlob,
-                { scale: 1 - depth * 0.06, autoAlpha: 1 - depth * 0.15, ease: "none", duration: stepDur },
-                label,
-              );
-            }
-          }
-        }
-
-        tl.to({}, { duration: 0.35 });
 
         cards.forEach((card, ci) => {
           const blob = card.querySelector<HTMLElement>(".khiw-accent-blob");
@@ -497,15 +493,10 @@ export function KidsHowItWorks() {
           });
         });
 
-        return () => {
-          tl.scrollTrigger?.kill();
-          tl.kill();
-        };
-      });
-
-      return () => mm.revert();
+        return pinCleanup;
+      },
     },
-    { scope: pinRef, dependencies: [mounted] },
+    [mounted],
   );
 
   return (

@@ -22,7 +22,17 @@ import {
   SparkleDoodle,
 } from "@/components/kids/kids-space-decor";
 import { KidsCourseBackdrop } from "@/components/kids/kids-course-backdrop";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import {
+  registerGsap,
+  gsap,
+  useGSAP,
+  useScrollReveal,
+  useMotionMedia,
+  scrubDrift,
+  pinnedTimeline,
+  M,
+  MQ,
+} from "@/lib/motion";
 
 registerGsap();
 
@@ -174,44 +184,46 @@ function GoalCard({
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Two width-independent queries (motion-only drift; hover+motion tilt) —
+      // neither is useMotionMedia's desktop/staticFallback pair, so the raw
+      // matchMedia scaffold stays. The drift itself folds into scrubDrift
+      // (start/end/scrub all equal to its defaults — scrub was 0.65 = M.scrub).
+      mm.add(MQ.motionOk, () => {
         const scrollDepth = isFeature ? 52 : isBanner ? 40 : 28;
 
-        gsap.fromTo(
-          root,
-          { y: scrollDepth * 0.45 },
-          {
-            y: -scrollDepth * 0.45,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.65,
-            },
-          },
-        );
+        return scrubDrift(root, {
+          from: { y: scrollDepth * 0.45 },
+          to: { y: -scrollDepth * 0.45 },
+          trigger: root,
+        });
       });
 
+      // Kept bespoke (not hoverTilt): asymmetric per-axis rotation (tiltY !=
+      // tiltX, varying per card variant), pointer listeners on the card root
+      // while tweens target the inner tilt layer (hoverTilt binds both to one
+      // element), transformPerspective 1400 (hoverTilt hardcodes 800), lift
+      // driven on move with its own 0.5s duration, plus coupled illustration/
+      // sparkle parallax followers. The `(hover: hover)` clause also has no
+      // MQ constant.
       mm.add("(hover: hover) and (prefers-reduced-motion: no-preference)", () => {
         gsap.set(tilt, { transformPerspective: 1400, force3D: true, transformOrigin: "50% 50%" });
 
-        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.55, ease: "power3.out" });
-        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.55, ease: "power3.out" });
-        const liftTo = gsap.quickTo(tilt, "y", { duration: 0.5, ease: "power3.out" });
+        const rotXTo = gsap.quickTo(tilt, "rotationX", { duration: 0.55, ease: M.easeOut });
+        const rotYTo = gsap.quickTo(tilt, "rotationY", { duration: 0.55, ease: M.easeOut });
+        const liftTo = gsap.quickTo(tilt, "y", { duration: 0.5, ease: M.easeOut });
         const illus = illusRef.current;
         const illusXTo = illus
-          ? gsap.quickTo(illus, "x", { duration: 0.65, ease: "power3.out" })
+          ? gsap.quickTo(illus, "x", { duration: 0.65, ease: M.easeOut })
           : null;
         const illusYTo = illus
-          ? gsap.quickTo(illus, "y", { duration: 0.65, ease: "power3.out" })
+          ? gsap.quickTo(illus, "y", { duration: 0.65, ease: M.easeOut })
           : null;
         const sparkle = root.querySelector<HTMLElement>(".kc-goal-sparkle");
         const sparkleXTo = sparkle
-          ? gsap.quickTo(sparkle, "x", { duration: 0.7, ease: "power3.out" })
+          ? gsap.quickTo(sparkle, "x", { duration: 0.7, ease: M.easeOut })
           : null;
         const sparkleYTo = sparkle
-          ? gsap.quickTo(sparkle, "y", { duration: 0.7, ease: "power3.out" })
+          ? gsap.quickTo(sparkle, "y", { duration: 0.7, ease: M.easeOut })
           : null;
 
         const tiltY = isFeature ? 11 : isBanner ? 9 : 8;
@@ -348,130 +360,113 @@ export function KidsCourse() {
   const triggerSub = useCallback(() => setSubPlay(true), []);
   const triggerLabel = useCallback(() => setLabelPlay(true), []);
 
-  useGSAP(
-    () => {
+  useMotionMedia(specStageRef, {
+    static: () => {
       const stage = specStageRef.current;
       if (!stage) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add("(max-width: 899px), (prefers-reduced-motion: reduce)", () => {
-        gsap.set(stage.querySelectorAll(".kc-spec-card"), {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          rotate: 0,
-        });
-        const rocket = stage.querySelector<HTMLElement>(".kc-pin-rocket");
-        if (rocket) gsap.set(rocket, { autoAlpha: 0 });
+      gsap.set(stage.querySelectorAll(".kc-spec-card"), {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        rotate: 0,
       });
+      const rocket = stage.querySelector<HTMLElement>(".kc-pin-rocket");
+      if (rocket) gsap.set(rocket, { autoAlpha: 0 });
+    },
+    desktop: () => {
+      const stage = specStageRef.current;
+      if (!stage) return;
+      const cards = gsap.utils.toArray<HTMLElement>(".kc-spec-card", stage);
+      const rocket = stage.querySelector<HTMLElement>(".kc-pin-rocket");
+      if (!cards.length) return;
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const cards = gsap.utils.toArray<HTMLElement>(".kc-spec-card", stage);
-        const rocket = stage.querySelector<HTMLElement>(".kc-pin-rocket");
-        if (!cards.length) return;
+      const hidden = { autoAlpha: 0, y: 50, scale: 0.85, rotate: -6 };
+      const shown = { autoAlpha: 1, y: 0, scale: 1, rotate: 0 };
 
-        const hidden = { autoAlpha: 0, y: 50, scale: 0.85, rotate: -6 };
-        const shown = { autoAlpha: 1, y: 0, scale: 1, rotate: 0 };
+      gsap.set(cards, hidden);
 
-        gsap.set(cards, hidden);
-
-        if (rocket) {
-          gsap.set(rocket, {
-            xPercent: -52,
-            yPercent: 78,
-            rotation: 52,
-            scale: 0.88,
-            opacity: 0,
-            transformOrigin: "50% 88%",
-          });
-        }
-
-        const revealEnd = 0.86;
-        const seg = revealEnd / CARD_COUNT;
-        const throwAt = revealEnd + 0.04;
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: stage,
-            start: "top top",
-            end: `+=${PIN_SCROLL}`,
-            pin: true,
-            scrub: 0.55,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
+      if (rocket) {
+        gsap.set(rocket, {
+          xPercent: -52,
+          yPercent: 78,
+          rotation: 52,
+          scale: 0.88,
+          opacity: 0,
+          transformOrigin: "50% 88%",
         });
+      }
 
-        if (rocket) {
-          tl.fromTo(
-            rocket,
-            { xPercent: -52, yPercent: 78, rotation: 52, scale: 0.88, opacity: 0 },
-            {
-              xPercent: 108,
-              yPercent: 14,
-              rotation: 34,
-              scale: 1,
-              opacity: 0.95,
-              ease: "power1.inOut",
-              duration: revealEnd * 0.96,
-            },
-            0,
-          );
+      const revealEnd = 0.86;
+      const seg = revealEnd / CARD_COUNT;
+      const throwAt = revealEnd + 0.04;
+
+      return pinnedTimeline({
+        trigger: stage,
+        end: `+=${PIN_SCROLL}`,
+        scrub: 0.55,
+        build: (tl) => {
+          if (rocket) {
+            tl.fromTo(
+              rocket,
+              { xPercent: -52, yPercent: 78, rotation: 52, scale: 0.88, opacity: 0 },
+              {
+                xPercent: 108,
+                yPercent: 14,
+                rotation: 34,
+                scale: 1,
+                opacity: 0.95,
+                ease: "power1.inOut",
+                duration: revealEnd * 0.96,
+              },
+              0,
+            );
+            tl.to(
+              rocket,
+              {
+                xPercent: 135,
+                yPercent: -6,
+                rotation: 28,
+                scale: 1.04,
+                opacity: 0,
+                ease: "power3.in",
+                duration: 0.1,
+              },
+              throwAt,
+            );
+          }
+
+          cards.forEach((card, i) => {
+            tl.fromTo(
+              card,
+              hidden,
+              {
+                ...shown,
+                ease: "back.out(1.6)",
+                duration: seg * 0.92,
+              },
+              i * seg,
+            );
+          });
+
+          tl.to({}, { duration: revealEnd * 0.14 }, revealEnd);
+
           tl.to(
-            rocket,
+            cards,
             {
-              xPercent: 135,
-              yPercent: -6,
-              rotation: 28,
-              scale: 1.04,
-              opacity: 0,
-              ease: "power3.in",
+              autoAlpha: 0,
+              y: -160,
+              scale: 0.9,
+              rotate: -8,
+              ease: "power4.in",
               duration: 0.1,
+              stagger: { each: 0.012, from: "start" },
             },
             throwAt,
           );
-        }
-
-        cards.forEach((card, i) => {
-          tl.fromTo(
-            card,
-            hidden,
-            {
-              ...shown,
-              ease: "back.out(1.6)",
-              duration: seg * 0.92,
-            },
-            i * seg,
-          );
-        });
-
-        tl.to({}, { duration: revealEnd * 0.14 }, revealEnd);
-
-        tl.to(
-          cards,
-          {
-            autoAlpha: 0,
-            y: -160,
-            scale: 0.9,
-            rotate: -8,
-            ease: "power4.in",
-            duration: 0.1,
-            stagger: { each: 0.012, from: "start" },
-          },
-          throwAt,
-        );
-
-        return () => {
-          tl.scrollTrigger?.kill();
-          tl.kill();
-        };
+        },
       });
-
-      return () => mm.revert();
     },
-    { scope: specStageRef },
-  );
+  });
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

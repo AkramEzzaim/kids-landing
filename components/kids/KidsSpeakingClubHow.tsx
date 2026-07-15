@@ -18,7 +18,7 @@ import {
   OrbitRing,
 } from "@/components/kids/kids-space-decor";
 import { KSC_STEPS } from "@/components/kids/_kids-speaking-club-data";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -212,7 +212,7 @@ export function KidsSpeakingClubHow() {
 
       const trackH = () => timeline.getBoundingClientRect().height;
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         gsap.set(lineFill, { scaleY: 0, transformOrigin: "top center" });
         gsap.set(cards, (i: number, el: Element) => {
           const card = el as HTMLElement;

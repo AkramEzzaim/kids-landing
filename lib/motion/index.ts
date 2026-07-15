@@ -12,6 +12,7 @@ export {
 export { useMotionMedia, type MotionMediaBranches } from "./match";
 export { scrubDrift, type ScrubDriftOpts } from "./scrub";
 export { pinnedTimeline, type PinnedTimelineOpts } from "./pin";
+export { pinnedHorizontalCarousel, type PinnedHorizontalCarouselOpts } from "./carousel";
 export { hoverTilt, type HoverTiltOpts } from "./hover";
 export { pointerParallax, type PointerParallaxOpts } from "./pointer";
 

@@ -11,7 +11,7 @@ import {
   SectionEyebrow,
 } from "@/components/kids/kids-individual-ui";
 import { KIP_FOCUS_TAGS } from "@/components/kids/_kids-individual-data";
-import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, useScrollReveal, pinnedTimeline, M, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -132,9 +132,13 @@ export function KidsIndividualTargets() {
       const quote = stack.querySelector<HTMLElement>("[data-focus-quote]");
       if (!cards.length || !quote) return;
 
+      // Raw matchMedia kept: the second branch is a width-independent
+      // "(prefers-reduced-motion: reduce)" restore (no MQ constant —
+      // MQ.staticFallback would newly fire it on mobile+motion too), so the
+      // pair doesn't fit useMotionMedia's {desktop, static} shape.
       const mm = gsap.matchMedia();
 
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.desktop, () => {
         const cardTilt = (i: number) => CARD_TILTS[i % CARD_TILTS.length] ?? 0;
 
         cards.forEach((card, i) => {
@@ -154,93 +158,83 @@ export function KidsIndividualTargets() {
         gsap.set(quote, { y: "90%", scale: 0.92, autoAlpha: 0, filter: "blur(8px)" });
 
         const stepDur = 1;
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pin,
-            start: "top top",
-            end: `+=${PIN_SCROLL}`,
-            pin: true,
-            scrub: 0.55,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
+        return pinnedTimeline({
+          trigger: pin,
+          end: `+=${PIN_SCROLL}`,
+          scrub: 0.55,
+          build: (tl) => {
+            for (let i = 1; i < cards.length; i++) {
+              const label = `focus-${i}`;
+              tl.addLabel(label, (i - 1) * stepDur);
+              const incoming = cards[i];
+
+              tl.fromTo(
+                incoming,
+                { y: "118%", scale: 0.92, rotation: 3, filter: "blur(12px)" },
+                {
+                  y: 0,
+                  scale: 1,
+                  rotation: cardTilt(i),
+                  filter: "blur(0px)",
+                  ease: M.easeOut,
+                  duration: stepDur,
+                },
+                label,
+              );
+
+              for (let j = 0; j < i; j++) {
+                const depth = i - j;
+                const buried = cards[j];
+                tl.to(
+                  buried,
+                  {
+                    y: -depth * STACK_PEEK,
+                    scale: 1 - depth * STACK_SCALE,
+                    rotation: cardTilt(j) - depth * 2,
+                    filter: `blur(${Math.min(depth * BLUR_STEP, 20)}px)`,
+                    autoAlpha: Math.max(0.15, 1 - depth * 0.14),
+                    ease: M.easeInOut,
+                    duration: stepDur,
+                  },
+                  label,
+                );
+              }
+            }
+
+            const quoteLabel = "quote";
+            tl.addLabel(quoteLabel, (cards.length - 1) * stepDur);
+
+            tl.to(
+              cards,
+              {
+                y: "-28%",
+                scale: 0.88,
+                autoAlpha: 0,
+                filter: "blur(10px)",
+                stagger: 0.04,
+                ease: "power2.in",
+                duration: stepDur * 0.72,
+              },
+              quoteLabel,
+            );
+
+            tl.fromTo(
+              quote,
+              { y: "70%", scale: 0.9, autoAlpha: 0, filter: "blur(10px)" },
+              {
+                y: 0,
+                scale: 1,
+                autoAlpha: 1,
+                filter: "blur(0px)",
+                ease: M.easeOut,
+                duration: stepDur * 0.78,
+              },
+              `${quoteLabel}+=${stepDur * 0.12}`,
+            );
+
+            tl.to({}, { duration: 0.45 });
           },
         });
-
-        for (let i = 1; i < cards.length; i++) {
-          const label = `focus-${i}`;
-          tl.addLabel(label, (i - 1) * stepDur);
-          const incoming = cards[i];
-
-          tl.fromTo(
-            incoming,
-            { y: "118%", scale: 0.92, rotation: 3, filter: "blur(12px)" },
-            {
-              y: 0,
-              scale: 1,
-              rotation: cardTilt(i),
-              filter: "blur(0px)",
-              ease: "power3.out",
-              duration: stepDur,
-            },
-            label,
-          );
-
-          for (let j = 0; j < i; j++) {
-            const depth = i - j;
-            const buried = cards[j];
-            tl.to(
-              buried,
-              {
-                y: -depth * STACK_PEEK,
-                scale: 1 - depth * STACK_SCALE,
-                rotation: cardTilt(j) - depth * 2,
-                filter: `blur(${Math.min(depth * BLUR_STEP, 20)}px)`,
-                autoAlpha: Math.max(0.15, 1 - depth * 0.14),
-                ease: "power2.inOut",
-                duration: stepDur,
-              },
-              label,
-            );
-          }
-        }
-
-        const quoteLabel = "quote";
-        tl.addLabel(quoteLabel, (cards.length - 1) * stepDur);
-
-        tl.to(
-          cards,
-          {
-            y: "-28%",
-            scale: 0.88,
-            autoAlpha: 0,
-            filter: "blur(10px)",
-            stagger: 0.04,
-            ease: "power2.in",
-            duration: stepDur * 0.72,
-          },
-          quoteLabel,
-        );
-
-        tl.fromTo(
-          quote,
-          { y: "70%", scale: 0.9, autoAlpha: 0, filter: "blur(10px)" },
-          {
-            y: 0,
-            scale: 1,
-            autoAlpha: 1,
-            filter: "blur(0px)",
-            ease: "power3.out",
-            duration: stepDur * 0.78,
-          },
-          `${quoteLabel}+=${stepDur * 0.12}`,
-        );
-
-        tl.to({}, { duration: 0.45 });
-
-        return () => {
-          tl.scrollTrigger?.kill();
-          tl.kill();
-        };
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {

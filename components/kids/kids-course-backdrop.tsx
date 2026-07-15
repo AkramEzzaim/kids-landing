@@ -3,7 +3,7 @@
 import { KidsMoon } from "@/components/kids/kids-moon";
 import { PlayfulStar } from "@/components/kids/kids-space-decor";
 import { type RefObject, useRef } from "react";
-import { registerGsap, gsap, useGSAP } from "@/lib/motion";
+import { registerGsap, gsap, useGSAP, scrubDrift, MQ } from "@/lib/motion";
 
 registerGsap();
 
@@ -69,14 +69,11 @@ export function KidsCourseBackdrop({
       const section = sectionRef.current;
       if (!section) return;
 
-      const scroll = {
-        trigger: section,
-        start: "top bottom",
-        end: "bottom top",
-        scrub: 0.9,
-        invalidateOnRefresh: true,
-      };
-
+      // Raw matchMedia kept: both branches are width-independent (the reduce
+      // branch poses the decor statically at any width; the motion branch
+      // drifts at any width) — folding onto useMotionMedia's width-gated
+      // {desktop, static} pair would change mobile behavior. The drifts
+      // themselves are scrubDrift (start/end equal its defaults).
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
@@ -91,134 +88,86 @@ export function KidsCourseBackdrop({
         gsap.set(squiggleRef.current, { xPercent: 4, opacity: 0.35 });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.motionOk, () => {
         if (moonRef.current) {
-          gsap.fromTo(
-            moonRef.current,
-            { xPercent: 88, y: "4%", rotation: -10, opacity: 0.28 },
-            {
-              xPercent: -22,
-              y: "20%",
-              rotation: 14,
-              opacity: 0.48,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.15 },
-            },
-          );
+          scrubDrift(moonRef.current, {
+            from: { xPercent: 88, y: "4%", rotation: -10, opacity: 0.28 },
+            to: { xPercent: -22, y: "20%", rotation: 14, opacity: 0.48 },
+            trigger: section,
+            scrub: 1.15,
+          });
         }
 
         if (starARef.current) {
-          gsap.fromTo(
-            starARef.current,
-            { y: 48, rotation: -8, opacity: 0.32 },
-            {
-              y: -96,
-              rotation: 28,
-              opacity: 0.55,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.35 },
-            },
-          );
+          scrubDrift(starARef.current, {
+            from: { y: 48, rotation: -8, opacity: 0.32 },
+            to: { y: -96, rotation: 28, opacity: 0.55 },
+            trigger: section,
+            scrub: 1.35,
+          });
         }
 
         if (starBRef.current) {
-          gsap.fromTo(
-            starBRef.current,
-            { y: 72, rotation: 12, opacity: 0.25 },
-            {
-              y: -64,
-              rotation: -22,
-              opacity: 0.42,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 0.75 },
-            },
-          );
+          scrubDrift(starBRef.current, {
+            from: { y: 72, rotation: 12, opacity: 0.25 },
+            to: { y: -64, rotation: -22, opacity: 0.42 },
+            trigger: section,
+            scrub: 0.75,
+          });
         }
 
         if (starCRef.current) {
-          gsap.fromTo(
-            starCRef.current,
-            { y: 36, rotation: -6, opacity: 0.22 },
-            {
-              y: -80,
-              rotation: 16,
-              opacity: 0.46,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.25 },
-            },
-          );
+          scrubDrift(starCRef.current, {
+            from: { y: 36, rotation: -6, opacity: 0.22 },
+            to: { y: -80, rotation: 16, opacity: 0.46 },
+            trigger: section,
+            scrub: 1.25,
+          });
         }
 
         if (starDRef.current) {
-          gsap.fromTo(
-            starDRef.current,
-            { y: 52, rotation: 14, opacity: 0.2 },
-            {
-              y: -56,
-              rotation: -18,
-              opacity: 0.36,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 0.9 },
-            },
-          );
+          scrubDrift(starDRef.current, {
+            from: { y: 52, rotation: 14, opacity: 0.2 },
+            to: { y: -56, rotation: -18, opacity: 0.36 },
+            trigger: section,
+            scrub: 0.9,
+          });
         }
 
         if (starERef.current) {
-          gsap.fromTo(
-            starERef.current,
-            { y: 44, rotation: -10, opacity: 0.26 },
-            {
-              y: -72,
-              rotation: 22,
-              opacity: 0.44,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.4 },
-            },
-          );
+          scrubDrift(starERef.current, {
+            from: { y: 44, rotation: -10, opacity: 0.26 },
+            to: { y: -72, rotation: 22, opacity: 0.44 },
+            trigger: section,
+            scrub: 1.4,
+          });
         }
 
         if (ringRef.current) {
-          gsap.fromTo(
-            ringRef.current,
-            { scale: 0.82, rotation: -18, opacity: 0.2 },
-            {
-              scale: 1.12,
-              rotation: 24,
-              opacity: 0.38,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.05 },
-            },
-          );
+          scrubDrift(ringRef.current, {
+            from: { scale: 0.82, rotation: -18, opacity: 0.2 },
+            to: { scale: 1.12, rotation: 24, opacity: 0.38 },
+            trigger: section,
+            scrub: 1.05,
+          });
         }
 
         if (blobRef.current) {
-          gsap.fromTo(
-            blobRef.current,
-            { xPercent: -18, y: "68%", rotation: -6, opacity: 0.14 },
-            {
-              xPercent: 22,
-              y: "58%",
-              rotation: 10,
-              opacity: 0.28,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 1.25 },
-            },
-          );
+          scrubDrift(blobRef.current, {
+            from: { xPercent: -18, y: "68%", rotation: -6, opacity: 0.14 },
+            to: { xPercent: 22, y: "58%", rotation: 10, opacity: 0.28 },
+            trigger: section,
+            scrub: 1.25,
+          });
         }
 
         if (squiggleRef.current) {
-          gsap.fromTo(
-            squiggleRef.current,
-            { xPercent: -12, y: "42%", rotation: -4, opacity: 0.22 },
-            {
-              xPercent: 18,
-              y: "36%",
-              rotation: 6,
-              opacity: 0.4,
-              ease: "none",
-              scrollTrigger: { ...scroll, scrub: 0.65 },
-            },
-          );
+          scrubDrift(squiggleRef.current, {
+            from: { xPercent: -12, y: "42%", rotation: -4, opacity: 0.22 },
+            to: { xPercent: 18, y: "36%", rotation: 6, opacity: 0.4 },
+            trigger: section,
+            scrub: 0.65,
+          });
         }
       });
 
