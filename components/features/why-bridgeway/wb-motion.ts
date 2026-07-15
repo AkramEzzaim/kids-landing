@@ -301,8 +301,12 @@ export function pinnedHorizontalScrub({
  * slowly while hovered. Desktop + motion-ok only; cards stay fully usable without it.
  */
 export function bindPillarCardMotion(shell: HTMLElement) {
-  const card = shell.querySelector<HTMLElement>("[data-pillar-card]");
-  const art = shell.querySelector<HTMLElement>("[data-pillar-art]");
+  const card =
+    shell.querySelector<HTMLElement>("[data-pillar-card]") ??
+    shell.querySelector<HTMLElement>("[data-mail-card]");
+  const art =
+    shell.querySelector<HTMLElement>("[data-pillar-art]") ??
+    shell.querySelector<HTMLElement>("[data-mail-art]");
   if (!card) return () => {};
 
   gsap.set(card, { transformPerspective: 920, transformOrigin: "50% 50%" });

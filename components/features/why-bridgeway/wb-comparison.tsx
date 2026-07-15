@@ -65,7 +65,7 @@ export function WbComparison() {
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden rounded-[var(--radius-section)] py-[clamp(80px,10vw,120px)] text-navy [background:radial-gradient(120%_80%_at_50%_100%,#b9c6ff_0%,#e7ecfb_50%,#ffffff_100%)]"
+      className="relative z-10 isolate overflow-hidden rounded-[var(--radius-section)] py-[clamp(80px,10vw,120px)] text-navy [background:radial-gradient(120%_80%_at_50%_100%,#b9c6ff_0%,#e7ecfb_50%,#ffffff_100%)]"
     >
       <PageRail className="flex flex-col gap-[clamp(28px,4vw,56px)]">
         {/* Header */}
@@ -96,7 +96,7 @@ export function WbComparison() {
          swipe. */}
       <div
         ref={cmpViewport}
-        className="relative mt-[clamp(48px,7vw,90px)] overflow-hidden py-[clamp(16px,3vw,40px)] min-[900px]:mt-0 min-[900px]:flex min-[900px]:min-h-screen min-[900px]:flex-col min-[900px]:justify-center min-[900px]:py-0"
+        className="relative mt-[clamp(48px,7vw,90px)] overflow-hidden py-[clamp(16px,3vw,40px)] min-[900px]:flex min-[900px]:min-h-screen min-[900px]:flex-col min-[900px]:justify-center min-[900px]:py-0"
       >
         <PageRail>
           {/* Legend header */}

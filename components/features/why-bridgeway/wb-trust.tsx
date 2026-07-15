@@ -1,198 +1,254 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type ComponentType } from "react";
-import { LuWorkflow, LuSun, LuBookOpen, LuBrainCircuit, LuShieldCheck } from "react-icons/lu";
+import { useRef } from "react";
+import { MediaSlot } from "@/components/core/media-slot";
 import { PageRail } from "@/components/core/page-rail";
 import { CaretScrub } from "@/components/core/caret-scrub";
 import { WbSectionHead, WbCtaRow, WB_SUBTITLE_STYLE, WB_SUBTITLE_SIZE } from "./wb-shared";
-import { useWbScrollFx } from "./wb-motion";
-import { gsap, useMotionMedia, pinnedTimeline, registerGsap } from "@/lib/motion";
+import { useWbScrollFx, bindPillarCardMotion } from "./wb-motion";
+import { gsap, useMotionMedia, registerGsap } from "@/lib/motion";
 
 registerGsap();
 
-type Tone = "lavender" | "outline" | "blue" | "navy" | "gradient";
-
-const TONE: Record<Tone, string> = {
-  lavender: "bg-white text-navy",
-  outline: "bg-white border-2 border-[#1723b2] text-navy",
-  blue: "text-white [background:linear-gradient(150deg,#2563eb_0%,#1e43cf_50%,#1723b2_100%)]",
-  navy: "text-white [background:radial-gradient(140%_120%_at_15%_0%,#00239e_0%,#111982_100%)]",
-  gradient:
-    "text-navy [background:linear-gradient(135deg,#dbe6ff_0%,#8eb0ff_48%,#3f72ff_100%)]",
-};
-
 type MailCard = {
-  title: string;
-  body: string;
-  tone: Tone;
-  icon?: ComponentType<{ className?: string }>;
+  name: string;
+  role: string;
+  quote: string;
+  avatar: string;
 };
 
+/**
+ * Structural-proof cards styled like Assistantly testimonials
+ * (https://www.assistantly.com/ “What Our Clients Say”).
+ */
 const MAIL_CARDS: MailCard[] = [
   {
-    title: "CEFR-based structure",
-    body: "Levels are organised around a recognised progression framework, so the route makes more sense.",
-    tone: "lavender",
-    icon: LuShieldCheck,
+    name: "CEFR structure",
+    role: "Recognised levels",
+    quote:
+      "Levels are organised around a recognised progression framework, so the route makes more sense from the first step.",
+    avatar: "Portrait of a focused adult learner reviewing a clear level plan",
   },
   {
-    title: "Guided flow",
-    body: "Learners are not left alone to guess the right course or level before paying.",
-    tone: "outline",
-    icon: LuWorkflow,
+    name: "Guided flow",
+    role: "Entry without guesswork",
+    quote:
+      "Learners are not left alone to guess the right course or level before paying. The path is designed before commitment.",
+    avatar: "Portrait of a mentor explaining the next learning step",
   },
   {
-    title: "Platform continuity",
-    body: "Access, materials, and follow-through stay connected between live sessions.",
-    tone: "blue",
-    icon: LuSun,
+    name: "Platform continuity",
+    role: "Between live sessions",
+    quote:
+      "Access, materials, and follow-through stay connected between live sessions, so progress does not restart every week.",
+    avatar: "Portrait of a learner using a structured online learning space",
   },
   {
-    title: "Support that feels organised",
-    body: "Parents and learners can see structure, not noise, when they need help.",
-    tone: "navy",
-    icon: LuBookOpen,
+    name: "Organised support",
+    role: "Help that feels clear",
+    quote:
+      "Parents and learners can see structure, not noise, when they need help. Support sits inside the same system.",
+    avatar: "Portrait of a parent and learner reviewing progress together",
   },
   {
-    title: "Clear product design",
-    body: "Course formats, durations, group sizes, and progression logic are defined clearly.",
-    tone: "gradient",
-    icon: LuBrainCircuit,
+    name: "Clear product design",
+    role: "Formats you can trust",
+    quote:
+      "Course formats, durations, group sizes, and progression logic are defined clearly before anyone enrolls.",
+    avatar: "Portrait of a product designer reviewing course structure",
   },
   {
-    title: "Policies that reduce friction",
-    body: "A 14-day refund policy, clear enrollment flow, and transparent course structure create more confidence before commitment.",
-    tone: "outline",
-    icon: LuShieldCheck,
+    name: "Lower friction policies",
+    role: "Confidence before pay",
+    quote:
+      "A 14-day refund policy, clear enrollment flow, and transparent course structure create more confidence before commitment.",
+    avatar: "Portrait of a calm professional deciding on a course with confidence",
   },
 ];
 
-function MailboxCard({
-  title,
-  body,
-  tone,
-  icon: Icon,
-}: MailCard) {
-  const dark = tone === "blue" || tone === "navy";
+const CARD_SHADOW = "0 12px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06)";
+
+/**
+ * Card shape from live Assistantly (.testimonial-box @ 1440):
+ * ~471×385, border-radius 24px, padding 32px, avatar 90×90 @ 16px radius.
+ * Width tracks ~82% of their 576px envelope; we keep that ratio on our 720px box.
+ */
+const DECK_TUCK = -36;
+const DECK_PEEK = 24;
+const DECK_VISIBLE = 4;
+
+function deckPose(i: number, front: number, n: number) {
+  const depth = i - front;
+  if (depth < 0) return null;
+  // Front card is deepest (lowest); cards behind peek upward (~24px like Assistantly).
+  const tip = depth % 2 === 0 ? 1 : -1;
+  const rotMag = Math.max(2.5, 8 - depth * 1.8);
+  return {
+    y: DECK_TUCK - Math.min(depth, DECK_VISIBLE) * DECK_PEEK,
+    scale: 1 - Math.min(depth, DECK_VISIBLE) * 0.024,
+    rotation: tip * rotMag,
+    autoAlpha: depth > DECK_VISIBLE ? 0 : 1,
+    filter: "blur(0px)",
+    zIndex: n - i,
+  };
+}
+
+function MailboxCard({ name, role, quote, avatar }: MailCard) {
   return (
-    <article
-      className={`wb-mail-card absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[min(92vw,400px)] flex-col justify-between gap-5 overflow-hidden rounded-[28px] p-[clamp(24px,3vw,32px)] shadow-[0_24px_60px_-24px_rgba(10,15,76,0.35)] ${TONE[tone]}`}
-    >
-      <div className="flex flex-col gap-3">
-        <p
-          className={`font-[family-name:var(--font-gotham)] text-[clamp(22px,2.4vw,30px)] font-bold leading-[1.12] tracking-[-0.02em] ${
-            dark
-              ? "text-white"
-              : tone === "gradient"
-                ? "text-navy"
-                : "bg-[linear-gradient(90deg,#0a0f4c_0%,#1723b2_100%)] bg-clip-text text-transparent"
-          }`}
-        >
-          {title}
+    <div className="wb-mail-card wb-mail-shell pointer-events-auto absolute inset-x-0 bottom-0 mx-auto w-full">
+      <article
+        data-mail-card
+        className="relative z-[1] flex min-h-[385px] flex-col rounded-[24px] bg-white p-8 will-change-transform"
+        style={{ boxShadow: CARD_SHADOW }}
+      >
+        <header className="flex items-center gap-5">
+          <div
+            data-mail-art
+            className="relative size-[90px] shrink-0 overflow-hidden rounded-[16px] will-change-transform"
+          >
+            <MediaSlot label={avatar} className="!absolute !inset-0 !aspect-auto !h-full !w-full" rounded={16} />
+          </div>
+          <div className="min-w-0">
+            <p className="font-[family-name:var(--font-gotham)] text-[20px] font-semibold leading-none tracking-[-0.01em] text-[#454545]">
+              {name}
+            </p>
+            <p className="mt-2 font-[family-name:var(--font-inter)] text-[16px] font-normal leading-none text-[#343434]">
+              {role}
+            </p>
+          </div>
+        </header>
+        <p className="mt-6 flex-1 font-[family-name:var(--font-inter)] text-[16px] font-normal leading-[1.5] text-[#343434]">
+          {quote}
         </p>
-        <p
-          className={`font-[family-name:var(--font-inter)] text-[15px] leading-[1.45] font-medium ${
-            dark ? "text-white/85" : "text-[#111982]/90"
-          }`}
-        >
-          {body}
-        </p>
-      </div>
-      {Icon ? (
-        <div className="flex justify-end">
-          <Icon
-            className={`size-10 ${dark ? "text-white/80" : "text-[#1723b2]"}`}
-            aria-hidden
-          />
-        </div>
-      ) : null}
-    </article>
+      </article>
+    </div>
   );
 }
 
-/**
- * Desktop mailbox rise: pin the stage, cards start tucked in the envelope
- * mouth and scrub upward one by one. Mobile / reduced-motion: static stack
- * above the envelope (fully readable without pin).
- */
-function bindMailboxRise(viewport: HTMLElement) {
-  const cards = gsap.utils.toArray<HTMLElement>(".wb-mail-card", viewport);
-  if (!cards.length) return () => {};
+function bindMailboxRise(track: HTMLElement, stage: HTMLElement) {
+  const shells = gsap.utils.toArray<HTMLElement>(".wb-mail-card", stage);
+  const title = stage.querySelector<HTMLElement>(".wb-mail-title");
+  const box = stage.querySelector<HTMLElement>(".wb-mail-box");
+  if (!shells.length || !title || !box) return () => {};
 
-  const n = cards.length;
-  cards.forEach((card, i) => {
-    gsap.set(card, {
-      y: 28 + i * 12,
-      scale: 1 - Math.min(i, 4) * 0.035,
-      autoAlpha: 1,
-      zIndex: n - i,
-      transformOrigin: "50% 100%",
+  const n = shells.length;
+  shells.forEach((shell, i) => {
+    const pose = deckPose(i, 0, n)!;
+    gsap.set(shell, {
+      ...pose,
+      transformOrigin: "50% 85%",
+      force3D: true,
     });
   });
+  gsap.set([stage, title, box], { autoAlpha: 1, y: 0 });
 
-  return pinnedTimeline({
-    trigger: viewport,
-    end: `+=${Math.max(2200, n * 420)}`,
-    scrub: 0.75,
-    build: (tl) => {
-      cards.forEach((card, i) => {
-        const at = i * 0.85;
-        // Rise from the pocket into full view.
-        tl.to(
-          card,
-          {
-            y: -210 - i * 18,
-            scale: 1,
-            ease: "none",
-            duration: 0.9,
-          },
-          at,
-        );
-        // Continue upward and ease out of the frame.
-        tl.to(
-          card,
-          {
-            y: -540 - i * 24,
-            scale: 0.92,
-            autoAlpha: 0.15,
-            ease: "none",
-            duration: 0.85,
-          },
-          at + 0.8,
-        );
-      });
+  const step = 1;
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: track,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: 0.7,
+      invalidateOnRefresh: true,
     },
   });
+
+  shells.forEach((shell, i) => {
+    const at = i * step;
+    const tip = i % 2 === 0 ? 1 : -1;
+
+    tl.to(
+      shell,
+      {
+        y: -420,
+        rotation: tip * -3.5,
+        scale: 1.04,
+        autoAlpha: 1,
+        filter: "blur(0px)",
+        ease: "none",
+        duration: 0.7,
+      },
+      at,
+    );
+    tl.to(
+      shell,
+      {
+        y: -900,
+        rotation: tip * -8,
+        scale: 0.98,
+        autoAlpha: 0,
+        filter: "blur(8px)",
+        ease: "none",
+        duration: 0.55,
+      },
+      at + 0.55,
+    );
+
+    for (let j = i + 1; j < n; j++) {
+      const pose = deckPose(j, i + 1, n);
+      if (!pose) continue;
+      tl.to(shells[j], { ...pose, ease: "none", duration: 0.7 }, at);
+    }
+  });
+
+  // After the last card leaves: title rises out, envelope drops away, then the
+  // sticky track ends and the next section scrolls in.
+  const exitAt = n * step + 0.15;
+  tl.to(
+    title,
+    { y: -220, autoAlpha: 0, ease: "none", duration: 0.9 },
+    exitAt,
+  );
+  tl.to(
+    box,
+    { y: 480, autoAlpha: 0, ease: "none", duration: 0.9 },
+    exitAt,
+  );
+  // Short hold so the leave finishes before sticky releases.
+  tl.to({}, { duration: 0.45 });
+
+  const hoverCleanups = shells.map((shell) => bindPillarCardMotion(shell));
+
+  return () => {
+    hoverCleanups.forEach((fn) => fn());
+    tl.scrollTrigger?.kill();
+    tl.kill();
+    gsap.set(shells, { clearProps: "all" });
+    gsap.set([stage, title, box], { clearProps: "all" });
+  };
 }
 
 export function WbTrust() {
   const ref = useWbScrollFx<HTMLElement>();
-  const mailbox = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   useMotionMedia(ref, {
-    desktop: () => (mailbox.current ? bindMailboxRise(mailbox.current) : undefined),
-    // Mobile / reduced-motion: a readable peeking stack sitting in the mouth.
+    desktop: () =>
+      track.current && stage.current ? bindMailboxRise(track.current, stage.current) : undefined,
     static: () => {
-      const root = mailbox.current;
+      const root = stage.current;
       if (!root) return;
-      const cards = gsap.utils.toArray<HTMLElement>(".wb-mail-card", root);
-      cards.forEach((card, i) => {
-        gsap.set(card, {
-          y: -36 - i * 16,
-          scale: 1 - Math.min(i, 4) * 0.03,
-          autoAlpha: i < 3 ? 1 : 0,
-          zIndex: cards.length - i,
-        });
+      const shells = gsap.utils.toArray<HTMLElement>(".wb-mail-card", root);
+      const title = root.querySelector<HTMLElement>(".wb-mail-title");
+      const box = root.querySelector<HTMLElement>(".wb-mail-box");
+      shells.forEach((shell, i) => {
+        const pose = deckPose(i, 0, shells.length);
+        if (pose) gsap.set(shell, { ...pose, transformOrigin: "50% 85%" });
       });
-      return () => gsap.set(cards, { clearProps: "all" });
+      gsap.set([root, title, box].filter(Boolean), { autoAlpha: 1, y: 0 });
+      return () => {
+        gsap.set(shells, { clearProps: "all" });
+        gsap.set([root, title, box].filter(Boolean), { clearProps: "all" });
+      };
     },
   });
 
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden rounded-[var(--radius-section)] py-[clamp(80px,10vw,120px)] text-navy [background:radial-gradient(120%_90%_at_80%_100%,#c7d0ff_0%,#eef1fb_45%,#ffffff_100%)]"
+      className="relative z-0 rounded-[var(--radius-section)] bg-[#f6f7f9] py-[clamp(80px,10vw,120px)] text-navy"
     >
       <PageRail>
         <WbSectionHead
@@ -220,36 +276,144 @@ export function WbTrust() {
         />
       </PageRail>
 
-      {/* Mailbox stage — plain block sibling so pin-spacer reserves scroll. */}
       <div
-        ref={mailbox}
-        className="relative mt-[clamp(48px,7vw,80px)] min-h-[min(92svh,820px)] min-[900px]:h-screen"
+        ref={track}
+        className="relative mt-[clamp(56px,8vw,96px)] hidden min-[900px]:block"
+        style={{ height: `${Math.max(340, MAIL_CARDS.length * 70 + 90)}vh` }}
       >
-        {/* Clip window above the envelope mouth: cards rise into view from here. */}
-        <div className="absolute inset-x-0 bottom-[clamp(150px,22vw,230px)] top-[clamp(24px,4vw,48px)] z-[1] overflow-hidden">
-          <div className="relative mx-auto h-full w-full max-w-[420px]">
-            {MAIL_CARDS.map((card) => (
-              <MailboxCard key={card.title} {...card} />
-            ))}
-          </div>
-        </div>
+        <div ref={stage} className="sticky top-0 z-0 h-screen overflow-hidden bg-[#f6f7f9]">
+          {/* Dark large title behind, same role as Assistantly “What Our Clients Say”. */}
+          <p
+            className="wb-mail-title pointer-events-none absolute top-[12%] left-1/2 z-0 w-[min(92%,920px)] -translate-x-1/2 select-none text-center font-[family-name:var(--font-gotham)] text-[clamp(56px,7.5vw,96px)] font-bold leading-[0.95] tracking-[-0.04em] text-[#2a2e33]/[0.92] will-change-transform"
+            aria-hidden
+          >
+            Trust from
+            <br />
+            structure
+          </p>
 
-        {/* Envelope front sits over the clip bottom so cards feel tucked inside. */}
-        <div
-          className="pointer-events-none absolute bottom-[clamp(8px,2vw,20px)] left-1/2 z-[2] w-[min(92vw,520px)] -translate-x-1/2"
-          aria-hidden
-        >
-          <Image
-            src="/why-bridgeway/mailbox-envelope.png"
-            alt=""
-            width={567}
-            height={487}
-            sizes="(max-width: 900px) 92vw, 520px"
-            className="h-auto w-full select-none"
-            priority={false}
-          />
+          {/*
+            Envelope layers from Assistantly assets: full back (house) → cards →
+            front pocket flaps. Soft bottom fade on the paper only (not cards).
+            After the deck empties, this whole box drops out while the title rises.
+          */}
+          <div className="wb-mail-box pointer-events-none absolute bottom-[-10%] left-1/2 z-[1] w-[min(92vw,720px)] -translate-x-1/2 will-change-transform">
+            {/* Back: full open envelope (triangle + body). */}
+            <div
+              className="relative z-0 [mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)]"
+              aria-hidden
+            >
+              <Image
+                src="/why-bridgeway/mailbox-base.png"
+                alt=""
+                width={567}
+                height={487}
+                sizes="(max-width: 900px) 92vw, 720px"
+                className="h-auto w-full select-none"
+                priority={false}
+              />
+            </div>
+
+            <div className="absolute inset-0 z-[1] overflow-visible">
+              <div className="absolute bottom-[46%] left-1/2 w-[min(82%,471px)] -translate-x-1/2">
+                <div className="relative h-[min(58svh,480px)] w-full overflow-visible">
+                  {MAIL_CARDS.map((card) => (
+                    <MailboxCard key={card.name} {...card} />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Front: pocket flaps only, above the cards. */}
+            <div
+              className="pointer-events-none absolute inset-0 z-[2] [mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_0%,#000_70%,transparent_100%)]"
+              aria-hidden
+            >
+              <Image
+                src="/why-bridgeway/mailbox-front.png"
+                alt=""
+                width={567}
+                height={487}
+                sizes="(max-width: 900px) 92vw, 720px"
+                className="h-auto w-full select-none"
+                priority={false}
+              />
+            </div>
+          </div>
+
+          <style>{`
+            .wb-mail-shell {
+              position: absolute;
+              overflow: visible;
+              --pillar-glow-x: 0px;
+              --pillar-glow-y: 0px;
+              --pillar-glow-opacity: 0;
+              --pillar-glow-rotate: 0deg;
+            }
+            .wb-mail-shell::after {
+              content: "";
+              position: absolute;
+              inset: -48px;
+              z-index: 0;
+              pointer-events: none;
+              border-radius: 40px;
+              opacity: var(--pillar-glow-opacity);
+              background: conic-gradient(
+                from 200deg at 50% 50%,
+                rgba(168, 85, 247, 0.62) 0deg,
+                rgba(236, 72, 153, 0.56) 72deg,
+                rgba(251, 146, 60, 0.5) 148deg,
+                rgba(59, 130, 246, 0.54) 228deg,
+                rgba(129, 140, 248, 0.58) 300deg,
+                rgba(168, 85, 247, 0.62) 360deg
+              );
+              filter: blur(56px);
+              transform: translate(var(--pillar-glow-x), var(--pillar-glow-y))
+                rotate(var(--pillar-glow-rotate))
+                scale(1.08);
+              will-change: transform, opacity;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .wb-mail-shell::after {
+                display: none;
+              }
+            }
+          `}</style>
         </div>
       </div>
+
+      <PageRail className="mt-10 min-[900px]:hidden">
+        <div className="flex flex-col gap-4">
+          {MAIL_CARDS.map((card) => (
+            <article
+              key={`static-${card.name}`}
+              className="rounded-[24px] bg-white p-8"
+              style={{ boxShadow: CARD_SHADOW }}
+            >
+              <header className="flex items-center gap-5">
+                <div className="relative size-[90px] shrink-0 overflow-hidden rounded-[16px]">
+                  <MediaSlot
+                    label={card.avatar}
+                    className="!absolute !inset-0 !aspect-auto !h-full !w-full"
+                    rounded={16}
+                  />
+                </div>
+                <div>
+                  <p className="font-[family-name:var(--font-gotham)] text-[20px] font-semibold leading-none text-[#454545]">
+                    {card.name}
+                  </p>
+                  <p className="mt-2 font-[family-name:var(--font-inter)] text-[16px] leading-none text-[#343434]">
+                    {card.role}
+                  </p>
+                </div>
+              </header>
+              <p className="mt-6 font-[family-name:var(--font-inter)] text-[16px] leading-[1.5] text-[#343434]">
+                {card.quote}
+              </p>
+            </article>
+          ))}
+        </div>
+      </PageRail>
     </section>
   );
 }
