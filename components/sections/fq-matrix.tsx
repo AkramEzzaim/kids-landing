@@ -25,6 +25,7 @@ export function FqMatrix() {
         trigger: wrap,
         end: "+=" + cards.length * 400,
         scrub: 1,
+        anticipatePin: 0,
         build: (tl) => {
           cards.forEach((card, i) => {
             if (i === 0) return;
