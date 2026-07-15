@@ -3,7 +3,6 @@ import { WbHero } from "@/components/features/why-bridgeway/wb-hero";
 import { WbDifference } from "@/components/features/why-bridgeway/wb-difference";
 import { WbSystem } from "@/components/features/why-bridgeway/wb-system";
 import { WbOnline } from "@/components/features/why-bridgeway/wb-online";
-import { WbQuote } from "@/components/features/why-bridgeway/wb-quote";
 import { WbProgress } from "@/components/features/why-bridgeway/wb-progress";
 import { WbTrust } from "@/components/features/why-bridgeway/wb-trust";
 import { WbComparison } from "@/components/features/why-bridgeway/wb-comparison";
@@ -23,7 +22,6 @@ export default function WhyBridgewayPage() {
       <WbDifference />
       <WbSystem />
       <WbOnline />
-      <WbQuote />
       <WbProgress />
       <WbTrust />
       <WbComparison />

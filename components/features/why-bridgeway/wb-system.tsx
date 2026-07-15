@@ -230,7 +230,7 @@ export function WbSystem() {
         >
           <div
             data-reveal
-            className="mx-auto flex w-full max-w-[1600px] items-end justify-between gap-6 px-[clamp(20px,4vw,48px)]"
+            className="mx-auto flex w-full max-w-[1600px] items-end justify-between gap-6 px-[clamp(16px,2.5vw,28px)]"
           >
             <WbTagline>The pillars of the system</WbTagline>
             <div className="flex shrink-0 gap-3 min-[900px]:hidden">
@@ -257,7 +257,7 @@ export function WbSystem() {
             <div
               ref={bentoTrack}
               data-reveal
-              className="mt-8 flex cursor-default snap-x snap-mandatory gap-12 overflow-x-auto overflow-y-visible px-[clamp(20px,4vw,48px)] py-[clamp(24px,4vw,40px)] [scroll-padding-inline:calc(50%-min(44vw,540px)/2)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[899px]:pl-[calc(50%-min(44vw,540px)/2)] max-[899px]:pr-[calc(50%-min(44vw,540px)/2)] min-[900px]:mt-[clamp(32px,4vw,56px)] min-[900px]:gap-16 min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-[clamp(28px,4vw,44px)] min-[900px]:snap-none"
+              className="mt-8 flex cursor-default snap-x snap-mandatory gap-12 overflow-x-auto overflow-y-visible px-[clamp(16px,2.5vw,28px)] py-[clamp(24px,4vw,40px)] [scroll-padding-inline:calc(50%-min(44vw,540px)/2)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[899px]:pl-[calc(50%-min(44vw,540px)/2)] max-[899px]:pr-[calc(50%-min(44vw,540px)/2)] min-[900px]:mt-[clamp(32px,4vw,56px)] min-[900px]:gap-16 min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-[clamp(28px,4vw,44px)] min-[900px]:snap-none"
             >
               {SYSTEM_CARDS.map((card) => (
                 <SystemPillarCard key={card.title} {...card} />
@@ -307,7 +307,7 @@ export function WbSystem() {
 
         <p
           data-reveal
-          className="mx-auto mt-[clamp(40px,6vw,72px)] max-w-[760px] px-[clamp(20px,4vw,48px)] text-center font-[family-name:var(--font-gotham)] text-[clamp(22px,2.6vw,36px)] font-bold leading-[1.15] text-navy"
+          className="mx-auto mt-[clamp(40px,6vw,72px)] max-w-[760px] px-[clamp(16px,2.5vw,28px)] text-center font-[family-name:var(--font-gotham)] text-[clamp(22px,2.6vw,36px)] font-bold leading-[1.15] text-navy"
         >
           <span className="bg-[linear-gradient(90deg,#111982_0%,#2563eb_100%)] bg-clip-text text-transparent">
             Bridgeway is built around that logic from the first step.
@@ -334,7 +334,7 @@ export function WbSystem() {
 
         <div
           ref={track}
-          className="mt-[clamp(40px,6vw,90px)] flex snap-x snap-mandatory gap-8 overflow-x-auto px-[clamp(20px,5vw,48px)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:px-12 min-[900px]:pb-0"
+          className="mt-[clamp(40px,6vw,90px)] flex snap-x snap-mandatory gap-8 overflow-x-auto px-[clamp(16px,2.5vw,28px)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:px-7 min-[900px]:pb-0"
         >
           {STEPS.map((s) => {
             const Icon = s.icon;

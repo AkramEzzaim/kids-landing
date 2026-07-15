@@ -128,7 +128,7 @@ export function WbComparison() {
 
         <div
           ref={cmpTrack}
-          className="mt-8 flex snap-x snap-mandatory items-start gap-6 overflow-x-auto px-[clamp(20px,5vw,48px)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:mt-10 min-[900px]:gap-8 min-[900px]:overflow-visible min-[900px]:snap-none min-[900px]:px-12 min-[900px]:pb-0"
+          className="mt-8 flex snap-x snap-mandatory items-start gap-6 overflow-x-auto px-[clamp(16px,2.5vw,28px)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:mt-10 min-[900px]:gap-8 min-[900px]:overflow-visible min-[900px]:snap-none min-[900px]:px-7 min-[900px]:pb-0"
         >
           {/* Apps */}
           <div className={`cmp-card ${CARD} flex w-[85%] shrink-0 snap-start flex-col gap-6 min-[900px]:w-[clamp(360px,30vw,460px)]`}>

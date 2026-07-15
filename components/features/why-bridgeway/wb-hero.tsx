@@ -23,7 +23,7 @@ export function WbHero() {
     <HeroDark minHeight={720} bottomRounded>
       <div
         ref={ref}
-        className="mx-auto flex max-w-[1240px] flex-col items-center px-[clamp(20px,5vw,64px)] pb-[clamp(80px,10vw,120px)] pt-[clamp(48px,7vw,88px)] text-center"
+        className="mx-auto flex max-w-[1440px] flex-col items-center px-[clamp(16px,2.5vw,28px)] pb-[clamp(80px,10vw,120px)] pt-[clamp(48px,7vw,88px)] text-center"
       >
         <div
           data-reveal
