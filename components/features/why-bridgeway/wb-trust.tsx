@@ -74,19 +74,22 @@ const CARD_SHADOW = "0 12px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23,
  * ~471×385, border-radius 24px, padding 32px, avatar 90×90 @ 16px radius.
  * Width tracks ~82% of their 576px envelope; we keep that ratio on our 720px box.
  */
-const DECK_TUCK = -36;
-const DECK_PEEK = 24;
+// Resting deck lives DOWN inside the envelope pocket: the front card peeks a
+// little above the opening, each card behind sits lower (deeper in) and is
+// hidden by the front flap (z-[2]). On scroll they rise up and out.
+const DECK_TUCK = 300; // front card's downward offset into the pocket (peeks at the opening)
+const DECK_PEEK = 30; // each deeper card sits this much LOWER (further inside)
 const DECK_VISIBLE = 4;
 
 function deckPose(i: number, front: number, n: number) {
   const depth = i - front;
   if (depth < 0) return null;
-  // Front card is deepest (lowest); cards behind peek upward (~24px like Assistantly).
+  // Front card peeks highest; cards behind tuck progressively deeper into the pocket.
   const tip = depth % 2 === 0 ? 1 : -1;
-  const rotMag = Math.max(2.5, 8 - depth * 1.8);
+  const rotMag = Math.max(1.5, 5 - depth * 1.1);
   return {
-    y: DECK_TUCK - Math.min(depth, DECK_VISIBLE) * DECK_PEEK,
-    scale: 1 - Math.min(depth, DECK_VISIBLE) * 0.024,
+    y: DECK_TUCK + Math.min(depth, DECK_VISIBLE) * DECK_PEEK,
+    scale: 1 - Math.min(depth, DECK_VISIBLE) * 0.02,
     rotation: tip * rotMag,
     autoAlpha: depth > DECK_VISIBLE ? 0 : 1,
     filter: "blur(0px)",
