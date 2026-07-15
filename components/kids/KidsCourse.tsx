@@ -11,11 +11,11 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
-import { PageRail } from "@/components/ui/page-rail";
-import { Button } from "@/components/ui/button";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { LottieIllustration } from "@/components/patterns/lottie-illustration";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { PageRail } from "@/components/core/page-rail";
+import { Button } from "@/components/core/button";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { LottieIllustration } from "@/components/core/lottie-illustration";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import {
   MissionBadge,
   SpaceStarfield,

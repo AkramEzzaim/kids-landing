@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { PageRail } from "@/components/ui/page-rail";
-import { Button } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
+import { Button } from "@/components/core/button";
+import { Eyebrow } from "@/components/core/eyebrow";
 import { DarkBandStars } from "@/components/patterns/dark-band-stars";
 import { registerGsap, gsap, useMotionMedia, pinnedTimeline } from "@/lib/motion";
 import { COURSE_MATRIX } from "./_faq-data";

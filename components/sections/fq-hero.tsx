@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import { HeroDark } from "@/components/hero-dark";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { MagneticButton } from "@/components/patterns/magnetic-button";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { MagneticButton } from "@/components/core/magnetic-button";
 import { registerGsap, useGSAP, heroReveal } from "@/lib/motion";
 import { FAQ_HERO, FAQ_CATEGORIES } from "./_faq-data";
 import { FqSearchDropdown } from "./fq-search-dropdown";

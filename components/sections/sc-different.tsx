@@ -8,9 +8,9 @@ import {
   LuCompass,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { Button } from "@/components/ui/button";
-import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
+import { IconBadge } from "@/components/core/icon-badge";
+import { Button } from "@/components/core/button";
+import { CaretRevealText, driveCaretReveal } from "@/components/core/caret-reveal";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, pinnedTimeline, M } from "@/lib/motion";
 

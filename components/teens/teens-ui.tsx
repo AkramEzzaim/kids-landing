@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/core/button";
 import { TEENS_CTAS, TEENS_COURSE_CTAS, TEENS_INTENSIVE_CTAS } from "@/components/teens/_teens-data";
 
 export const TEENS_LIGHT_SECTION =

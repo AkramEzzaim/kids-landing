@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { PageRail } from "@/components/ui/page-rail";
-import { CaretScrub } from "@/components/patterns/caret-scrub";
-import { MediaSlot } from "@/components/patterns/media-slot";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { IconBadge } from "@/components/core/icon-badge";
+import { PageRail } from "@/components/core/page-rail";
+import { CaretScrub } from "@/components/core/caret-scrub";
+import { MediaSlot } from "@/components/core/media-slot";
 import { registerGsap, gsap, ScrollTrigger, useScrollReveal, useMotionMedia, pinnedTimeline } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";

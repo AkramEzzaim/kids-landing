@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
 import { KSC_FAQ } from "@/components/kids/_kids-speaking-club-data";
 import { useScrollReveal } from "@/lib/motion";
 

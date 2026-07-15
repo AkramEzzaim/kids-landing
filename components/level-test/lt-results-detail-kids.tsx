@@ -3,8 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { PlayfulStar, SpaceStarfield, KidsStarShineStyles } from "@/components/kids/kids-space-decor";
-import { Button } from "@/components/ui/button";
-import { PageRail } from "@/components/ui/page-rail";
+import { Button } from "@/components/core/button";
+import { PageRail } from "@/components/core/page-rail";
 import { useScrollReveal } from "@/lib/motion";
 import { LT_COPY, LT_LEVEL_KIDS_MEANINGS } from "./_lt-data";
 import { LT_MOBILE } from "./_lt-mobile";

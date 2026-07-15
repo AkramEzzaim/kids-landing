@@ -9,11 +9,11 @@ import {
   LuTrendingUp,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { IconBadge } from "@/components/core/icon-badge";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 import {

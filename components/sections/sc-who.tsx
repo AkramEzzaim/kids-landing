@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/core/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, useMotionMedia, pinnedTimeline, M, ScrollTrigger } from "@/lib/motion";
-import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
-import { CaretScrub } from "@/components/patterns/caret-scrub";
+import { CaretRevealText, driveCaretReveal } from "@/components/core/caret-reveal";
+import { CaretScrub } from "@/components/core/caret-scrub";
 import { LuCheck, LuCircleCheck, LuTriangleAlert } from "react-icons/lu";
 
 registerGsap();

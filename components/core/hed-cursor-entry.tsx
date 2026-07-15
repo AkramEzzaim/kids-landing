@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { registerGsap, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
-import { applyCaretRevealProgress } from "@/components/patterns/caret-reveal";
+import { applyCaretRevealProgress } from "@/components/core/caret-reveal";
 
 registerGsap();
 

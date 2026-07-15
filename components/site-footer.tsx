@@ -12,7 +12,7 @@ import {
   FaXTwitter,
 } from "react-icons/fa6";
 import { LuMail, LuShieldCheck, LuMessagesSquare } from "react-icons/lu";
-import { PAGE_RAIL_CLASS } from "@/components/ui/page-rail";
+import { PAGE_RAIL_CLASS } from "@/components/core/page-rail";
 
 const COURSE_LINKS = [
   { label: "For your kids", href: "#" },

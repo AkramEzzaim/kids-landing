@@ -3,16 +3,16 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { HeroDark } from "@/components/hero-dark";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
 import {
   FloatingTextChips,
   type FloatPlacement,
   type TextChip,
-} from "@/components/patterns/floating-stat-chips";
-import { Button } from "@/components/ui/button";
+} from "@/components/core/floating-stat-chips";
+import { Button } from "@/components/core/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { KEC_SPEC_CHIPS } from "@/components/kids/_kids-english-course-data";
 import { useKidsRocketHeroMotion, KidsRocketHeroArt } from "@/components/kids/kids-rocket-hero-art";
 import { registerGsap, useGSAP, heroReveal } from "@/lib/motion";

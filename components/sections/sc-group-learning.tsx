@@ -22,9 +22,9 @@ import {
   LuLayers,
   LuArrowUpRight,
 } from "react-icons/lu";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { Button } from "@/components/ui/button";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { IconBadge } from "@/components/core/icon-badge";
+import { Button } from "@/components/core/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, M } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LuArrowUpRight } from "react-icons/lu";
-import { PageRail } from "@/components/ui/page-rail";
+import { PageRail } from "@/components/core/page-rail";
 import { BUILT_PAGE_GROUPS } from "@/lib/built-pages";
 
 export const metadata: Metadata = {

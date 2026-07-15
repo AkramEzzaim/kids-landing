@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { MediaSlot } from "@/components/patterns/media-slot";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { IconBadge } from "@/components/core/icon-badge";
+import { MediaSlot } from "@/components/core/media-slot";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
 import { registerGsap, gsap, useScrollReveal, useMotionMedia } from "@/lib/motion";
 import {
   BLOG_ARTICLES,

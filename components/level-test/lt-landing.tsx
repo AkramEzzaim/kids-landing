@@ -3,17 +3,17 @@
 import { useRef, useState } from "react";
 import { LuClock, LuSparkles, LuTarget } from "react-icons/lu";
 import { HeroDark } from "@/components/hero-dark";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { DarkBandStars } from "@/components/patterns/dark-band-stars";
 import {
   FloatingTextChips,
   type FloatPlacement,
   type TextChip,
-} from "@/components/patterns/floating-stat-chips";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { Button } from "@/components/ui/button";
-import { PageRail } from "@/components/ui/page-rail";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+} from "@/components/core/floating-stat-chips";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { Button } from "@/components/core/button";
+import { PageRail } from "@/components/core/page-rail";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { useGSAP, heroReveal, useScrollReveal } from "@/lib/motion";
 import { LT_COPY } from "./_lt-data";
 import { LT_MOBILE } from "./_lt-mobile";

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { Button } from "@/components/ui/button";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { Button } from "@/components/core/button";
+import { IconBadge } from "@/components/core/icon-badge";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import {
   getStartingSteps,
   type StartingStep,

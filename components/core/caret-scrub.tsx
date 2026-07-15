@@ -2,7 +2,7 @@
 
 import { useRef, type CSSProperties } from "react";
 import { registerGsap, gsap, ScrollTrigger, M, useMotionMedia } from "@/lib/motion";
-import { applyCaretRevealProgress, resetCaretRevealResting } from "@/components/patterns/caret-reveal";
+import { applyCaretRevealProgress, resetCaretRevealResting } from "@/components/core/caret-reveal";
 
 registerGsap();
 

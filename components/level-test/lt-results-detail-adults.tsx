@@ -8,9 +8,9 @@ import {
   LuSparkles,
   LuTarget,
 } from "react-icons/lu";
-import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
-import { Button } from "@/components/ui/button";
-import { PageRail } from "@/components/ui/page-rail";
+import { CaretRevealText, driveCaretReveal } from "@/components/core/caret-reveal";
+import { Button } from "@/components/core/button";
+import { PageRail } from "@/components/core/page-rail";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, useScrollReveal } from "@/lib/motion";
 import { LT_COPY } from "./_lt-data";
 import { refreshLtScrollTriggers } from "./lt-motion";

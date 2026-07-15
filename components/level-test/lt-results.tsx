@@ -2,10 +2,10 @@
 
 import { useCallback } from "react";
 import Link from "next/link";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { DarkBandStars } from "@/components/patterns/dark-band-stars";
-import { Button } from "@/components/ui/button";
-import { PageRail } from "@/components/ui/page-rail";
+import { Button } from "@/components/core/button";
+import { PageRail } from "@/components/core/page-rail";
 import { useScrollReveal } from "@/lib/motion";
 import { LT_COPY } from "./_lt-data";
 import { LT_MOBILE } from "./_lt-mobile";

@@ -1,8 +1,8 @@
 "use client";
 
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
 import { useScrollReveal } from "@/lib/motion";
 import { BLOG_FEATURED, getFeaturedArticles } from "@/components/sections/_blog-data";
 import { BlogArticleCard } from "@/components/sections/blog-ui";

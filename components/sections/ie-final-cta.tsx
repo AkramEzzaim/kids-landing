@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/patterns/magnetic-button";
-import { PageRail } from "@/components/ui/page-rail";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { Button } from "@/components/core/button";
+import { MagneticButton } from "@/components/core/magnetic-button";
+import { PageRail } from "@/components/core/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { Starfield, type Pointer } from "@/components/starfield";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, useGSAP, M } from "@/lib/motion";

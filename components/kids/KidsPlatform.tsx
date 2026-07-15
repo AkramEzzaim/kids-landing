@@ -7,8 +7,8 @@ import {
   LuLink2,
   LuSparkles,
 } from "react-icons/lu";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
 import { KidsPlatformBackdrop } from "@/components/kids/kids-platform-backdrop";
 import {
   MissionBadge,

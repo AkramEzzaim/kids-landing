@@ -2,16 +2,16 @@
 
 import { useRef, useState } from "react";
 import { HeroDark } from "@/components/hero-dark";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/patterns/magnetic-button";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { Button } from "@/components/core/button";
+import { MagneticButton } from "@/components/core/magnetic-button";
 import {
   FloatingStatChips,
   type FloatPlacement,
-} from "@/components/patterns/floating-stat-chips";
-import { MediaSlot } from "@/components/patterns/media-slot";
-import { PageRail } from "@/components/ui/page-rail";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+} from "@/components/core/floating-stat-chips";
+import { MediaSlot } from "@/components/core/media-slot";
+import { PageRail } from "@/components/core/page-rail";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import {
   getIntensiveContent,

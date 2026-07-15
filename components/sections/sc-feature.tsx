@@ -3,9 +3,9 @@
 import { useRef } from "react";
 import { LuPlay, LuCalendarDays, LuLayers, LuWallet, LuRadio } from "react-icons/lu";
 import type { IconType } from "react-icons";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import ScrollReveal from "@/components/ui/scroll-reveal";
-import { CaretScrub } from "@/components/patterns/caret-scrub";
+import { Eyebrow } from "@/components/core/eyebrow";
+import ScrollReveal from "@/components/core/scroll-reveal";
+import { CaretScrub } from "@/components/core/caret-scrub";
 import { registerGsap, gsap, useGSAP, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
 
 registerGsap();

@@ -1,10 +1,10 @@
 "use client";
 
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { IconBadge } from "@/components/core/icon-badge";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { DarkBandStars } from "@/components/patterns/dark-band-stars";
-import { PageRail } from "@/components/ui/page-rail";
+import { PageRail } from "@/components/core/page-rail";
 import {
   TEENS_STRUCTURE_MEANS,
   TEENS_STRUCTURE_SPECS,

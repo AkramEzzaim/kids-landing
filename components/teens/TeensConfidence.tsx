@@ -1,9 +1,9 @@
 "use client";
 
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { IconBadge } from "@/components/core/icon-badge";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
 import { TEENS_CONFIDENCE_POINTS } from "@/components/teens/_teens-data";
 import { TEENS_LIGHT_SECTION, TeensSectionCtas } from "@/components/teens/teens-ui";
 import { useScrollReveal } from "@/lib/motion";

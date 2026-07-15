@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PageRail } from "@/components/ui/page-rail";
-import { MagneticButton } from "@/components/patterns/magnetic-button";
-import { Button } from "@/components/ui/button";
+import { PageRail } from "@/components/core/page-rail";
+import { MagneticButton } from "@/components/core/magnetic-button";
+import { Button } from "@/components/core/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { registerGsap, gsap, ScrollTrigger, useGSAP, pinnedTimeline, scrubDrift, M } from "@/lib/motion";
-import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import { CaretRevealText, driveCaretReveal } from "@/components/core/caret-reveal";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 

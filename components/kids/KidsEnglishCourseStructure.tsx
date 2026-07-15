@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { IconType } from "react-icons";
-import { PageRail } from "@/components/ui/page-rail";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { PageRail } from "@/components/core/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { MissionBadge, SpaceStarfield } from "@/components/kids/kids-space-decor";
 import { KidsCourseBackdrop } from "@/components/kids/kids-course-backdrop";
 import { KEC_SPEC_CARDS } from "@/components/kids/_kids-english-course-data";

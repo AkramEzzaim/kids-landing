@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import type { IconType } from "react-icons";
-import { CountUp } from "@/components/patterns/count-up";
+import { CountUp } from "@/components/core/count-up";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 
 registerGsap();

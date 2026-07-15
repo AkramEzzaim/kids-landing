@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
-import { Button } from "@/components/ui/button";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
+import { Button } from "@/components/core/button";
 import { KidsHowItWorksBackdrop } from "@/components/kids/kids-how-it-works-backdrop";
 import { KidsMoon } from "@/components/kids/kids-moon";
 import { MissionBadge, SpaceStarfield } from "@/components/kids/kids-space-decor";

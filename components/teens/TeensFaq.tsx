@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { PageRail } from "@/components/ui/page-rail";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { TEENS_FAQ } from "@/components/teens/_teens-data";
 import { TEENS_LIGHT_SECTION, TeensSectionCtas } from "@/components/teens/teens-ui";
 import { useScrollReveal } from "@/lib/motion";

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { LuArrowLeft } from "react-icons/lu";
-import { PageRail } from "@/components/ui/page-rail";
+import { PageRail } from "@/components/core/page-rail";
 import { LtProgressHeader } from "./lt-progress-header";
 import { LtStepTransition } from "./lt-step-transition";
 import { getLtTheme } from "./_lt-theme";

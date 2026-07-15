@@ -1,6 +1,6 @@
 "use client";
 
-import { PageRail } from "@/components/ui/page-rail";
+import { PageRail } from "@/components/core/page-rail";
 import { LtDuoProgress } from "./lt-duo-progress";
 import type { LtTheme } from "./_lt-theme";
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PageRail } from "@/components/ui/page-rail";
-import { Button } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
+import { Button } from "@/components/core/button";
+import { Eyebrow } from "@/components/core/eyebrow";
 import { ScrollTrigger, useScrollReveal } from "@/lib/motion";
 import { FqAccordionItem } from "./fq-accordion";
 import type { FaqCategory } from "./_faq-data";

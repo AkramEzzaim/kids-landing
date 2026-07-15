@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { IconBadge } from "@/components/patterns/icon-badge";
-import { PageRail } from "@/components/ui/page-rail";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { IconBadge } from "@/components/core/icon-badge";
+import { PageRail } from "@/components/core/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
 import { registerGsap, gsap, ScrollTrigger, SplitText, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M } from "@/lib/motion";
-import { Placeholder } from "@/components/placeholder";
+import { Placeholder } from "@/components/core/placeholder";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";
 

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { LuArrowUpRight, LuClock } from "react-icons/lu";
-import { MediaSlot } from "@/components/patterns/media-slot";
-import { BorderGlow } from "@/components/ui/border-glow";
+import { MediaSlot } from "@/components/core/media-slot";
+import { BorderGlow } from "@/components/core/border-glow";
 import type { BlogArticle } from "@/components/sections/_blog-data";
 import { BLOG_GRID } from "@/components/sections/_blog-data";
 

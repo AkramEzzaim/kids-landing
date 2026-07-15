@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
-import { Button } from "@/components/ui/button";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
+import { Button } from "@/components/core/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import {
   MissionBadge,
   SpaceStarfield,

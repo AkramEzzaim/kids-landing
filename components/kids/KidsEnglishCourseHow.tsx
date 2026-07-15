@@ -2,8 +2,8 @@
 
 import { useRef, type ComponentType } from "react";
 import { LuClipboardCheck, LuUsers, LuCreditCard, LuRocket } from "react-icons/lu";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
 import { MissionBadge, OrbitRing, SpacePlanet, SpaceStarfield } from "@/components/kids/kids-space-decor";
 import { KEC_STEPS } from "@/components/kids/_kids-english-course-data";
 import { registerGsap, gsap, useGSAP, MQ } from "@/lib/motion";

@@ -2,9 +2,9 @@
 
 import { useRef } from "react";
 import { HeroDark } from "@/components/hero-dark";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { Button } from "@/components/ui/button";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { Button } from "@/components/core/button";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { useGSAP, heroReveal } from "@/lib/motion";
 

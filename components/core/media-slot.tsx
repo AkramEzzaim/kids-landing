@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Placeholder } from "@/components/placeholder";
+import { Placeholder } from "@/components/core/placeholder";
 
 /* ============================================================
    MediaSlot — ratio-locked image slot. Until a real `src` is

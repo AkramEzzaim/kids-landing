@@ -2,8 +2,8 @@
 
 import { useMemo, useRef, useState } from "react";
 import { LuArrowLeft, LuCheck } from "react-icons/lu";
-import { Button } from "@/components/ui/button";
-import { PageRail } from "@/components/ui/page-rail";
+import { Button } from "@/components/core/button";
+import { PageRail } from "@/components/core/page-rail";
 import { LtProgressHeader } from "./lt-progress-header";
 import { LtStepTransition } from "./lt-step-transition";
 import { LtKidsDecor } from "./lt-kids-decor";

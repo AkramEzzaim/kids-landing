@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LuCheck, LuMinus } from "react-icons/lu";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { PageRail } from "@/components/ui/page-rail";
-import { CaretRevealText, driveCaretReveal } from "@/components/patterns/caret-reveal";
-import { CaretScrub } from "@/components/patterns/caret-scrub";
-import { MediaSlot } from "@/components/patterns/media-slot";
-import ScrollReveal from "@/components/ui/scroll-reveal";
-import { BorderGlow } from "@/components/ui/border-glow";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
+import { CaretRevealText, driveCaretReveal } from "@/components/core/caret-reveal";
+import { CaretScrub } from "@/components/core/caret-scrub";
+import { MediaSlot } from "@/components/core/media-slot";
+import ScrollReveal from "@/components/core/scroll-reveal";
+import { BorderGlow } from "@/components/core/border-glow";
 import { registerGsap, gsap, useGSAP, useScrollReveal, useMotionMedia, pinnedTimeline, M, MQ } from "@/lib/motion";
 import { getIntensiveContent } from "@/components/sections/_intensive-data";
 import type { PageSegment } from "@/lib/page-segment";

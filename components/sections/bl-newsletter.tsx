@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { MagneticButton } from "@/components/patterns/magnetic-button";
-import { MediaSlot } from "@/components/patterns/media-slot";
-import { BorderGlow } from "@/components/ui/border-glow";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { MagneticButton } from "@/components/core/magnetic-button";
+import { MediaSlot } from "@/components/core/media-slot";
+import { BorderGlow } from "@/components/core/border-glow";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
 import { useScrollReveal } from "@/lib/motion";
 import { BLOG_NEWSLETTER } from "@/components/sections/_blog-data";
 

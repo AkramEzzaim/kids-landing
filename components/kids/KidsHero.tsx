@@ -3,15 +3,15 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { HeroDark } from "@/components/hero-dark";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
 import {
   FloatingTextChips,
   type FloatPlacement,
   type TextChip,
-} from "@/components/patterns/floating-stat-chips";
-import { Button } from "@/components/ui/button";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+} from "@/components/core/floating-stat-chips";
+import { Button } from "@/components/core/button";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import {
   LuCalendarDays,
   LuClock,

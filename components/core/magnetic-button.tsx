@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/core/button";
 import { registerGsap, gsap, useGSAP, hoverTilt } from "@/lib/motion";
 
 registerGsap();

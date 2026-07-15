@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LuLock, LuMail, LuUser } from "react-icons/lu";
-import { PageRail } from "@/components/ui/page-rail";
+import { PageRail } from "@/components/core/page-rail";
 import { LtProgressHeader } from "./lt-progress-header";
 import { LtStepTransition } from "./lt-step-transition";
 import { LtDuoButton } from "./lt-duo-button";

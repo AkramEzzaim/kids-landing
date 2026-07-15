@@ -1,8 +1,8 @@
 "use client";
 
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { MediaSlot } from "@/components/patterns/media-slot";
-import { PageRail } from "@/components/ui/page-rail";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { MediaSlot } from "@/components/core/media-slot";
+import { PageRail } from "@/components/core/page-rail";
 import { registerGsap, useScrollReveal, useMotionMedia, scrubDrift } from "@/lib/motion";
 
 registerGsap();

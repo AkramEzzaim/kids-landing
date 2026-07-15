@@ -1,7 +1,7 @@
 "use client";
 
-import { MediaSlot } from "@/components/patterns/media-slot";
-import { PageRail } from "@/components/ui/page-rail";
+import { MediaSlot } from "@/components/core/media-slot";
+import { PageRail } from "@/components/core/page-rail";
 import { registerGsap, gsap, useScrollReveal, useMotionMedia, scrubDrift } from "@/lib/motion";
 
 registerGsap();

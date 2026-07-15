@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/core/button";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { MagneticButton } from "@/components/patterns/magnetic-button";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { PageRail } from "@/components/ui/page-rail";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { MagneticButton } from "@/components/core/magnetic-button";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { PageRail } from "@/components/core/page-rail";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { KidsMoon } from "@/components/kids/kids-moon";
 import { KidComet, KidsStarShineStyles, MissionBadge, SparkleDoodle, SpaceStarfield } from "@/components/kids/kids-space-decor";
 import { registerGsap, gsap, useGSAP, useScrollReveal } from "@/lib/motion";

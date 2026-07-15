@@ -8,8 +8,8 @@ import {
   LuArrowRight,
   LuLayers,
 } from "react-icons/lu";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import ScrollReveal from "@/components/ui/scroll-reveal";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import ScrollReveal from "@/components/core/scroll-reveal";
 import { registerGsap, gsap, useGSAP } from "@/lib/motion";
 import type { PageSegment } from "@/lib/page-segment";
 import { getLevelsGroupsContent } from "@/components/sections/_levels-groups-data";

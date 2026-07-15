@@ -1,9 +1,9 @@
 "use client";
 
 import { DarkBandStars } from "@/components/patterns/dark-band-stars";
-import { HedCursorEntry } from "@/components/patterns/hed-cursor-entry";
-import { MagneticButton } from "@/components/patterns/magnetic-button";
-import { PageRail } from "@/components/ui/page-rail";
+import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
+import { MagneticButton } from "@/components/core/magnetic-button";
+import { PageRail } from "@/components/core/page-rail";
 import { TEENS_CTAS } from "@/components/teens/_teens-data";
 import { useScrollReveal } from "@/lib/motion";
 

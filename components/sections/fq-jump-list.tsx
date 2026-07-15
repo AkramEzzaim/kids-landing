@@ -1,7 +1,7 @@
 "use client";
 
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { PageRail } from "@/components/ui/page-rail";
+import { Eyebrow } from "@/components/core/eyebrow";
+import { PageRail } from "@/components/core/page-rail";
 import { FAQ_CATEGORIES } from "./_faq-data";
 import { LABEL } from "./fq-ui";
 
