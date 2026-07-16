@@ -30,8 +30,12 @@ export const M = {
  */
 export const MQ = {
   desktop: "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
+  /** ≥1200px when motion is allowed — wide-stage compositions (fanned decks). */
+  wide: "(min-width: 1200px) and (prefers-reduced-motion: no-preference)",
   desktopReduced: "(min-width: 900px) and (prefers-reduced-motion: reduce)",
   mobile: "(max-width: 899px)",
   staticFallback: "(max-width: 899px), (prefers-reduced-motion: reduce)",
+  /** Any viewport when motion is allowed. Use for sections that keep pin/scrub on mobile. */
   motionOk: "(prefers-reduced-motion: no-preference)",
+  reduced: "(prefers-reduced-motion: reduce)",
 } as const;

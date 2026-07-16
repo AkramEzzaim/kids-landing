@@ -56,8 +56,9 @@ export function WbOnline() {
   const ref = useWbScrollFx<HTMLElement>();
 
   // Device zoom (scrubbed) + cursor parallax + badges that burst on hover.
+  // Motion-ok on any viewport (including mobile).
   useMotionMedia(ref, {
-    desktop: () => {
+    motion: () => {
       const root = ref.current;
       if (!root) return;
       const laptop = root.querySelector<HTMLElement>("[data-device-img]");
@@ -185,6 +186,7 @@ export function WbOnline() {
               width={1025}
               height={1048}
               sizes="(max-width: 900px) 92vw, 920px"
+              loading="lazy"
               className="h-auto w-full"
             />
           </div>

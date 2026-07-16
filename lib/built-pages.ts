@@ -15,6 +15,12 @@ export const BUILT_PAGE_GROUPS: BuiltPageGroup[] = [
     label: "Adults",
     pages: [
       {
+        href: "/adults",
+        title: "Adults Hub",
+        description:
+          "Online English courses built for adults with real lives. Clearer levels, better speaking, and a path that fits a full schedule.",
+      },
+      {
         href: "/adults/speaking-club",
         title: "Adults Speaking Club",
         description: "Monthly speaking format for adults with some base.",

@@ -34,7 +34,7 @@ const LANGS: LangItem[] = [
 ];
 
 const headerShell =
-  "relative z-50 mx-[clamp(12px,3vw,28px)] mt-[clamp(12px,3vw,28px)] flex h-[60px] items-center justify-between gap-3 overflow-visible rounded-[20px] border border-[rgba(197,200,236,0.16)] bg-[linear-gradient(180deg,rgba(13,22,90,0.82)_0%,rgba(10,15,76,0.68)_100%)] px-[clamp(14px,3vw,28px)] backdrop-blur-[10px] md:h-[74px] md:rounded-[26px]";
+  "relative z-50 isolate mx-[clamp(12px,3vw,28px)] mt-[clamp(12px,3vw,28px)] flex h-[60px] items-center justify-between gap-3 overflow-visible rounded-[20px] border border-[rgba(197,200,236,0.16)] bg-transparent px-[clamp(14px,3vw,28px)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[20px] before:bg-[linear-gradient(180deg,rgba(13,22,90,0.82)_0%,rgba(10,15,76,0.68)_100%)] before:backdrop-blur-[12px] before:content-[''] md:h-[74px] md:rounded-[26px] md:before:rounded-[26px]";
 
 /**
  * Bridgeway site header — desktop nav + mobile drawer.

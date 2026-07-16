@@ -11,8 +11,8 @@ import { gsap, ScrollTrigger, useScrollReveal, useMotionMedia, scrubDrift } from
  *
  * Amount overridable via `data-fx-amt`. Rotation resolves to ~0 while the
  * element is centered in the viewport, so resting layout stays straight and
- * readable; the tilt only appears at the edges of the scroll transit. Desktop
- * + motion-ok only; content is fully visible without it.
+ * readable; the tilt only appears at the edges of the scroll transit. Motion-ok
+ * on any viewport; content is fully visible without it.
  */
 export function buildWbScrollFx(root: HTMLElement) {
   const els = gsap.utils.toArray<HTMLElement>("[data-fx]", root);
@@ -57,7 +57,7 @@ export function buildWbScrollFx(root: HTMLElement) {
 export function useWbScrollFx<T extends HTMLElement = HTMLElement>() {
   const ref = useScrollReveal<T>();
   useMotionMedia(ref, {
-    desktop: () => (ref.current ? buildWbScrollFx(ref.current) : undefined),
+    motion: () => (ref.current ? buildWbScrollFx(ref.current) : undefined),
   });
   return ref;
 }
@@ -67,7 +67,7 @@ export function useWbScrollFx<T extends HTMLElement = HTMLElement>() {
  * to `peak` as the section reaches the middle of its scroll transit, easing
  * back to `base` as it leaves — so it "un-scales" on the way out in either
  * direction. Scrubbed + reversible. Composes with the wrapper's `data-fx`
- * float (different transform sub-props). Desktop + motion-ok only.
+ * float (different transform sub-props). Motion-ok on any viewport.
  */
 export function deviceScaleScrub(
   el: HTMLElement,
@@ -171,49 +171,9 @@ export function badgeHoverBurst(
   };
 }
 
-/**
- * Converge-in entrance (the "Why Bridgeway" card signature): as `gridEl` scrolls
- * into view, its cards sweep in from the bottom-left / bottom-right — based on
- * which side of the grid centre each card rests on — and meet in their resting
- * positions. Scrubbed + reversible, NOT pinned (so it works for grids taller
- * than the viewport). Call inside a desktop motion branch; returns a cleanup.
- * Content is visible by default; this only hides just-in-time on desktop.
- */
-export function convergeReveal(
-  gridEl: HTMLElement,
-  cardSelector: string,
-  opts: { start?: string; end?: string; scrub?: number; distance?: number } = {},
-) {
-  const cards = gsap.utils.toArray<HTMLElement>(cardSelector, gridEl);
-  if (!cards.length) return () => {};
-  const spread = opts.distance ?? 70;
-
-  const tween = gsap.from(cards, {
-    yPercent: 65,
-    xPercent: (_i: number, el: Element) => {
-      const g = gridEl.getBoundingClientRect();
-      const c = (el as HTMLElement).getBoundingClientRect();
-      const d = c.left + c.width / 2 - (g.left + g.width / 2);
-      if (Math.abs(d) < g.width * 0.1) return 0; // near centre → straight up
-      return d < 0 ? -spread : spread; // left → bottom-left, right → bottom-right
-    },
-    autoAlpha: 0,
-    ease: "power2.out",
-    stagger: { each: 0.08, from: "edges" },
-    scrollTrigger: {
-      trigger: gridEl,
-      start: opts.start ?? "top 85%",
-      end: opts.end ?? "top 32%",
-      scrub: opts.scrub ?? 0.8,
-      invalidateOnRefresh: true,
-    },
-  });
-
-  return () => {
-    tween.scrollTrigger?.kill();
-    tween.kill();
-  };
-}
+// convergeReveal was promoted to lib/motion (shared across families);
+// re-exported here so existing `./wb-motion` imports keep working.
+export { convergeReveal } from "@/lib/motion";
 
 /**
  * Pinned horizontal scrub: pin `viewport`, translate `track` left as the user

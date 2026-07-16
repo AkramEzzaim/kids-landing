@@ -236,7 +236,7 @@ export function WbTrust() {
   const stage = useRef<HTMLDivElement>(null);
 
   useMotionMedia(ref, {
-    desktop: () =>
+    motion: () =>
       track.current && stage.current ? bindMailboxRise(track.current, stage.current) : undefined,
     static: () => {
       const root = stage.current;
@@ -289,13 +289,13 @@ export function WbTrust() {
 
       <div
         ref={track}
-        className="relative mt-[clamp(56px,8vw,96px)] hidden min-[900px]:block"
+        className="relative mt-[clamp(56px,8vw,96px)]"
         style={{ height: `${Math.max(340, MAIL_CARDS.length * 70 + 90)}vh` }}
       >
-        <div ref={stage} className="sticky top-0 z-0 h-screen overflow-hidden bg-[#f6f7f9]">
+        <div ref={stage} className="sticky top-0 z-0 h-[100svh] overflow-hidden bg-[#f6f7f9]">
           {/* Dark large title behind, same role as Assistantly “What Our Clients Say”. */}
           <p
-            className="wb-mail-title pointer-events-none absolute top-[12%] left-1/2 z-0 w-[min(92%,920px)] -translate-x-1/2 select-none text-center font-[family-name:var(--font-gotham)] text-[clamp(56px,7.5vw,96px)] font-bold leading-[0.95] tracking-[-0.04em] text-[#2a2e33]/[0.92] will-change-transform"
+            className="wb-mail-title pointer-events-none absolute top-[12%] left-1/2 z-0 w-[min(92%,920px)] -translate-x-1/2 select-none text-center font-[family-name:var(--font-gotham)] text-[clamp(40px,7.5vw,96px)] font-bold leading-[0.95] tracking-[-0.04em] text-[#2a2e33]/[0.92] will-change-transform"
             aria-hidden
           >
             Trust from
@@ -319,8 +319,8 @@ export function WbTrust() {
                 width={567}
                 height={487}
                 sizes="(max-width: 900px) 92vw, 720px"
+                loading="lazy"
                 className="h-auto w-full select-none"
-                priority={false}
               />
             </div>
 
@@ -343,8 +343,8 @@ export function WbTrust() {
                 width={567}
                 height={487}
                 sizes="(max-width: 900px) 92vw, 720px"
+                loading="lazy"
                 className="h-auto w-full select-none"
-                priority={false}
               />
             </div>
           </div>
@@ -389,38 +389,6 @@ export function WbTrust() {
           `}</style>
         </div>
       </div>
-
-      <PageRail className="mt-10 min-[900px]:hidden">
-        <div className="flex flex-col gap-4">
-          {MAIL_CARDS.map((card) => (
-            <article
-              key={`static-${card.name}`}
-              className={`flex flex-col gap-8 ${CARD_SKIN}`}
-            >
-              <header className="flex items-center gap-5">
-                <div className="relative size-[90px] shrink-0 overflow-hidden rounded-[16px]">
-                  <MediaSlot
-                    label={card.avatar}
-                    className="!absolute !inset-0 !aspect-auto !h-full !w-full"
-                    rounded={16}
-                  />
-                </div>
-                <div>
-                  <p className="font-[family-name:var(--font-inter)] text-[20px] font-semibold leading-[20px] tracking-[-0.01em] text-[#454545]">
-                    {card.name}
-                  </p>
-                  <p className="mt-2 font-[family-name:var(--font-inter)] text-[16px] font-normal leading-[16px] tracking-[-0.01em] text-[#343434]">
-                    {card.role}
-                  </p>
-                </div>
-              </header>
-              <p className="font-[family-name:var(--font-inter)] text-[20px] font-normal leading-[30px] tracking-[-0.01em] text-[#454545]">
-                {card.quote}
-              </p>
-            </article>
-          ))}
-        </div>
-      </PageRail>
     </section>
   );
 }

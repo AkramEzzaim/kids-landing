@@ -10,7 +10,19 @@ type Cleanup = void | (() => void);
 export type MotionMediaBranches = {
   /** ≥900px AND motion allowed — the animated experience. */
   desktop?: () => Cleanup;
-  /** <900px OR reduced motion — static work (rarely needed: resting = final). */
+  /**
+   * ≥1200px AND motion allowed — for compositions that need more room than
+   * the 900px line (fanned decks, wide stages). Independent of `desktop`;
+   * 900–1199px simply keeps the CSS resting layout when only `wide` is set.
+   */
+  wide?: () => Cleanup;
+  /**
+   * Any viewport AND motion allowed. Prefer this when mobile should keep the
+   * same pin/scrub/hover motion as desktop (Why Bridgeway, etc.).
+   * When set, `static` only runs under prefers-reduced-motion.
+   */
+  motion?: () => Cleanup;
+  /** Static / reduced-motion fallback (resting readable state). */
   static?: () => Cleanup;
 };
 
@@ -21,7 +33,7 @@ export type MotionMediaBranches = {
  * inherits the surrounding context's scope).
  *
  * House rule enforced by convention, checked in review: nothing may be
- * pre-hidden outside the desktop branch.
+ * pre-hidden outside the animated branch.
  */
 export function useMotionMedia(
   scope: RefObject<HTMLElement | null>,
@@ -32,8 +44,14 @@ export function useMotionMedia(
     () => {
       if (!scope.current) return;
       const mm = gsap.matchMedia();
-      if (branches.desktop) mm.add(MQ.desktop, () => branches.desktop!());
-      if (branches.static) mm.add(MQ.staticFallback, () => branches.static!());
+      if (branches.motion) {
+        mm.add(MQ.motionOk, () => branches.motion!());
+        if (branches.static) mm.add(MQ.reduced, () => branches.static!());
+      } else {
+        if (branches.desktop) mm.add(MQ.desktop, () => branches.desktop!());
+        if (branches.static) mm.add(MQ.staticFallback, () => branches.static!());
+      }
+      if (branches.wide) mm.add(MQ.wide, () => branches.wide!());
       return () => mm.revert();
     },
     { scope, dependencies: deps },

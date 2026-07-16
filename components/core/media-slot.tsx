@@ -39,6 +39,7 @@ export function MediaSlot({
           fill
           sizes="(max-width: 900px) 92vw, 50vw"
           priority={priority}
+          loading={priority ? "eager" : "lazy"}
           className="object-cover"
         />
       ) : (

@@ -135,11 +135,11 @@ export function WbDifference() {
   const [openFor, setOpenFor] = useState<number | null>(null);
   const touchX = useRef<number | null>(null);
 
-  // Desktop: pin the card; scrolling slides the WHOLE track one full slide at
-  // a time (with dwell pauses), so every slide occupies the full carousel.
-  // Mobile / reduced-motion: dots + swipe gestures drive it, CSS transitions.
+  // Pin the card; scrolling slides the WHOLE track one full slide at a time
+  // (with dwell pauses), so every slide occupies the full carousel. Motion-ok
+  // on any viewport. Reduced-motion: dots + swipe gestures, CSS transitions.
   useMotionMedia(ref, {
-    desktop: () => {
+    motion: () => {
       const el = card.current;
       const track = trackRef.current;
       if (!el || !track) return;
@@ -221,10 +221,10 @@ export function WbDifference() {
         />
       </PageRail>
 
-      {/* Showcase carousel — pinned on desktop; scroll slides the full-width
-         track. This wrapper must stay transform-free (no data-reveal): a
-         transformed ancestor becomes the containing block for ScrollTrigger's
-         pinned fixed positioning and drags the card off-rail. */}
+      {/* Showcase carousel — pinned when motion is ok; scroll slides the
+         full-width track. This wrapper must stay transform-free (no
+         data-reveal): a transformed ancestor becomes the containing block for
+         ScrollTrigger's pinned fixed positioning and drags the card off-rail. */}
       <div className="mt-[clamp(56px,8vw,120px)]">
         <div
           ref={card}
@@ -243,21 +243,24 @@ export function WbDifference() {
           }}
         >
           {/* The track: N slides side by side, each exactly one card wide.
-             GSAP owns its transform on desktop; on mobile the active slide is
-             shown by class-driven crossfade instead. */}
-          <div ref={trackRef} className="flex h-full max-[899px]:relative min-[900px]:w-[400%]">
+             GSAP owns its transform when motion is ok; reduced-motion uses a
+             class-driven crossfade instead. */}
+          <div
+            ref={trackRef}
+            className="flex h-full w-[400%] motion-reduce:relative motion-reduce:w-full"
+          >
             {SLIDES.map((s, i) => {
               const Icon = s.icon;
               const isOpen = openFor === i;
               const isActive = i === active;
-              const mobileState = isActive
-                ? "max-[899px]:opacity-100"
-                : "max-[899px]:pointer-events-none max-[899px]:opacity-0";
+              const reducedState = isActive
+                ? "motion-reduce:opacity-100"
+                : "motion-reduce:pointer-events-none motion-reduce:opacity-0";
               return (
                 <div
                   key={s.no}
                   aria-hidden={!isActive}
-                  className={`wbd-slide relative overflow-hidden min-[900px]:h-full min-[900px]:w-1/4 min-[900px]:shrink-0 max-[899px]:absolute max-[899px]:inset-0 max-[899px]:transition-opacity max-[899px]:duration-500 motion-reduce:max-[899px]:transition-none ${mobileState}`}
+                  className={`wbd-slide relative h-full w-1/4 shrink-0 overflow-hidden motion-reduce:absolute motion-reduce:inset-0 motion-reduce:w-auto motion-reduce:transition-opacity motion-reduce:duration-500 ${reducedState}`}
                 >
                   {/* Layer 1 — background image (placeholder until src lands).
                      Fill the slide: neutralise MediaSlot's default aspect-ratio

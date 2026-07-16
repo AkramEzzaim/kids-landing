@@ -88,6 +88,7 @@ function SystemPillarCard({ title, body, icon: Icon, image, imageAlt }: SystemCa
               alt={imageAlt}
               fill
               sizes="(max-width: 900px) 88vw, 540px"
+              loading="lazy"
               className="object-contain object-bottom-right"
             />
           ) : (
@@ -144,9 +145,10 @@ export function WbSystem() {
   const pillarStage = useRef<HTMLDivElement>(null);
   const sfViewport = useRef<HTMLDivElement>(null);
 
-  // Desktop: pin the pillar band; vertical scroll scrubs cards sideways (centred).
+  // Pin the pillar band; vertical scroll scrubs cards sideways (centred).
+  // Motion-ok on any viewport (including mobile).
   useMotionMedia(ref, {
-    desktop: () => {
+    motion: () => {
       const vp = pillarViewport.current;
       const stage = pillarStage.current ?? vp;
       const tr = bentoTrack.current;
@@ -161,11 +163,10 @@ export function WbSystem() {
     },
   });
 
-  // Desktop: pin the System Flow band and scrub the track sideways so the steps
-  // pass through 3-per-viewport. No rotation/tilt: the cards stay upright.
-  // Mobile / reduced-motion: the track is a native swipe carousel (buttons).
+  // Pin the System Flow band and scrub the track sideways. Motion-ok on any
+  // viewport. Reduced-motion: native swipe carousel (buttons).
   useMotionMedia(ref, {
-    desktop: () => {
+    motion: () => {
       const vp = sfViewport.current;
       const tr = track.current;
       if (!vp || !tr) return;
@@ -175,7 +176,7 @@ export function WbSystem() {
 
   // Pillar cards: 3D parallax tilt + moving colourful ::after glow on hover.
   useMotionMedia(ref, {
-    desktop: () => {
+    motion: () => {
       const root = ref.current;
       if (!root) return;
       const shells = gsap.utils.toArray<HTMLElement>(".wb-pillar-shell", root);
@@ -221,19 +222,19 @@ export function WbSystem() {
           />
       </PageRail>
 
-      {/* Pillar carousel — pinned on desktop (scroll scrubs sideways). Closing
-         line sits outside the pin viewport so System Flow stays isolated. */}
+      {/* Pillar carousel — pinned when motion is ok (scroll scrubs sideways).
+         Closing line sits outside the pin viewport so System Flow stays isolated. */}
       <div className="mt-[clamp(56px,8vw,110px)]">
         <div
           ref={pillarViewport}
-          className="relative z-[1] cursor-default overflow-visible py-[clamp(24px,6vw,48px)] min-[900px]:flex min-[900px]:h-screen min-[900px]:flex-col min-[900px]:justify-center min-[900px]:py-0"
+          className="relative z-[1] flex min-h-[100svh] cursor-default flex-col justify-center overflow-visible py-[clamp(24px,6vw,48px)] motion-reduce:min-h-0 motion-reduce:py-[clamp(24px,6vw,48px)]"
         >
           <div
             data-reveal
             className="mx-auto flex w-full max-w-[1600px] items-end justify-between gap-6 px-[clamp(16px,2.5vw,28px)]"
           >
             <WbTagline>The pillars of the system</WbTagline>
-            <div className="flex shrink-0 gap-3 min-[900px]:hidden">
+            <div className="hidden shrink-0 gap-3 motion-reduce:flex">
               <button
                 type="button"
                 aria-label="Previous pillars"
@@ -257,7 +258,7 @@ export function WbSystem() {
             <div
               ref={bentoTrack}
               data-reveal
-              className="mt-8 flex cursor-default snap-x snap-mandatory gap-12 overflow-x-auto overflow-y-visible px-[clamp(16px,2.5vw,28px)] py-[clamp(24px,4vw,40px)] [scroll-padding-inline:calc(50%-min(44vw,540px)/2)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[899px]:pl-[calc(50%-min(44vw,540px)/2)] max-[899px]:pr-[calc(50%-min(44vw,540px)/2)] min-[900px]:mt-[clamp(32px,4vw,56px)] min-[900px]:gap-16 min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-[clamp(28px,4vw,44px)] min-[900px]:snap-none"
+              className="mt-[clamp(32px,4vw,56px)] flex cursor-default gap-12 overflow-visible px-0 py-[clamp(28px,4vw,44px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:gap-16 motion-reduce:mt-8 motion-reduce:snap-x motion-reduce:snap-mandatory motion-reduce:overflow-x-auto motion-reduce:overflow-y-visible motion-reduce:px-[clamp(16px,2.5vw,28px)] motion-reduce:py-[clamp(24px,4vw,40px)] motion-reduce:[scroll-padding-inline:calc(50%-min(44vw,540px)/2)] motion-reduce:max-[899px]:pl-[calc(50%-min(44vw,540px)/2)] motion-reduce:max-[899px]:pr-[calc(50%-min(44vw,540px)/2)]"
             >
               {SYSTEM_CARDS.map((card) => (
                 <SystemPillarCard key={card.title} {...card} />
@@ -316,12 +317,11 @@ export function WbSystem() {
       </div>
 
       {/* System Flow carousel — its own plain block parent (so the pin reserves
-         scroll distance). Desktop: the whole band pins and the track scrubs
-         sideways showing 3 steps per viewport, upright (no tilt), with the
-         heading held above. Mobile: native swipe + buttons. */}
+         scroll distance). Motion-ok: the band pins and the track scrubs
+         sideways. Reduced-motion: native swipe + buttons. */}
       <div
         ref={sfViewport}
-        className="relative z-[2] mt-[clamp(72px,11vw,180px)] overflow-hidden py-[clamp(24px,6vw,48px)] min-[900px]:flex min-[900px]:h-screen min-[900px]:flex-col min-[900px]:justify-center min-[900px]:py-0"
+        className="relative z-[2] mt-[clamp(72px,11vw,180px)] flex min-h-[100svh] flex-col justify-center overflow-hidden py-[clamp(24px,6vw,48px)] motion-reduce:min-h-0"
       >
         <h2
           data-reveal
@@ -334,7 +334,7 @@ export function WbSystem() {
 
         <div
           ref={track}
-          className="mt-[clamp(40px,6vw,90px)] flex snap-x snap-mandatory gap-8 overflow-x-auto px-[clamp(16px,2.5vw,28px)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:px-7 min-[900px]:pb-0"
+          className="mt-[clamp(40px,6vw,90px)] flex gap-8 overflow-visible px-[clamp(16px,2.5vw,28px)] pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:gap-10 min-[900px]:px-7 motion-reduce:snap-x motion-reduce:snap-mandatory motion-reduce:overflow-x-auto motion-reduce:pb-2"
         >
           {STEPS.map((s) => {
             const Icon = s.icon;
@@ -371,7 +371,7 @@ export function WbSystem() {
       </div>
 
       <PageRail>
-        <div className="mt-10 flex gap-3 min-[900px]:hidden">
+        <div className="mt-10 hidden gap-3 motion-reduce:flex">
           <button
             type="button"
             aria-label="Previous steps"

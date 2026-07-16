@@ -38,9 +38,9 @@ export function WbProgress() {
   const grid = useRef<HTMLDivElement>(null);
 
   // Outcome tiles converge in from the bottom-left / bottom-right as the scatter
-  // scrolls into view. Mobile / reduced-motion: static, readable grid.
+  // scrolls into view. Motion-ok on any viewport. Reduced-motion: static grid.
   useMotionMedia(ref, {
-    desktop: () => (grid.current ? convergeReveal(grid.current, ".wb-prog-card") : undefined),
+    motion: () => (grid.current ? convergeReveal(grid.current, ".wb-prog-card") : undefined),
   });
 
   return (

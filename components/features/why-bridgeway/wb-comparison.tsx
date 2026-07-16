@@ -48,11 +48,11 @@ export function WbComparison() {
   const cmpViewport = useRef<HTMLDivElement>(null);
   const cmpTrack = useRef<HTMLDivElement>(null);
 
-  // Desktop: pin the band and scrub the comparison cards sideways, ending with
-  // the last card centred (same treatment as System Flow). Mobile / reduced-
-  // motion: native swipe carousel.
+  // Pin the band and scrub the comparison cards sideways, ending with the last
+  // card centred (same treatment as System Flow). Motion-ok on any viewport.
+  // Reduced-motion: native swipe carousel.
   useMotionMedia(ref, {
-    desktop: () =>
+    motion: () =>
       cmpViewport.current && cmpTrack.current
         ? pinnedHorizontalScrub({
             viewport: cmpViewport.current,
@@ -91,12 +91,11 @@ export function WbComparison() {
       </PageRail>
 
       {/* Comparison carousel — its own plain block parent (so the pin reserves
-         scroll distance). Desktop: the band pins, the legend is held, and the
-         cards scrub sideways ending with the last card centred. Mobile: native
-         swipe. */}
+         scroll distance). Motion-ok: the band pins and cards scrub sideways.
+         Reduced-motion: native swipe. */}
       <div
         ref={cmpViewport}
-        className="relative mt-[clamp(48px,7vw,90px)] overflow-hidden py-[clamp(16px,3vw,40px)] min-[900px]:flex min-[900px]:min-h-screen min-[900px]:flex-col min-[900px]:justify-center min-[900px]:py-0"
+        className="relative mt-[clamp(48px,7vw,90px)] flex min-h-[100svh] flex-col justify-center overflow-hidden py-[clamp(16px,3vw,40px)] motion-reduce:min-h-0"
       >
         <PageRail>
           {/* Legend header */}
@@ -128,7 +127,7 @@ export function WbComparison() {
 
         <div
           ref={cmpTrack}
-          className="mt-8 flex snap-x snap-mandatory items-start gap-6 overflow-x-auto px-[clamp(16px,2.5vw,28px)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:mt-10 min-[900px]:gap-8 min-[900px]:overflow-visible min-[900px]:snap-none min-[900px]:px-7 min-[900px]:pb-0"
+          className="mt-10 flex items-start gap-6 overflow-visible px-[clamp(16px,2.5vw,28px)] pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:gap-8 min-[900px]:px-7 motion-reduce:mt-8 motion-reduce:snap-x motion-reduce:snap-mandatory motion-reduce:overflow-x-auto motion-reduce:pb-2"
         >
           {/* Apps */}
           <div className={`cmp-card ${CARD} flex w-[85%] shrink-0 snap-start flex-col gap-6 min-[900px]:w-[clamp(360px,30vw,460px)]`}>

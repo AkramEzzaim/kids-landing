@@ -11,6 +11,7 @@ export {
 } from "./reveal";
 export { useMotionMedia, type MotionMediaBranches } from "./match";
 export { scrubDrift, type ScrubDriftOpts } from "./scrub";
+export { convergeReveal } from "./converge";
 export { pinnedTimeline, type PinnedTimelineOpts } from "./pin";
 export { pinnedHorizontalCarousel, type PinnedHorizontalCarouselOpts } from "./carousel";
 export { hoverTilt, type HoverTiltOpts } from "./hover";
