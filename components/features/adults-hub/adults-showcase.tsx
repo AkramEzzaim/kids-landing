@@ -9,14 +9,14 @@ registerGsap();
 /**
  * Muse-style hero showcase (ref: ~/references/web-development-portfolio,
  * js/hero.js + .hero-img-holder): a full-viewport section right after the
- * hero. On desktop the video card starts small, tilted, and lifted up into
+ * hero. When motion is allowed the video card starts small, tilted, and lifted up into
  * the hero's empty lower half (painting above the starfield but under the
  * hero's z-[2] text), then grows out on scroll progression — y/scale/rotation
  * mapped linearly to the section's approach — until it fills this frame.
  *
  * Resting state = final state: the card's CSS rest is the assembled
- * full-size frame; the tucked pose is applied only inside the desktop motion
- * branch, so mobile / reduced-motion / no-JS render a normal video section.
+ * full-size frame; the tucked pose is applied only inside the motion
+ * branch, so reduced-motion / no-JS render a normal video section.
  */
 const POSE = { y: -85, scale: 0.25, rot: -15 };
 
@@ -25,7 +25,7 @@ export function AdultsShowcase() {
   const card = useRef<HTMLDivElement>(null);
 
   useMotionMedia(section, {
-    desktop: () => {
+    motion: () => {
       const sec = section.current;
       const el = card.current;
       if (!sec || !el) return;

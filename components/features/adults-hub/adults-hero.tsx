@@ -2,6 +2,7 @@
 
 import { HeroDark } from "@/components/shells/hero-dark";
 import { Button } from "@/components/core/button";
+import { SplitText, TITLE_SPLIT, SUB_SPLIT } from "@/components/core/split-text";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { gsap, useScrollReveal, useMotionMedia } from "@/lib/motion";
 
@@ -18,7 +19,7 @@ export function AdultsHero() {
   // Scrubbed + reversible; targets the container, so it never fights the
   // per-child [data-reveal] entrance.
   useMotionMedia(ref, {
-    desktop: () => {
+    motion: () => {
       const el = ref.current;
       const hero = el?.closest<HTMLElement>(".hero-dark");
       if (!el || !hero) return;
@@ -47,25 +48,27 @@ export function AdultsHero() {
         ref={ref}
         className="mx-auto flex w-full max-w-[1440px] flex-col items-center px-[clamp(16px,2.5vw,28px)] pb-[clamp(96px,12vw,160px)] pt-[clamp(40px,6vw,72px)] text-center"
       >
-        <h1
-          data-reveal
-          className="font-[family-name:var(--font-gotham)] text-[clamp(40px,7.5vw,92px)] font-bold leading-[1.04] tracking-[-0.02em] [text-wrap:balance]"
-        >
-          <span className="block bg-[linear-gradient(180deg,#ffffff_0%,#e2e6f7_100%)] bg-clip-text text-transparent">
-            Online English courses built
-          </span>
-          <span className="block bg-[linear-gradient(180deg,#c9cfeb_0%,#8d96c4_100%)] bg-clip-text text-transparent">
-            for adults with real lives
-          </span>
+        <h1 className="font-[family-name:var(--font-gotham)] text-[clamp(40px,7.5vw,92px)] font-bold leading-[1.04] tracking-[-0.02em]">
+          <SplitText
+            {...TITLE_SPLIT}
+            tag="span"
+            text="Online English courses built"
+            className="block bg-[linear-gradient(180deg,#ffffff_0%,#e2e6f7_100%)] bg-clip-text text-transparent"
+          />
+          <SplitText
+            {...TITLE_SPLIT}
+            tag="span"
+            text="for adults with real lives"
+            className="block bg-[linear-gradient(180deg,#c9cfeb_0%,#8d96c4_100%)] bg-clip-text text-transparent"
+          />
         </h1>
 
-        <p
-          data-reveal
+        <SplitText
+          {...SUB_SPLIT}
+          tag="p"
+          text="For adults who want clearer levels, better speaking, and a learning path that works around work, goals, and a full schedule."
           className="mt-[clamp(22px,2.8vw,34px)] max-w-[620px] font-[family-name:var(--font-inter)] text-[clamp(15px,1.9vw,18px)] leading-[1.65] text-[#b7bfe2]"
-        >
-          For adults who want clearer levels, better speaking, and a learning
-          path that works around work, goals, and a full schedule.
-        </p>
+        />
 
         <div
           data-reveal

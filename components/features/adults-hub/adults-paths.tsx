@@ -19,6 +19,7 @@ import {
 import { PageRail } from "@/components/core/page-rail";
 import { Button } from "@/components/core/button";
 import { BorderGlow } from "@/components/core/border-glow";
+import { SplitText, TITLE_SPLIT, SUB_SPLIT } from "@/components/core/split-text";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import { gsap, useScrollReveal, useMotionMedia, convergeReveal } from "@/lib/motion";
 
@@ -258,7 +259,7 @@ export function AdultsPaths() {
   // progression (scrubbed + reversible — the house card signature), plus the
   // hover spin-glow binding per card.
   useMotionMedia(section, {
-    desktop: () => {
+    motion: () => {
       if (!grid.current) return;
       const cleanups: (() => void)[] = [convergeReveal(grid.current, ".ap-card")];
       gsap.utils
@@ -276,19 +277,17 @@ export function AdultsPaths() {
       <PageRail>
         {/* Header — scrub-linked reveal */}
         <div ref={head} className="flex flex-col items-start gap-[clamp(20px,2.6vw,30px)]">
-          <h2
-            data-reveal
-            className="font-[family-name:var(--font-gotham)] text-[clamp(44px,7.5vw,88px)] font-bold leading-[0.98] tracking-[-0.03em]"
-          >
-            <span className="block text-navy">Structured</span>
-            <span className="block text-[#2563eb]">Adult Paths</span>
+          <h2 className="font-[family-name:var(--font-gotham)] text-[clamp(44px,7.5vw,88px)] font-bold leading-[0.98] tracking-[-0.03em]">
+            <SplitText {...TITLE_SPLIT} tag="span" textAlign="left" text="Structured" className="block text-navy" />
+            <SplitText {...TITLE_SPLIT} tag="span" textAlign="left" text="Adult Paths" className="block text-[#2563eb]" />
           </h2>
-          <p
-            data-reveal
+          <SplitText
+            {...SUB_SPLIT}
+            tag="p"
+            textAlign="left"
+            text="Precisely engineered programs designed for professional progress."
             className="font-[family-name:var(--font-inter)] text-[clamp(14px,1.3vw,16px)] leading-[1.6] text-text-muted"
-          >
-            Precisely engineered programs designed for professional progress.
-          </p>
+          />
           <div data-reveal className="flex flex-wrap gap-3">
             <Button variant="primary" icon={<LuArrowRight className="size-[1.1em]" aria-hidden />}>
               Get started

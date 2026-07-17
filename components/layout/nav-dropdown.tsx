@@ -23,13 +23,14 @@ export type ListItem = {
 export type LangItem = { code: string; name: string };
 
 type Props =
-  | { label: string; variant: "list"; items: ListItem[]; width?: number; compactRight?: boolean }
-  | { label: string; variant: "language"; items: LangItem[]; width?: number; compactRight?: boolean };
+  | { label: string; variant: "list"; items: ListItem[]; width?: number; compactRight?: boolean; theme?: "dark" | "light" }
+  | { label: string; variant: "language"; items: LangItem[]; width?: number; compactRight?: boolean; theme?: "dark" | "light" };
 
 type PanelPos = { top: number; left: number };
 
 export function NavDropdown(props: Props) {
   const { label, variant, width, compactRight } = props;
+  const theme = props.theme ?? "dark";
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [pos, setPos] = useState<PanelPos | null>(null);
@@ -91,6 +92,7 @@ export function NavDropdown(props: Props) {
       role="menu"
       aria-hidden={!show}
       data-variant={variant}
+      data-theme={theme}
       className={`bw-nav-panel${show ? " is-open" : ""}`}
       style={{
         top: pos?.top ?? 0,
@@ -169,6 +171,7 @@ export function NavDropdown(props: Props) {
       ref={rootRef}
       className="bw-nav-dropdown"
       data-variant={variant}
+      data-theme={theme}
       onMouseEnter={openNow}
       onMouseLeave={closeSoon}
     >

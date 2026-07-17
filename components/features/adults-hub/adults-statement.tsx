@@ -22,9 +22,9 @@ registerGsap();
  * as they cross the viewport, and a small supporting line sits centered
  * below.
  *
- * Resting state = final state: the desktop nowrap/absolute layout only
- * applies under `min-[900px]:motion-safe:`, so mobile / reduced-motion /
- * no-JS render the stacked centered statement block, doodles fully drawn.
+ * Resting state = final state: the nowrap/absolute travel layout only
+ * applies under `motion-safe:` (all viewports), so reduced-motion / no-JS
+ * render the stacked centered statement block, doodles fully drawn.
  */
 
 type DoodleKind = "arrowStart" | "ring" | "bubble" | "strike" | "arrowEnd";
@@ -76,7 +76,7 @@ const DOODLES: Record<DoodleKind, React.ReactNode> = {
       viewBox="0 0 386 127"
       fill="none"
       aria-hidden
-      className="as-draw absolute bottom-[82%] right-[62%] hidden w-[2.4em] rotate-[6deg] text-[#2563eb] min-[900px]:motion-safe:block"
+      className="as-draw absolute bottom-[82%] right-[62%] hidden w-[2.4em] rotate-[6deg] text-[#2563eb] motion-safe:block"
     >
       <path
         d="M2 123C9 35.9999 84.5 17 124 25.9999C217.764 47.3635 207 115 177.5 123C105.777 142.45 110.737 1.99991 232.5 2C310.5 2.00006 366.5 79 376 118"
@@ -116,7 +116,7 @@ const DOODLES: Record<DoodleKind, React.ReactNode> = {
       viewBox="0 0 64 56"
       fill="none"
       aria-hidden
-      className="as-pop absolute bottom-[88%] left-[62%] hidden w-[0.85em] -rotate-6 text-[#2563eb] min-[900px]:motion-safe:block"
+      className="as-pop absolute bottom-[88%] left-[62%] hidden w-[0.85em] -rotate-6 text-[#2563eb] motion-safe:block"
     >
       <path
         d="M32 4C15 4 4 13 4 24C4 32 10 38 19 40L15 50L29 41C46 41 60 34 60 23C60 12 48 4 32 4Z"
@@ -157,7 +157,7 @@ const DOODLES: Record<DoodleKind, React.ReactNode> = {
       viewBox="0 0 140 127"
       fill="none"
       aria-hidden
-      className="as-draw absolute left-[104%] top-[30%] hidden w-[1.4em] text-[#2563eb] min-[900px]:motion-safe:block"
+      className="as-draw absolute left-[104%] top-[30%] hidden w-[1.4em] text-[#2563eb] motion-safe:block"
     >
       <path
         d="M2.03125 2.42188C100.469 2.42188 130.156 52.4219 118.437 125.078"
@@ -183,7 +183,7 @@ export function AdultsStatement() {
   const track = useRef<HTMLDivElement>(null);
 
   useMotionMedia(section, {
-    desktop: () => {
+    motion: () => {
       const frameEl = frame.current;
       const trackEl = track.current;
       if (!frameEl || !trackEl) return;
@@ -326,7 +326,7 @@ export function AdultsStatement() {
       {/* Pinned frame — 100svh stage on desktop motion, normal flow otherwise */}
       <div
         ref={frame}
-        className="relative px-6 py-[clamp(110px,15vw,200px)] min-[900px]:motion-safe:h-[100svh] min-[900px]:motion-safe:overflow-hidden min-[900px]:motion-safe:px-0 min-[900px]:motion-safe:py-0"
+        className="relative px-6 py-[clamp(110px,15vw,200px)] motion-safe:h-[100svh] motion-safe:overflow-hidden motion-safe:px-0 motion-safe:py-0"
       >
         {/* Animated glow field — sits behind the track */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -337,18 +337,18 @@ export function AdultsStatement() {
         {/* Track — gsap owns x; the giant nowrap line lives here */}
         <div
           ref={track}
-          className="relative z-[1] min-[900px]:motion-safe:absolute min-[900px]:motion-safe:top-1/2 min-[900px]:motion-safe:-translate-y-1/2 min-[900px]:motion-safe:whitespace-nowrap min-[900px]:motion-safe:will-change-transform"
+          className="relative z-[1] motion-safe:absolute motion-safe:top-1/2 motion-safe:-translate-y-1/2 motion-safe:whitespace-nowrap motion-safe:will-change-transform"
         >
           <h2
             aria-label={STATEMENT}
-            className="mx-auto max-w-[820px] text-center font-[family-name:var(--font-gotham)] text-[clamp(30px,4.4vw,54px)] font-bold leading-[1.28] tracking-[-0.02em] min-[900px]:motion-safe:max-w-none min-[900px]:motion-safe:text-[9vw] min-[900px]:motion-safe:font-black min-[900px]:motion-safe:leading-none min-[900px]:motion-safe:tracking-[-0.03em]"
+            className="mx-auto max-w-[820px] text-center font-[family-name:var(--font-gotham)] text-[clamp(30px,4.4vw,54px)] font-bold leading-[1.28] tracking-[-0.02em] motion-safe:max-w-none motion-safe:text-[9vw] motion-safe:font-black motion-safe:leading-none motion-safe:tracking-[-0.03em]"
           >
             {/* Separator spaces live BETWEEN spans — a trailing space inside
                 an inline-block is trimmed by line-end whitespace collapsing. */}
             {TONED_PHRASES.map((words, pi) => (
               <Fragment key={pi}>
                 {pi > 0 ? " " : null}
-                <span aria-hidden className="block min-[900px]:motion-safe:inline">
+                <span aria-hidden className="block motion-safe:inline">
                   {words.map((word, wi) => (
                     <Fragment key={word.text + wi}>
                       {wi > 0 ? " " : null}
@@ -369,7 +369,7 @@ export function AdultsStatement() {
         </div>
 
         {/* Supporting line — centered under the track (Clio bottom-text) */}
-        <div className="relative mt-[clamp(28px,4vw,40px)] text-center min-[900px]:motion-safe:absolute min-[900px]:motion-safe:left-1/2 min-[900px]:motion-safe:top-1/2 min-[900px]:motion-safe:z-20 min-[900px]:motion-safe:mt-0 min-[900px]:motion-safe:w-max min-[900px]:motion-safe:max-w-[560px] min-[900px]:motion-safe:-translate-x-1/2 min-[900px]:motion-safe:translate-y-[9em]">
+        <div className="relative mt-[clamp(28px,4vw,40px)] text-center motion-safe:absolute motion-safe:left-1/2 motion-safe:top-1/2 motion-safe:z-20 motion-safe:mt-0 motion-safe:w-[min(560px,88vw)] motion-safe:-translate-x-1/2 motion-safe:translate-y-[9em]">
           <p className="mx-auto max-w-[560px] font-[family-name:var(--font-inter)] text-[clamp(14px,1.3vw,17px)] leading-[1.55] text-text-muted">
             A learning path that works around work, goals, and a full schedule.
           </p>

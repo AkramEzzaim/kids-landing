@@ -1,79 +1,129 @@
 "use client";
 
 import { useState } from "react";
-import { LuPlus } from "react-icons/lu";
-import { Eyebrow } from "@/components/core/eyebrow";
-import { PageRail } from "@/components/core/page-rail";
-import { HedCursorEntry } from "@/components/core/hed-cursor-entry";
-import { KIDS_FAQ } from "@/components/features/kids-hub/_kids-data";
-import { useScrollReveal } from "@/lib/motion";
+import SplitText from "./split-text";
+
+/*
+ * FAQ — ported from AkramEzzaim/kids-landing (src/app/FAQSection.tsx).
+ * Accordion with SplitText title reveal. Styles in kids-hub.css.
+ */
+type FAQItem = {
+  question: string;
+  answer: string;
+  emphasis?: string;
+};
+
+const faqs: FAQItem[] = [
+  {
+    question: "What age is this for?",
+    answer: "Younger learners, grouped by age and level, not age alone.",
+  },
+  {
+    question: "How do you decide the right group?",
+    answer: "By age, level, and best-fit availability.",
+  },
+  {
+    question: "Course at a glance?",
+    answer: "8 weeks · 3 classes/week · 60 min · groups of 5–8 · 2990 MDL.",
+  },
+  {
+    question: "Can we get help before enrolling?",
+    answer: "Yes. Use Talk to Us and we'll guide the next step.",
+    emphasis: "Talk to Us",
+  },
+];
 
 export function KidsFaq() {
-  const ref = useScrollReveal<HTMLElement>();
-  const [open, setOpen] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section
-      ref={ref}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden rounded-[var(--radius-section)] bg-[linear-gradient(180deg,#eef1f8_0%,#e6ebf6_100%)] py-[clamp(96px,12vw,150px)] text-navy"
-    >
-      <PageRail className="relative z-[1] max-w-[860px]">
-        <div data-reveal className="max-w-[640px]">
-          <div className="mb-4">
-            <Eyebrow tick={false}>Questions</Eyebrow>
+    <section className="faq-section" aria-labelledby="faq-title">
+      <div className="faq-shell">
+        <div className="faq-content">
+          <div className="faq-intro">
+            <p className="faq-eyebrow">Questions</p>
+            <h2
+              id="faq-title"
+              aria-label="A few clear answers before you decide."
+            >
+              <SplitText
+                tag="span"
+                text={"A few clear answers\nbefore you\ndecide."}
+                className="faq-title-split"
+                delay={22}
+                duration={0.72}
+                ease="power3.out"
+                splitType="lines, chars"
+                from={{ opacity: 0, y: 34, filter: "blur(11px)" }}
+                to={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                threshold={0.18}
+                rootMargin="-40px"
+                textAlign="left"
+              />
+            </h2>
+            <p>
+              If the structure already feels right, go straight to Get Started.
+            </p>
           </div>
-          <HedCursorEntry
-            lead="A few clear answers before you "
-            accent="decide."
-            size="clamp(28px, 4vw, 46px)"
-          />
-          <p className="mt-4 font-[family-name:var(--font-inter)] text-[clamp(15px,1.5vw,17px)] leading-[1.6] text-[var(--color-text-muted)]">
-            If the structure already feels right, go straight to Get Started.
-          </p>
-        </div>
 
-        <ul className="mt-[clamp(36px,4vw,52px)] m-0 flex list-none flex-col gap-3 p-0">
-          {KIDS_FAQ.map((item, i) => {
-            const isOpen = open === i;
-            return (
-              <li
-                key={item.q}
-                data-reveal
-                className="overflow-hidden rounded-[18px] border border-[rgba(10,15,76,0.08)] bg-white/80 backdrop-blur-sm"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+          <div className="faq-list">
+            {faqs.map((faq, index) => {
+              const isOpen = openIndex === index;
+              const answerId = `faq-answer-${index}`;
+              const questionId = `faq-question-${index}`;
+
+              return (
+                <article
+                  className={`faq-item${isOpen ? " is-open" : ""}`}
+                  key={faq.question}
                 >
-                  <span className="font-[family-name:var(--font-gotham)] text-[clamp(15px,1.6vw,18px)] font-bold text-navy">
-                    {item.q}
-                  </span>
-                  <span
-                    className={`grid size-7 shrink-0 place-items-center rounded-full bg-[rgba(37,99,235,0.08)] text-primary transition-transform duration-300 ${
-                      isOpen ? "rotate-45" : "rotate-0"
-                    }`}
+                  <h3 className="faq-question">
+                    <button
+                      id={questionId}
+                      className="faq-question-button"
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={() =>
+                        setOpenIndex((current) =>
+                          current === index ? null : index,
+                        )
+                      }
+                    >
+                      <span>{faq.question}</span>
+                      <span className="faq-toggle" aria-hidden="true">
+                        <span />
+                        <span />
+                      </span>
+                    </button>
+                  </h3>
+
+                  <div
+                    className="faq-answer"
+                    id={answerId}
+                    aria-hidden={!isOpen}
+                    role="region"
+                    aria-labelledby={questionId}
                   >
-                    <LuPlus className="size-[15px]" strokeWidth={2.5} aria-hidden />
-                  </span>
-                </button>
-                <div
-                  className={`grid transition-all duration-300 ease-out ${
-                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="px-6 pb-5 font-[family-name:var(--font-inter)] text-[15px] leading-[1.6] text-[var(--color-text-muted)]">
-                      {item.a}
-                    </p>
+                    <div className="faq-answer-inner">
+                      <p>
+                        {faq.emphasis ? (
+                          <>
+                            Yes. Use <em>{faq.emphasis}</em>{" "}
+                            and we&apos;ll guide the next step.
+                          </>
+                        ) : (
+                          faq.answer
+                        )}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </PageRail>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

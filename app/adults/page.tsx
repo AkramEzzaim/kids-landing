@@ -5,6 +5,9 @@ import { AdultsPaths } from "@/components/features/adults-hub/adults-paths";
 import { AdultsStatement } from "@/components/features/adults-hub/adults-statement";
 import { AdultsUseful } from "@/components/features/adults-hub/adults-useful";
 import { AdultsNeeds } from "@/components/features/adults-hub/adults-needs";
+import { AdultsProcess } from "@/components/features/adults-hub/adults-process";
+import { AdultsPlatform } from "@/components/features/adults-hub/adults-platform";
+import { AdultsCta } from "@/components/features/adults-hub/adults-cta";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
@@ -22,6 +25,9 @@ export default function AdultsPage() {
       <AdultsStatement />
       <AdultsUseful />
       <AdultsNeeds />
+      <AdultsProcess />
+      <AdultsPlatform />
+      <AdultsCta />
       <SiteFooter />
     </main>
   );

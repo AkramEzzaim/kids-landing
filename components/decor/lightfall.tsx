@@ -235,7 +235,9 @@ const Lightfall: React.FC<LightfallProps> = ({
     if (!container) return;
 
     const renderer = new Renderer({
-      dpr: dpr ?? (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1),
+      // The ray-march shader is fill-rate-bound; above 1.5x extra pixels cost
+      // real GPU time without visible gain on a glowing backdrop.
+      dpr: dpr ?? (typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1),
       alpha: true,
       antialias: true,
     });
@@ -289,8 +291,10 @@ const Lightfall: React.FC<LightfallProps> = ({
     meshRef.current = mesh;
 
     const resize = () => {
-      const rect = container.getBoundingClientRect();
-      renderer.setSize(rect.width, rect.height);
+      // Layout size, not getBoundingClientRect: ancestors may sit mid-scale
+      // (GSAP transforms), and setSize writes inline px styles the observer
+      // would never correct (ResizeObserver ignores transform changes).
+      renderer.setSize(container.clientWidth || 1, container.clientHeight || 1);
       uniforms.iResolution.value = [gl.drawingBufferWidth, gl.drawingBufferHeight, 1];
     };
 
@@ -339,8 +343,26 @@ const Lightfall: React.FC<LightfallProps> = ({
     };
     rafRef.current = requestAnimationFrame(loop);
 
+    // Render only while on screen (starfield idiom): the page stacks several
+    // canvas bands, and off-screen rAF loops otherwise keep burning GPU.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && rafRef.current === null) {
+          lastTimeRef.current = 0;
+          rafRef.current = requestAnimationFrame(loop);
+        } else if (!entry.isIntersecting && rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+      },
+      { rootMargin: "160px" },
+    );
+    io.observe(container);
+
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      io.disconnect();
       if (mouseInteraction) canvas.removeEventListener("pointermove", onPointerMove);
       ro.disconnect();
       if (canvas.parentElement === container) {

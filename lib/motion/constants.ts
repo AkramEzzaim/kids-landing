@@ -32,6 +32,8 @@ export const MQ = {
   desktop: "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
   /** ≥1200px when motion is allowed — wide-stage compositions (fanned decks). */
   wide: "(min-width: 1200px) and (prefers-reduced-motion: no-preference)",
+  /** <1200px when motion is allowed — the mobile/tablet counterpart of `wide`. */
+  compact: "(max-width: 1199px) and (prefers-reduced-motion: no-preference)",
   desktopReduced: "(min-width: 900px) and (prefers-reduced-motion: reduce)",
   mobile: "(max-width: 899px)",
   staticFallback: "(max-width: 899px), (prefers-reduced-motion: reduce)",

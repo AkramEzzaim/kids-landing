@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
       { pathname: "/small-astronaut.png" },
       { pathname: "/character_speakingclub.png" },
       { pathname: "/logo-dark.svg" },
+      { pathname: "/logo-light.png" },
       // Imported landing prototype assets
       { pathname: "/landing/**" },
       // Why Bridgeway slider / section imagery

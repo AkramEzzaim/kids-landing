@@ -17,6 +17,12 @@ export type MotionMediaBranches = {
    */
   wide?: () => Cleanup;
   /**
+   * <1200px AND motion allowed — the counterpart of `wide` for sections whose
+   * wide-stage choreography needs a different treatment on narrow viewports
+   * (e.g. a fanned deck becoming a pinned pile). Independent of the others.
+   */
+  compact?: () => Cleanup;
+  /**
    * Any viewport AND motion allowed. Prefer this when mobile should keep the
    * same pin/scrub/hover motion as desktop (Why Bridgeway, etc.).
    * When set, `static` only runs under prefers-reduced-motion.
@@ -52,6 +58,7 @@ export function useMotionMedia(
         if (branches.static) mm.add(MQ.staticFallback, () => branches.static!());
       }
       if (branches.wide) mm.add(MQ.wide, () => branches.wide!());
+      if (branches.compact) mm.add(MQ.compact, () => branches.compact!());
       return () => mm.revert();
     },
     { scope, dependencies: deps },

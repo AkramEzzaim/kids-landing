@@ -1,15 +1,28 @@
 "use client";
 
 import { useRef } from "react";
+import dynamic from "next/dynamic";
 import { LuLightbulb, LuRocket, LuWaypoints, LuLayers, LuArrowRight } from "react-icons/lu";
 import { PageRail } from "@/components/core/page-rail";
 import { Button } from "@/components/core/button";
 import { IconBadge } from "@/components/core/icon-badge";
 import { BorderGlow } from "@/components/core/border-glow";
 import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
-import { gsap, useScrollReveal, useMotionMedia, registerGsap, M } from "@/lib/motion";
+import { SplitText, TITLE_SPLIT, SUB_SPLIT } from "@/components/core/split-text";
+import {
+  gsap,
+  useScrollReveal,
+  useMotionMedia,
+  registerGsap,
+  scrubDrift,
+  M,
+} from "@/lib/motion";
 
 registerGsap();
+
+// Client-only WebGL backdrop — code-split so ogl + shader stay out of the
+// route's initial bundle; the navy radial beneath covers the load gap.
+const Lightfall = dynamic(() => import("@/components/decor/lightfall"), { ssr: false });
 
 type Use = {
   icon: React.ComponentType<{ size?: number; color?: string }>;
@@ -29,7 +42,7 @@ const USES: Use[] = [
     icon: LuRocket,
     title: "Travel And Everyday Independence",
     body: "Use English more naturally in real situations beyond your usual environment.",
-    offsetClass: "min-[900px]:mt-[120px]",
+    offsetClass: "min-[900px]:mt-[228px]",
   },
   {
     icon: LuWaypoints,
@@ -38,11 +51,13 @@ const USES: Use[] = [
   },
 ];
 
-/** Frosted-glass BorderGlow preset for the node cards (blue accents). */
+/** Frosted-glass BorderGlow preset for the node cards — the mock's glass:
+   bright blue light pooling at the top edge, falling away to dark. */
 const GLOW_FROSTED = {
   tone: "dark" as const,
   glowColor: "217 91 65",
-  backgroundColor: "rgba(255,255,255,0.055)",
+  backgroundColor:
+    "linear-gradient(180deg, rgba(125,150,255,0.30) 0%, rgba(64,86,190,0.14) 48%, rgba(18,28,92,0.12) 100%)",
   borderRadius: 24,
   glowRadius: 28,
   glowIntensity: 0.9,
@@ -56,12 +71,13 @@ const GLOW_FROSTED = {
    down to the centre card's badge line, stretched to the rail width
    (preserveAspectRatio none + non-scaling strokes). Card badge columns sit
    at 1/6, 3/6 and 5/6 of the grid width → x 200 / 600 / 1000 in the 1200
-   viewBox. Vertical px are literal: side badges at hubCenter+172, centre
-   badge at +292 (cards mt-[140px], centre extra mt-[120px]). */
+   viewBox. Vertical px are literal, matched to the mock (1:1 CSS px): side
+   badges at hubCenter+167, centre badge at +395 (hub 104px + grid
+   mt-[115px]; centre extra mt-[228px]). */
 const CONNECTOR_PATHS = [
-  "M600 8 L280 8 Q200 8 200 88 L200 172",
-  "M600 8 L600 292",
-  "M600 8 L920 8 Q1000 8 1000 88 L1000 172",
+  "M600 8 L280 8 Q200 8 200 88 L200 167",
+  "M600 8 L600 395",
+  "M600 8 L920 8 Q1000 8 1000 88 L1000 167",
 ];
 
 /**
@@ -75,8 +91,10 @@ const CONNECTOR_PATHS = [
  * drifts out as the section leaves). The hub halo breathes on a slow loop
  * and every card carries the BorderGlow hover skin.
  *
- * Mobile / reduced-motion: hub + stacked cards, connectors hidden, content
- * fully visible (resting state = final state).
+ * The diagram timeline runs on every viewport; below 900px the connector
+ * svg stays hidden (its geometry is 3-column) while hub + cards still
+ * animate. Reduced-motion: static, content fully visible (resting state =
+ * final state).
  */
 export function AdultsUseful() {
   const section = useRef<HTMLElement>(null);
@@ -85,7 +103,7 @@ export function AdultsUseful() {
   const statement = useScrollReveal<HTMLDivElement>({ mode: "inOut" });
 
   useMotionMedia(section, {
-    desktop: () => {
+    motion: () => {
       const wrap = diagram.current;
       if (!wrap) return;
 
@@ -149,7 +167,21 @@ export function AdultsUseful() {
           })
         : null;
 
+      // Card parallax — each face drifts at its own rate through the transit.
+      // Targets .au-par so it never fights the timeline's .au-node transforms.
+      const PAR_DRIFT = [30, -22, 26];
+      const pars = gsap.utils
+        .toArray<HTMLElement>(".au-par", wrap)
+        .map((el, i) =>
+          scrubDrift(el, {
+            from: { y: PAR_DRIFT[i] ?? 0 },
+            to: { y: -(PAR_DRIFT[i] ?? 0) },
+            trigger: wrap,
+          }),
+        );
+
       return () => {
+        pars.forEach((fn) => fn());
         pulse?.kill();
         tl.scrollTrigger?.kill();
         tl.kill();
@@ -162,41 +194,64 @@ export function AdultsUseful() {
       ref={section}
       className="relative overflow-hidden rounded-[var(--radius-section)] py-[clamp(80px,10vw,140px)] text-white [background:radial-gradient(90%_55%_at_50%_36%,#0d1656_0%,#070d3d_48%,#04082c_100%)]"
     >
-      {/* Banded glow field behind the diagram (mock's horizontal light bands) */}
+      {/* Lightfall backdrop under a blue overlay — the falling streaks read
+         as the mock's banded light field; the overlay keeps the diagram
+         legible. Center beam glows behind the hub column. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-x-0 top-[30%] h-44 bg-[linear-gradient(180deg,transparent,rgba(125,160,255,0.10),transparent)]" />
-        <div className="absolute inset-x-0 top-[52%] h-56 bg-[linear-gradient(180deg,transparent,rgba(96,165,250,0.08),transparent)]" />
-        <div className="absolute left-1/2 top-[46%] aspect-square w-[min(52vw,680px)] -translate-x-1/2 -translate-y-1/2 rounded-full [background:radial-gradient(closest-side,rgba(125,160,255,0.16)_0%,transparent_70%)]" />
+        <div className="absolute inset-0 motion-reduce:hidden">
+          <Lightfall
+            colors={["#a6c8ff", "#3b82f6", "#d9e4fc"]}
+            backgroundColor="#1e43cf"
+            speed={0.3}
+            streakCount={1}
+            streakWidth={1}
+            streakLength={1.1}
+            glow={0.7}
+            density={0.45}
+            twinkle={0.5}
+            zoom={3}
+            backgroundGlow={0.35}
+            mouseInteraction={false}
+            mixBlendMode="screen"
+          />
+        </div>
+        <div className="absolute inset-0 [background:linear-gradient(180deg,rgba(10,18,64,0.45)_0%,rgba(7,13,61,0.55)_55%,rgba(4,8,44,0.7)_100%)]" />
+        <div className="absolute left-1/2 top-[42%] aspect-square w-[min(52vw,680px)] -translate-x-1/2 -translate-y-1/2 rounded-full [background:radial-gradient(closest-side,rgba(125,160,255,0.18)_0%,transparent_70%)]" />
       </div>
 
       <PageRail>
         {/* Header — scrub-linked reveal in/out */}
         <div ref={head} className="relative mx-auto flex max-w-[920px] flex-col items-center text-center">
-          <h2
-            data-reveal
-            className="font-[family-name:var(--font-gotham)] text-[clamp(32px,4.8vw,60px)] font-bold leading-[1.12] tracking-[-0.02em] [text-wrap:balance]"
-          >
-            <span className="block bg-[linear-gradient(180deg,#ffffff_0%,#e6e9f8_100%)] bg-clip-text text-transparent">
-              English that becomes more
+          <h2 className="font-[family-name:var(--font-gotham)] text-[clamp(32px,4.8vw,60px)] font-bold leading-[1.12] tracking-[-0.02em]">
+            <SplitText
+              {...TITLE_SPLIT}
+              tag="span"
+              text="English that becomes more"
+              className="block bg-[linear-gradient(180deg,#ffffff_0%,#e6e9f8_100%)] bg-clip-text text-transparent"
+            />
+            <span className="flex flex-wrap justify-center gap-x-[0.26em]">
+              <SplitText {...TITLE_SPLIT} tag="span" text="useful" className="text-[#3b82f6]" />
+              <SplitText
+                {...TITLE_SPLIT}
+                tag="span"
+                text="in work, travel, and"
+                className="bg-[linear-gradient(180deg,#e6e9f8_0%,#c9cfeb_100%)] bg-clip-text text-transparent"
+              />
             </span>
-            <span className="block">
-              <span className="text-[#3b82f6]">useful</span>{" "}
-              <span className="bg-[linear-gradient(180deg,#e6e9f8_0%,#c9cfeb_100%)] bg-clip-text text-transparent">
-                in work, travel, and
-              </span>
-            </span>
-            <span className="block bg-[linear-gradient(180deg,#c9cfeb_0%,#99a1cb_100%)] bg-clip-text text-transparent">
-              everyday life
-            </span>
+            <SplitText
+              {...TITLE_SPLIT}
+              tag="span"
+              text="everyday life"
+              className="block bg-[linear-gradient(180deg,#c9cfeb_0%,#99a1cb_100%)] bg-clip-text text-transparent"
+            />
           </h2>
 
-          <p
-            data-reveal
+          <SplitText
+            {...SUB_SPLIT}
+            tag="p"
+            text="Adults rarely study English for abstract reasons. They want it to do something real."
             className="mt-[clamp(18px,2.2vw,26px)] max-w-[460px] font-[family-name:var(--font-inter)] text-[clamp(14px,1.25vw,16px)] leading-[1.6] text-[#b7bfe2]"
-          >
-            Adults rarely study English for abstract reasons. They want it to
-            do something real.
-          </p>
+          />
 
           <div data-reveal className="mt-[clamp(24px,3vw,34px)] flex flex-wrap justify-center gap-3.5">
             <Button variant="primary" icon={<LuArrowRight className="size-[1.1em]" aria-hidden />}>
@@ -216,25 +271,25 @@ export function AdultsUseful() {
         {/* Connected-node diagram — glowing hub + connectors + frosted cards */}
         <div ref={diagram} className="relative mt-[clamp(56px,8vw,110px)]">
           {/* Hub */}
-          <div className="au-hub relative z-[2] mx-auto grid h-16 w-16 place-items-center">
+          <div className="au-hub relative z-[2] mx-auto grid h-[104px] w-[104px] place-items-center">
             <span
               aria-hidden
-              className="au-hub-halo absolute inset-[-26px] rounded-full [background:radial-gradient(closest-side,rgba(59,130,246,0.35)_0%,rgba(59,130,246,0.12)_55%,transparent_75%)]"
+              className="au-hub-halo absolute inset-[-30px] rounded-full [background:radial-gradient(closest-side,rgba(59,130,246,0.35)_0%,rgba(59,130,246,0.12)_55%,transparent_75%)]"
             />
             <span
               aria-hidden
-              className="absolute inset-[-12px] rounded-full border border-white/10"
+              className="absolute inset-[-16px] rounded-full border border-white/10"
             />
-            <IconBadge icon={LuLayers} size={64} tone="blue" />
+            <IconBadge icon={LuLayers} size={104} tone="blue" />
           </div>
 
           {/* Connectors — desktop only; stretch to the rail, strokes stay 1.5px */}
           <svg
             aria-hidden
-            viewBox="0 0 1200 292"
+            viewBox="0 0 1200 395"
             preserveAspectRatio="none"
             fill="none"
-            className="au-connectors pointer-events-none absolute inset-x-0 top-8 hidden h-[292px] w-full min-[900px]:block"
+            className="au-connectors pointer-events-none absolute inset-x-0 top-[52px] hidden h-[395px] w-full min-[900px]:block"
           >
             {CONNECTOR_PATHS.map((d) => (
               <path
@@ -248,24 +303,40 @@ export function AdultsUseful() {
           </svg>
 
           {/* Node cards */}
-          <div className="relative z-[1] mt-12 grid grid-cols-1 gap-14 min-[900px]:mt-[140px] min-[900px]:grid-cols-3 min-[900px]:gap-8">
+          {/* items-start: cards hug their content (mock heights vary per card) */}
+          <div className="relative z-[1] mt-12 grid grid-cols-1 items-start gap-14 min-[900px]:mt-[115px] min-[900px]:grid-cols-3 min-[900px]:gap-11">
             {USES.map((u) => (
               <div key={u.title} className={`au-node relative ${u.offsetClass ?? ""}`}>
-                {/* Badge rides the card's top edge (outside BorderGlow so its
-                   overflow never clips it) */}
-                <span className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2">
-                  <IconBadge icon={u.icon} size={52} tone="blue" />
-                </span>
-                <BorderGlow {...GLOW_FROSTED} className="h-full">
-                  <div className="flex h-full flex-col items-center gap-4 rounded-[23px] px-[clamp(22px,2vw,32px)] pb-[clamp(28px,2.6vw,40px)] pt-[clamp(40px,3.4vw,52px)] text-center backdrop-blur-md">
-                    <h3 className="font-[family-name:var(--font-gotham)] text-[clamp(20px,1.8vw,26px)] font-semibold leading-[1.2] text-white">
-                      {u.title}
-                    </h3>
-                    <p className="max-w-[340px] font-[family-name:var(--font-inter)] text-[clamp(13.5px,1.15vw,15px)] leading-[1.6] text-[#b7bfe2]">
-                      {u.body}
-                    </p>
-                  </div>
-                </BorderGlow>
+                {/* Parallax face — scrubDrift owns this wrapper's y so it never
+                   fights the diagram timeline's transforms on .au-node. The
+                   glow shadow lives here too (BorderGlow's dark tone owns its
+                   own inline boxShadow, so a class on it would be overridden). */}
+                <div className="au-par relative rounded-[24px] shadow-[0_36px_90px_-42px_rgba(59,130,246,0.5)] min-[900px]:will-change-transform">
+                  {/* Blurred light pool behind the card — painted before
+                     BorderGlow so the glass's backdrop-filter samples it too */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-[115%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(125,160,255,0.4)_0%,rgba(37,99,235,0.14)_55%,transparent_78%)] blur-2xl"
+                  />
+                  {/* Badge rides the card's top edge (outside BorderGlow so its
+                     overflow never clips it) */}
+                  <span className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2">
+                    <IconBadge icon={u.icon} size={72} tone="blue" />
+                  </span>
+                  {/* backdrop-blur must sit on BorderGlow's ROOT: its `isolate`
+                     forms a backdrop root, so a blur on any inner element can
+                     only sample BorderGlow's own layers — never the canvas. */}
+                  <BorderGlow {...GLOW_FROSTED} className="backdrop-blur-lg">
+                    <div className="flex flex-col items-center justify-center gap-4 rounded-[23px] px-[clamp(22px,2vw,32px)] py-[clamp(32px,3vw,44px)] text-center min-[900px]:min-h-[300px]">
+                      <h3 className="font-[family-name:var(--font-gotham)] text-[clamp(20px,1.8vw,26px)] font-semibold leading-[1.2] text-white">
+                        {u.title}
+                      </h3>
+                      <p className="max-w-[340px] font-[family-name:var(--font-inter)] text-[clamp(13.5px,1.15vw,15px)] leading-[1.6] text-[#b7bfe2]">
+                        {u.body}
+                      </p>
+                    </div>
+                  </BorderGlow>
+                </div>
               </div>
             ))}
           </div>
@@ -281,13 +352,13 @@ export function AdultsUseful() {
             { text: "around English. They need more", colorClass: "text-[#c3c9e8]" },
             { text: "capability inside it.", colorClass: "text-[#8b93bb]" },
           ].map((line) => (
-            <p
+            <SplitText
+              {...TITLE_SPLIT}
               key={line.text}
-              data-reveal
+              tag="p"
+              text={line.text}
               className={`font-[family-name:var(--font-gotham)] text-[clamp(28px,4.2vw,52px)] font-bold leading-[1.3] tracking-[-0.02em] ${line.colorClass}`}
-            >
-              {line.text}
-            </p>
+            />
           ))}
         </div>
       </PageRail>
