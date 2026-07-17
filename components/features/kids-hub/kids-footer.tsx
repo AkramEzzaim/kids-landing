@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   useRef,
@@ -18,6 +19,7 @@ import { LuMail } from "react-icons/lu";
 import Particles from "@/components/decor/particles";
 import { PAGE_RAIL_CLASS } from "@/components/core/page-rail";
 import { gsap, ScrollTrigger, useGSAP, registerGsap } from "@/lib/motion";
+import planetImage from "./img/planet.png";
 
 registerGsap();
 
@@ -224,57 +226,74 @@ export function KidsFooter() {
           ".kids-footer-panel",
           { opacity: 0, y: 36, duration: 0.4, ease: "power3.out" },
           0.05,
+        )
+        .from(
+          ".footer-atmosphere",
+          { opacity: 0, y: 40, scale: 0.96, duration: 0.42, ease: "power2.out" },
+          0.08,
         );
 
-      // Scroll-drawn ribbons + watermark — one scrubbed timeline on the ribbon
-      // band so stroke reveal tracks scroll while the paths are on screen.
+      // Scroll-drawn ribbons — pathLength=1 + strokeDashoffset scrubbed to
+      // footer scroll (reliable when the SVG is scaled).
       if (!reduceMotion) {
         const ribbon = stage.querySelector<SVGElement>(".footer-ribbon");
-        const orangePath = ribbon?.querySelector<SVGPathElement>(".footer-ribbon-orange");
-        const bluePath = ribbon?.querySelector<SVGPathElement>(".footer-ribbon-blue");
-        const drawPaths = [orangePath, bluePath].filter(Boolean) as SVGPathElement[];
+        const paths = ribbon
+          ? Array.from(ribbon.querySelectorAll<SVGPathElement>(".footer-ribbon-path"))
+          : [];
+        const waypoints = gsap.utils.toArray<HTMLElement>(".footer-waypoint", stage);
 
-        if (ribbon && drawPaths.length) {
-          gsap.set(drawPaths, { drawSVG: "0% 0%" });
+        if (ribbon && paths.length) {
+          gsap.set(paths, {
+            strokeDasharray: 1,
+            strokeDashoffset: 1,
+          });
+          gsap.set(waypoints, { autoAlpha: 0, scale: 0.6 });
 
           const ribbonDraw = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
-              trigger: ribbon,
-              start: "top 96%",
-              end: "bottom 42%",
-              scrub: 0.65,
+              trigger: stage,
+              start: "top 92%",
+              end: "top 18%",
+              scrub: 0.75,
               invalidateOnRefresh: true,
             },
           });
 
-          if (orangePath) {
+          paths.forEach((path, index) => {
             ribbonDraw.fromTo(
-              orangePath,
-              { drawSVG: "0% 0%" },
-              { drawSVG: "0% 100%", duration: 0.2 },
-              0,
+              path,
+              { strokeDashoffset: 1 },
+              {
+                strokeDashoffset: 0,
+                duration: index === paths.length - 1 ? 0.7 : 0.22,
+              },
+              index === 0 ? 0 : index === 1 ? 0.08 : 0.14,
             );
-          }
+          });
 
-          if (bluePath) {
+          waypoints.forEach((node, index) => {
             ribbonDraw.fromTo(
-              bluePath,
-              { drawSVG: "0% 0%" },
-              { drawSVG: "0% 100%", duration: 0.72 },
-              0.06,
+              node,
+              { autoAlpha: 0, scale: 0.6 },
+              { autoAlpha: 1, scale: 1, duration: 0.12 },
+              0.18 + index * 0.14,
             );
-          }
+          });
 
           ribbonDraw.fromTo(
             ".footer-logo-watermark",
             { autoAlpha: 0, scale: 0.96 },
-            { autoAlpha: 1, scale: 1, duration: 0.28 },
-            0.14,
+            { autoAlpha: 1, scale: 1, duration: 0.3 },
+            0.12,
           );
+
+          // Layout can settle after images/fonts — remeasure scrub range.
+          requestAnimationFrame(() => ScrollTrigger.refresh());
         }
       } else {
-        gsap.set(".footer-ribbon-orange, .footer-ribbon-blue", { drawSVG: "0% 100%" });
+        gsap.set(".footer-ribbon-path", { strokeDashoffset: 0 });
+        gsap.set(".footer-waypoint", { autoAlpha: 1, scale: 1 });
         gsap.set(".footer-logo-watermark", { autoAlpha: 1, scale: 1 });
       }
 
@@ -431,31 +450,51 @@ export function KidsFooter() {
         <span className="footer-logo-watermark-text">Bridgeway</span>
       </div>
 
-      {/* Match assistantly: short orange accent + thick soft-glow blue S-curve */}
+      {/* Assistantly-style ribbons: orange accent + short blue + main blue S.
+          Drawn via stroke-dashoffset scrubbed to footer scroll. */}
       <svg
         className="footer-ribbon"
         viewBox="0 0 1440 640"
         fill="none"
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
       >
         <path
-          className="footer-ribbon-orange"
-          d="M 40 250 C 110 160, 190 145, 300 210"
+          className="footer-ribbon-path footer-ribbon-orange"
+          d="M 48 220 C 120 120, 220 110, 320 190"
           stroke="#ff6b2c"
-          strokeWidth="52"
+          strokeWidth="48"
           strokeLinecap="round"
           fill="none"
+          pathLength={1}
         />
         <path
-          className="footer-ribbon-blue"
-          d="M 160 360 C 380 90, 560 520, 820 250 S 1120 70, 1480 280"
+          className="footer-ribbon-path footer-ribbon-blue-short"
+          d="M 70 390 C 160 300, 250 290, 360 360"
           stroke="#3b44f7"
-          strokeWidth="64"
+          strokeWidth="48"
           strokeLinecap="round"
           fill="none"
+          pathLength={1}
+        />
+        <path
+          className="footer-ribbon-path footer-ribbon-blue"
+          d="M 420 420 C 620 120, 780 520, 1020 260 S 1280 80, 1520 300"
+          stroke="#3b44f7"
+          strokeWidth="56"
+          strokeLinecap="round"
+          fill="none"
+          pathLength={1}
         />
       </svg>
+
+      {/* Letter waypoints sit on the ribbons and pop as the stroke draws */}
+      <div className="footer-waypoints" aria-hidden="true">
+        <span className="footer-waypoint footer-waypoint-a">A</span>
+        <span className="footer-waypoint footer-waypoint-b">B</span>
+        <span className="footer-waypoint footer-waypoint-c">C</span>
+        <span className="footer-waypoint footer-waypoint-d">D</span>
+      </div>
 
       <div className="footer-visual" aria-hidden="true">
         <div className="footer-particle-layer">
@@ -472,6 +511,40 @@ export function KidsFooter() {
             alphaParticles
           />
         </div>
+      </div>
+
+      {/* Hero-matching atmosphere: soft spheres, letter bubbles, clouds, sparks */}
+      <div className="footer-atmosphere" aria-hidden="true">
+        <span className="footer-sphere footer-sphere-a" />
+        <span className="footer-sphere footer-sphere-b" />
+        <span className="footer-sphere footer-sphere-c" />
+        <span className="footer-sphere footer-sphere-d" />
+        <span className="footer-sphere footer-sphere-e" />
+
+        <span className="footer-spark footer-spark-1" />
+        <span className="footer-spark footer-spark-2" />
+        <span className="footer-spark footer-spark-3" />
+        <span className="footer-spark footer-spark-4" />
+        <span className="footer-spark footer-spark-5" />
+        <span className="footer-spark footer-spark-6" />
+
+        <span className="footer-puff footer-puff-1" />
+        <span className="footer-puff footer-puff-2" />
+        <span className="footer-puff footer-puff-3" />
+        <span className="footer-puff footer-puff-4" />
+
+        <div className="footer-cloud-bank">
+          <span className="footer-cloud-bank-puff footer-cloud-bank-puff--l" />
+          <span className="footer-cloud-bank-puff footer-cloud-bank-puff--c" />
+          <span className="footer-cloud-bank-puff footer-cloud-bank-puff--r" />
+        </div>
+
+        <Image
+          className="footer-planet"
+          src={planetImage}
+          alt=""
+          sizes="(max-width: 720px) 42vw, 28vw"
+        />
       </div>
 
       <div ref={kidRef} className="footer-kid-reveal" aria-hidden="true">
