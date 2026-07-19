@@ -233,68 +233,84 @@ export function KidsFooter() {
           0.08,
         );
 
-      // Scroll-drawn ribbons — pathLength=1 + strokeDashoffset scrubbed to
-      // footer scroll (reliable when the SVG is scaled).
-      if (!reduceMotion) {
-        const ribbon = stage.querySelector<SVGElement>(".footer-ribbon");
-        const paths = ribbon
-          ? Array.from(ribbon.querySelectorAll<SVGPathElement>(".footer-ribbon-path"))
-          : [];
-        const waypoints = gsap.utils.toArray<HTMLElement>(".footer-waypoint", stage);
+      // Scroll-drawn ribbons — drive dashoffset from ScrollTrigger progress
+      // directly (avoids GSAP CSS unit issues on SVG strokes).
+      const ribbon = stage.querySelector<SVGSVGElement>(".footer-ribbon");
+      const paths = ribbon
+        ? Array.from(ribbon.querySelectorAll<SVGPathElement>(".footer-ribbon-path"))
+        : [];
+      const waypoints = gsap.utils.toArray<HTMLElement>(".footer-waypoint", stage);
 
-        if (ribbon && paths.length) {
-          gsap.set(paths, {
-            strokeDasharray: 1,
-            strokeDashoffset: 1,
-          });
-          gsap.set(waypoints, { autoAlpha: 0, scale: 0.6 });
+      const pathLengths = paths.map((path) => {
+        // Force layout so getTotalLength is accurate after SVG scales
+        path.getBoundingClientRect();
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = `${length}`;
+        path.style.strokeDashoffset = reduceMotion ? "0" : `${length}`;
+        return length;
+      });
 
-          const ribbonDraw = gsap.timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: stage,
-              start: "top 92%",
-              end: "top 18%",
-              scrub: 0.75,
-              invalidateOnRefresh: true,
-            },
-          });
+      if (reduceMotion) {
+        gsap.set(waypoints, { autoAlpha: 1, scale: 1 });
+        gsap.set(".footer-logo-watermark", { autoAlpha: 1, scale: 1 });
+      } else if (paths.length) {
+        gsap.set(waypoints, { autoAlpha: 0, scale: 0.55 });
+        gsap.set(".footer-logo-watermark", { autoAlpha: 0, scale: 0.96 });
 
+        // Stagger windows as a fraction of scroll progress (0 → 1)
+        const drawWindows = [
+          { start: 0, end: 0.32 }, // orange
+          { start: 0.08, end: 0.42 }, // short blue
+          { start: 0.16, end: 1 }, // main blue
+        ];
+
+        const applyDraw = (progress: number) => {
           paths.forEach((path, index) => {
-            ribbonDraw.fromTo(
-              path,
-              { strokeDashoffset: 1 },
-              {
-                strokeDashoffset: 0,
-                duration: index === paths.length - 1 ? 0.7 : 0.22,
-              },
-              index === 0 ? 0 : index === 1 ? 0.08 : 0.14,
+            const window = drawWindows[index] ?? { start: 0, end: 1 };
+            const local = gsap.utils.clamp(
+              0,
+              1,
+              (progress - window.start) / Math.max(0.001, window.end - window.start),
             );
+            path.style.strokeDashoffset = `${pathLengths[index] * (1 - local)}`;
           });
 
           waypoints.forEach((node, index) => {
-            ribbonDraw.fromTo(
-              node,
-              { autoAlpha: 0, scale: 0.6 },
-              { autoAlpha: 1, scale: 1, duration: 0.12 },
-              0.18 + index * 0.14,
-            );
+            const appearAt = 0.22 + index * 0.16;
+            const local = gsap.utils.clamp(0, 1, (progress - appearAt) / 0.12);
+            gsap.set(node, {
+              autoAlpha: local,
+              scale: 0.55 + 0.45 * local,
+            });
           });
 
-          ribbonDraw.fromTo(
-            ".footer-logo-watermark",
-            { autoAlpha: 0, scale: 0.96 },
-            { autoAlpha: 1, scale: 1, duration: 0.3 },
-            0.12,
-          );
+          const mark = gsap.utils.clamp(0, 1, (progress - 0.1) / 0.28);
+          gsap.set(".footer-logo-watermark", {
+            autoAlpha: mark,
+            scale: 0.96 + 0.04 * mark,
+          });
+        };
 
-          // Layout can settle after images/fonts — remeasure scrub range.
-          requestAnimationFrame(() => ScrollTrigger.refresh());
-        }
-      } else {
-        gsap.set(".footer-ribbon-path", { strokeDashoffset: 0 });
-        gsap.set(".footer-waypoint", { autoAlpha: 1, scale: 1 });
-        gsap.set(".footer-logo-watermark", { autoAlpha: 1, scale: 1 });
+        applyDraw(0);
+
+        ScrollTrigger.create({
+          trigger: stage,
+          start: "top bottom",
+          end: "top 25%",
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            paths.forEach((path, index) => {
+              const length = path.getTotalLength();
+              pathLengths[index] = length;
+              path.style.strokeDasharray = `${length}`;
+            });
+            applyDraw(self.progress);
+          },
+          onUpdate: (self) => applyDraw(self.progress),
+        });
+
+        requestAnimationFrame(() => ScrollTrigger.refresh());
       }
 
       const parkRocket = () => {
@@ -450,13 +466,13 @@ export function KidsFooter() {
         <span className="footer-logo-watermark-text">Bridgeway</span>
       </div>
 
-      {/* Assistantly-style ribbons: orange accent + short blue + main blue S.
-          Drawn via stroke-dashoffset scrubbed to footer scroll. */}
+      {/* Assistantly-style ribbons: orange + short blue + main blue S.
+          stroke-dashoffset is driven by ScrollTrigger onUpdate. */}
       <svg
         className="footer-ribbon"
         viewBox="0 0 1440 640"
         fill="none"
-        preserveAspectRatio="xMidYMid meet"
+        preserveAspectRatio="none"
         aria-hidden="true"
       >
         <path
@@ -466,7 +482,6 @@ export function KidsFooter() {
           strokeWidth="48"
           strokeLinecap="round"
           fill="none"
-          pathLength={1}
         />
         <path
           className="footer-ribbon-path footer-ribbon-blue-short"
@@ -475,7 +490,6 @@ export function KidsFooter() {
           strokeWidth="48"
           strokeLinecap="round"
           fill="none"
-          pathLength={1}
         />
         <path
           className="footer-ribbon-path footer-ribbon-blue"
@@ -484,7 +498,6 @@ export function KidsFooter() {
           strokeWidth="56"
           strokeLinecap="round"
           fill="none"
-          pathLength={1}
         />
       </svg>
 

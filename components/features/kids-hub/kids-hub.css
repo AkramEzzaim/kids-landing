@@ -6240,7 +6240,7 @@ body:has(.bridgeway-page) {
 .footer-ribbon {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 2;
+  z-index: 6;
   width: 100%;
   height: min(72vw, 680px);
   pointer-events: none;
@@ -6248,9 +6248,9 @@ body:has(.bridgeway-page) {
 }
 
 .footer-ribbon-path {
-  /* Hidden until scroll-draw sets dashoffset via GSAP */
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .footer-ribbon-blue,
@@ -6267,7 +6267,7 @@ body:has(.bridgeway-page) {
 .footer-waypoints {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 5;
+  z-index: 7;
   width: 100%;
   height: min(72vw, 680px);
   pointer-events: none;
