@@ -7,10 +7,10 @@ import { Button } from "@/components/core/button";
 import { gsap, useGSAP, registerGsap } from "@/lib/motion";
 import ScrollStack, { ScrollStackItem } from "./scroll-stack";
 import SplitText from "./split-text";
-import jumpRopeImage from "./img/jump-rope.png";
-import kidRocketImage from "./img/kid-rocket.png";
-import kidStandingImage from "./img/kid-standing.png";
-import astronautImage from "./img/astronaut.png";
+import jumpRopeImage from "./img/jump_rope_human.png";
+import heroKidImage from "./img/KID-HERO.png";
+import kidStandingImage from "./img/lhmar_wa9f.png";
+import astronautImage from "./kid_astro.png";
 
 registerGsap();
 
@@ -43,7 +43,7 @@ const howItWorksSteps: HowItWorksStep[] = [
     emphasis: "the placement",
     detail: "Best-fit path and the right group.",
     summary: "We guide the placement: best-fit path and the right group.",
-    image: kidRocketImage,
+    image: heroKidImage,
     artClassName: "how-step-art-rocket",
   },
   {

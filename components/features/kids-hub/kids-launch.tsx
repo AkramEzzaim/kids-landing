@@ -6,7 +6,7 @@ import { LuArrowRight } from "react-icons/lu";
 import { Button } from "@/components/core/button";
 import { gsap, ScrollTrigger, useGSAP, registerGsap } from "@/lib/motion";
 import SplitText from "./split-text";
-import kidRocketImage from "./img/kid-rocket.png";
+import kidRocketImage from "./img/KID-HERO.png";
 
 registerGsap();
 

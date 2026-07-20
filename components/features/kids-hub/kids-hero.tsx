@@ -10,7 +10,7 @@ import { LEVEL_TEST_HREF } from "@/lib/level-test-href";
 import SplitText from "./split-text";
 import { VerifiedIcon } from "./kids-icons";
 import backgroundImage from "./img/bg-space.png";
-import kidRocketImage from "./img/kid-rocket.png";
+import kidHeroImage from "./img/KID-HERO.png";
 import planetImage from "./img/planet.png";
 
 /*
@@ -212,7 +212,7 @@ export function KidsHero() {
               </div>
               <Image
                 className="kid-rocket"
-                src={kidRocketImage}
+                src={kidHeroImage}
                 alt=""
                 priority
                 sizes="(max-width: 900px) 95vw, 62vw"

@@ -1313,8 +1313,9 @@ body:has(.bridgeway-page) {
   position: absolute;
   right: -54px;
   top: 42px;
+  margin-top: 42px;
   z-index: 3;
-  width: min(790px, 94%);
+  width: min(860px, 102%);
   transform: translate3d(var(--kid-x), var(--kid-y), 0) rotate(var(--kid-rotate));
   transition: transform 140ms ease-out;
   will-change: transform;
@@ -2259,7 +2260,7 @@ body:has(.bridgeway-page) {
 
 .how-step-art-standing {
   top: 51%;
-  width: 66%;
+  width: 72%;
   animation-delay: -2.2s;
 }
 
@@ -2481,7 +2482,7 @@ body:has(.bridgeway-page) {
   .kid-flight {
     right: -130px;
     top: 22px;
-    width: min(750px, 104%);
+    width: min(810px, 112%);
   }
 }
 
@@ -2514,7 +2515,7 @@ body:has(.bridgeway-page) {
   .kid-flight {
     right: -76px;
     top: -34px;
-    width: min(690px, 82vw);
+    width: min(745px, 89vw);
   }
 
   .level-moon {
@@ -3084,7 +3085,7 @@ body:has(.bridgeway-page) {
   }
 
   .how-step-art-standing {
-    width: min(40%, 310px);
+    width: min(44%, 340px);
   }
 
   .how-step-art-astronaut {
@@ -3196,7 +3197,7 @@ body:has(.bridgeway-page) {
   }
 
   .how-step-art-standing {
-    width: min(60%, 250px);
+    width: min(66%, 275px);
   }
 
   .how-step-art-astronaut {

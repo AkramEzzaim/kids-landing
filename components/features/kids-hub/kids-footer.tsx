@@ -572,7 +572,7 @@ export function KidsFooter() {
             preload="metadata"
           >
             <source
-              src="/kids/illustrations/astronaut-video-nobg.webm"
+              src="/kids/illustrations/kid_JET.webm"
               type="video/webm"
             />
           </video>
